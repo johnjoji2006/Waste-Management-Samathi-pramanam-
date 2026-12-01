@@ -43,7 +43,7 @@ export function DownloadLetterpadButton({ shop, compact = false }: DownloadLette
 
       showToast(
         isExpired
-          ? `Downloaded letterpad for ${shop.uid} (Note: certificate is expired).`
+          ? `Downloaded letterpad for ${shop.uid} (certificate is expired).`
           : `Downloaded letterpad PDF for ${shop.uid}.`,
         isExpired ? "warning" : "success"
       );
@@ -78,9 +78,11 @@ export function DownloadLetterpadButton({ shop, compact = false }: DownloadLette
             ? "Blocked: certificate is revoked"
             : isExpired
               ? "Certificate is expired (download with warning)"
-              : "Download A4 PDF Letterpad"
+              : "Download A4 PDF letterpad"
         }
-        className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs sm:text-sm font-medium transition-colors ${
+        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 text-xs sm:text-sm font-medium transition-colors duration-150 ${
+          compact ? "h-9" : "h-10"
+        } ${
           isRevoked
             ? "border-[#171c1a]/10 bg-[#f7f5f0] text-[#69726d] cursor-not-allowed"
             : isExpired
@@ -99,7 +101,7 @@ export function DownloadLetterpadButton({ shop, compact = false }: DownloadLette
       <ConfirmDialog
         open={confirmExpiredOpen}
         title={`Certificate ${shop.uid} is expired`}
-        description={`"${shop.shop_name}" expired on ${shop.valid_until}. Scanning the QR code will show EXPIRED until renewed. Download a PDF copy with an expiry notice anyway?`}
+        description={`"${shop.shop_name}" expired on ${shop.valid_until}. Scanning the QR code will show EXPIRED until renewed. Download a PDF copy with an expiry notice?`}
         confirmLabel="Download anyway"
         variant="primary"
         loading={generating}

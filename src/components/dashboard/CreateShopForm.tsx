@@ -77,17 +77,18 @@ export function CreateShopForm() {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-6"
+      className="rounded-xl border border-[#171c1a]/10 bg-white p-6 sm:p-8 space-y-6"
       noValidate
     >
-      <div className="rounded-xl bg-teal-50 border border-teal-200 p-4 flex items-start gap-3 text-sm text-teal-900">
-        <Info className="h-5 w-5 text-teal-700 shrink-0 mt-0.5" />
+      <div className="rounded-lg bg-[#f7f5f0] border border-[#171c1a]/10 p-4 flex items-start gap-3 text-sm text-[#171c1a]">
+        <Info className="h-4 w-4 text-[#0f5e4d] shrink-0 mt-0.5" strokeWidth={1.5} />
         <div>
-          <p className="font-semibold">Automatic Reference ID & Immutability</p>
-          <p className="text-teal-800 mt-0.5">
-            A unique, non-guessable <span className="font-mono font-semibold">HWMS-XXXXXXXX</span>{" "}
-            Reference ID will be generated securely in the database. Both the Reference ID and{" "}
-            <strong>Shop Name</strong> cannot be altered after creation.
+          <p className="font-medium">Automatic Reference ID and immutability</p>
+          <p className="text-[#4a524e] mt-0.5">
+            A unique, non-guessable <span className="font-mono font-medium">HWMS-XXXXXXXX</span>{" "}
+            Reference ID is generated in the database. Both the Reference ID and{" "}
+            <span className="font-medium text-[#171c1a]">Shop Name</span> cannot be altered after
+            creation.
           </p>
         </div>
       </div>

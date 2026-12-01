@@ -328,7 +328,7 @@ export function AdminDashboardClient({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-medium text-[#171c1a]">Super Admin console</h1>
+        <h1 className="text-2xl font-medium text-[#171c1a]">Super admin console</h1>
         <p className="text-sm text-[#4a524e] mt-1">
           Manage the staff allowlist, revoke certificates, inspect the audit log, and review scan
           anomalies
@@ -365,7 +365,7 @@ export function AdminDashboardClient({
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors cursor-pointer ${
+            className={`h-10 inline-flex items-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors cursor-pointer ${
               tab === key
                 ? "bg-[#171c1a] text-white"
                 : "bg-white border border-[#171c1a]/15 text-[#4a524e] hover:bg-[#efece6] hover:text-[#171c1a]"
@@ -386,12 +386,15 @@ export function AdminDashboardClient({
             noValidate
           >
             <h2 className="text-base font-medium text-[#171c1a] flex items-center gap-2">
-              <UserPlus className="h-4 w-4 text-[#69726d]" strokeWidth={1.5} />
+              <UserPlus className="h-4 w-4 text-[#4a524e]" strokeWidth={1.5} />
               Add authorized staff member
             </h2>
             <div className="grid gap-3 sm:grid-cols-4">
               <div className="sm:col-span-2">
-                <label htmlFor="staff-email" className="block text-xs text-[#69726d] mb-1">
+                <label
+                  htmlFor="staff-email"
+                  className="block text-xs font-medium text-[#4a524e] mb-1"
+                >
                   Google email
                 </label>
                 <input
@@ -407,7 +410,10 @@ export function AdminDashboardClient({
               </div>
 
               <div>
-                <label htmlFor="staff-name" className="block text-xs text-[#69726d] mb-1">
+                <label
+                  htmlFor="staff-name"
+                  className="block text-xs font-medium text-[#4a524e] mb-1"
+                >
                   Full name
                 </label>
                 <input
@@ -423,7 +429,10 @@ export function AdminDashboardClient({
               </div>
 
               <div>
-                <label htmlFor="staff-role" className="block text-xs text-[#69726d] mb-1">
+                <label
+                  htmlFor="staff-role"
+                  className="block text-xs font-medium text-[#4a524e] mb-1"
+                >
                   Role
                 </label>
                 <div className="flex gap-2">
@@ -433,7 +442,7 @@ export function AdminDashboardClient({
                     className="flex-1 h-10 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm focus:border-[#0f5e4d] focus:outline-none"
                   >
                     <option value="creator">Creator</option>
-                    <option value="super_admin">Super Admin</option>
+                    <option value="super_admin">Super admin</option>
                   </select>
                   <button
                     type="submit"
@@ -461,7 +470,7 @@ export function AdminDashboardClient({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#69726d]">
+                    <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#4a524e]">
                       <th className="px-4 py-3">Staff member</th>
                       <th className="px-4 py-3">Role</th>
                       <th className="px-4 py-3">Status</th>
@@ -473,7 +482,7 @@ export function AdminDashboardClient({
                     {staffList.map((member) => {
                       const isSelf = member.email === currentAdminEmail;
                       return (
-                        <tr key={member.id} className="hover:bg-[#f7f5f0]/60 transition-colors">
+                        <tr key={member.id} className="hover:bg-[#f7f5f0]/60">
                           <td className="px-4 py-3">
                             <p className="font-medium text-[#171c1a]">
                               {member.full_name} {isSelf && "(You)"}
@@ -488,7 +497,7 @@ export function AdminDashboardClient({
                               onChange={(e) =>
                                 void handleRoleChange(member, e.target.value as StaffRole)
                               }
-                              className="h-8 rounded-lg border border-[#171c1a]/15 bg-white px-2.5 text-xs font-medium disabled:opacity-60"
+                              className="h-8 rounded-md border border-[#171c1a]/15 bg-white px-2 text-xs font-medium disabled:opacity-60"
                             >
                               <option value="creator">creator</option>
                               <option value="super_admin">super_admin</option>
@@ -517,7 +526,7 @@ export function AdminDashboardClient({
                               disabled={isSelf}
                               onClick={() => setRemoveTarget(member)}
                               title={isSelf ? "Cannot delete yourself" : "Remove staff"}
-                              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] px-2.5 text-xs font-medium text-[#991b1b] hover:bg-[#fee2e2] disabled:opacity-40 transition-colors cursor-pointer"
+                              className="h-8 inline-flex items-center gap-1 rounded-md border border-[#dc2626]/25 bg-[#fef2f2] px-2.5 text-xs font-medium text-[#991b1b] hover:bg-[#fee2e2] disabled:opacity-40 cursor-pointer"
                             >
                               <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                               Remove
@@ -540,14 +549,14 @@ export function AdminDashboardClient({
           <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
             <div className="relative flex-1 max-w-md">
               <Search
-                strokeWidth={1.5}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#69726d]"
+                strokeWidth={1.5}
               />
               <input
                 type="text"
                 value={shopQuery}
                 onChange={(e) => setShopQuery(e.target.value)}
-                placeholder="Search by UID or shop name (blank shows revoked)"
+                placeholder="Search by UID or shop name"
                 className="w-full h-10 rounded-lg border border-[#171c1a]/15 pl-9 pr-3 text-sm focus:border-[#0f5e4d] focus:outline-none"
               />
             </div>
@@ -562,14 +571,14 @@ export function AdminDashboardClient({
             ) : revocationShops.length === 0 ? (
               <div className="p-8 text-center text-sm text-[#4a524e]">
                 {shopQuery.trim()
-                  ? "No shops matched your query."
-                  : "No certificates are currently revoked."}
+                  ? "No shops matched your query"
+                  : "No certificates are currently revoked"}
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#69726d]">
+                    <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#4a524e]">
                       <th className="px-4 py-3">UID</th>
                       <th className="px-4 py-3">Shop</th>
                       <th className="px-4 py-3">Status</th>
@@ -579,7 +588,7 @@ export function AdminDashboardClient({
                   </thead>
                   <tbody className="divide-y divide-[#171c1a]/8">
                     {revocationShops.map((shop) => (
-                      <tr key={shop.id} className="hover:bg-[#f7f5f0]/60 transition-colors">
+                      <tr key={shop.id} className="hover:bg-[#f7f5f0]/60">
                         <td className="px-4 py-3 font-mono font-medium text-[#0f5e4d] tabular-nums">
                           <Link href={`/dashboard/shops/${shop.id}`} className="hover:underline">
                             {shop.uid}
@@ -600,7 +609,7 @@ export function AdminDashboardClient({
                             <button
                               type="button"
                               onClick={() => setRevokeTarget(shop)}
-                              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] px-3 text-xs font-medium text-[#991b1b] hover:bg-[#fee2e2] transition-colors cursor-pointer"
+                              className="h-8 inline-flex items-center gap-1 rounded-md border border-[#dc2626]/25 bg-[#fef2f2] px-3 text-xs font-medium text-[#991b1b] hover:bg-[#fee2e2] cursor-pointer"
                             >
                               <ShieldBan className="h-3.5 w-3.5" strokeWidth={1.5} />
                               Revoke
@@ -609,7 +618,7 @@ export function AdminDashboardClient({
                             <button
                               type="button"
                               onClick={() => setReinstateTarget(shop)}
-                              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#16a34a]/25 bg-[#f0fdf4] px-3 text-xs font-medium text-[#146c38] hover:bg-[#dcfce7] transition-colors cursor-pointer"
+                              className="h-8 inline-flex items-center gap-1 rounded-md border border-[#16a34a]/25 bg-[#16a34a]/10 px-3 text-xs font-medium text-[#146c38] hover:bg-[#16a34a]/20 cursor-pointer"
                             >
                               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
                               Reinstate
@@ -631,7 +640,10 @@ export function AdminDashboardClient({
         <div className="space-y-4">
           <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 grid gap-3 sm:grid-cols-4">
             <div>
-              <label htmlFor="audit-action" className="block text-xs text-[#69726d] mb-1">
+              <label
+                htmlFor="audit-action"
+                className="block text-xs font-medium text-[#4a524e] mb-1"
+              >
                 Action
               </label>
               <select
@@ -654,7 +666,10 @@ export function AdminDashboardClient({
               </select>
             </div>
             <div>
-              <label htmlFor="audit-actor" className="block text-xs text-[#69726d] mb-1">
+              <label
+                htmlFor="audit-actor"
+                className="block text-xs font-medium text-[#4a524e] mb-1"
+              >
                 Actor email
               </label>
               <input
@@ -670,7 +685,7 @@ export function AdminDashboardClient({
               />
             </div>
             <div>
-              <label htmlFor="audit-from" className="block text-xs text-[#69726d] mb-1">
+              <label htmlFor="audit-from" className="block text-xs font-medium text-[#4a524e] mb-1">
                 From date
               </label>
               <input
@@ -681,11 +696,11 @@ export function AdminDashboardClient({
                   setAuditFrom(e.target.value);
                   setAuditPage(1);
                 }}
-                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm tabular-nums"
               />
             </div>
             <div>
-              <label htmlFor="audit-to" className="block text-xs text-[#69726d] mb-1">
+              <label htmlFor="audit-to" className="block text-xs font-medium text-[#4a524e] mb-1">
                 To date
               </label>
               <input
@@ -696,7 +711,7 @@ export function AdminDashboardClient({
                   setAuditTo(e.target.value);
                   setAuditPage(1);
                 }}
-                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm tabular-nums"
               />
             </div>
           </div>
@@ -706,13 +721,13 @@ export function AdminDashboardClient({
               <div className="p-6 h-40 bg-[#f7f5f0]" />
             ) : auditLogs.length === 0 ? (
               <div className="p-8 text-center text-sm text-[#4a524e]">
-                No audit log entries match your filters.
+                No audit log entries match your filters
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead>
-                    <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#69726d]">
+                    <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#4a524e]">
                       <th className="px-4 py-3">Timestamp (UTC)</th>
                       <th className="px-4 py-3">Action</th>
                       <th className="px-4 py-3">Entity / ID</th>
@@ -733,7 +748,7 @@ export function AdminDashboardClient({
                                 ? "border-[#dc2626]/25 bg-[#fef2f2] text-[#991b1b]"
                                 : entry.action === "export"
                                   ? "border-[#d97706]/30 bg-[#fffbeb] text-[#92400e]"
-                                  : "border-[#171c1a]/10 bg-[#f7f5f0] text-[#4a524e]"
+                                  : "border-[#171c1a]/10 bg-[#f7f5f0] text-[#171c1a]"
                             }`}
                           >
                             {entry.action}
@@ -755,13 +770,13 @@ export function AdminDashboardClient({
             )}
 
             <div className="border-t border-[#171c1a]/10 bg-[#f7f5f0] px-4 py-3 flex items-center justify-between text-xs text-[#4a524e] tabular-nums">
-              <span>{auditTotal} total audit events (insert-only)</span>
+              <span>{auditTotal} audit events (insert-only)</span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
                   disabled={auditPage <= 1}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#171c1a]/15 bg-white px-2.5 font-medium disabled:opacity-50 cursor-pointer"
+                  className="h-8 inline-flex items-center gap-1 rounded-md border border-[#171c1a]/15 bg-white px-2.5 font-medium disabled:opacity-50 cursor-pointer"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.5} /> Prev
                 </button>
@@ -772,7 +787,7 @@ export function AdminDashboardClient({
                   type="button"
                   onClick={() => setAuditPage((p) => Math.min(auditTotalPages, p + 1))}
                   disabled={auditPage >= auditTotalPages}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#171c1a]/15 bg-white px-2.5 font-medium disabled:opacity-50 cursor-pointer"
+                  className="h-8 inline-flex items-center gap-1 rounded-md border border-[#171c1a]/15 bg-white px-2.5 font-medium disabled:opacity-50 cursor-pointer"
                 >
                   Next <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} />
                 </button>
@@ -787,7 +802,10 @@ export function AdminDashboardClient({
         <div className="space-y-4">
           <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 flex flex-wrap items-end gap-4">
             <div>
-              <label htmlFor="threshold-total" className="block text-xs text-[#69726d] mb-1">
+              <label
+                htmlFor="threshold-total"
+                className="block text-xs font-medium text-[#4a524e] mb-1"
+              >
                 Total scan threshold
               </label>
               <input
@@ -800,7 +818,10 @@ export function AdminDashboardClient({
               />
             </div>
             <div>
-              <label htmlFor="threshold-24h" className="block text-xs text-[#69726d] mb-1">
+              <label
+                htmlFor="threshold-24h"
+                className="block text-xs font-medium text-[#4a524e] mb-1"
+              >
                 24-hour spike threshold
               </label>
               <input
@@ -826,14 +847,14 @@ export function AdminDashboardClient({
               <div className="p-6 h-32 bg-[#f7f5f0]" />
             ) : anomalies.length === 0 ? (
               <div className="p-8 text-center text-sm text-[#4a524e]">
-                No certificates currently exceed {totalThreshold} total scans or {spike24hThreshold}{" "}
-                scans in the last 24 hours.
+                No certificates exceed {totalThreshold} total scans or {spike24hThreshold} scans in
+                the last 24 hours
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#69726d]">
+                    <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#4a524e]">
                       <th className="px-4 py-3">Flag</th>
                       <th className="px-4 py-3">UID</th>
                       <th className="px-4 py-3">Shop</th>
@@ -844,7 +865,7 @@ export function AdminDashboardClient({
                   </thead>
                   <tbody className="divide-y divide-[#171c1a]/8">
                     {anomalies.map((row) => (
-                      <tr key={row.id} className="hover:bg-[#f7f5f0]/60 transition-colors">
+                      <tr key={row.id} className="hover:bg-[#f7f5f0]/60">
                         <td className="px-4 py-3">
                           <span className="inline-flex items-center gap-1 rounded-md border border-[#d97706]/30 bg-[#fffbeb] text-[#92400e] px-2 py-0.5 text-xs font-medium">
                             <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -866,7 +887,7 @@ export function AdminDashboardClient({
                         <td className="px-4 py-3 text-right font-mono font-medium text-[#92400e] tabular-nums">
                           {row.scans_last_24h}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono text-[#171c1a] tabular-nums">
+                        <td className="px-4 py-3 text-right font-mono font-medium text-[#171c1a] tabular-nums">
                           {row.scan_count}
                         </td>
                       </tr>

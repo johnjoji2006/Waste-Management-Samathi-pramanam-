@@ -62,7 +62,7 @@ export function GoogleSignInButton({
         type="button"
         onClick={handleGoogleLogin}
         disabled={loading}
-        className="w-full h-11 flex items-center justify-center gap-2.5 rounded-lg bg-[#0f5e4d] px-5 text-sm font-medium text-white hover:bg-[#0b4a3c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5e4d] disabled:opacity-60 transition-colors duration-150 cursor-pointer"
+        className="w-full h-11 flex items-center justify-center gap-2.5 rounded-lg bg-[#0f5e4d] px-4 text-sm font-medium text-white hover:bg-[#0b4a3c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5e4d] disabled:opacity-60 transition-colors duration-150 cursor-pointer"
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} />

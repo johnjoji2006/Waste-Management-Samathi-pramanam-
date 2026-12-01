@@ -55,9 +55,9 @@ export function MonthlyBackupBanner({ onOpenExport }: MonthlyBackupBannerProps) 
       <div className="flex items-start gap-2.5">
         <CalendarCheck2 className="h-4 w-4 text-[#b45309] shrink-0 mt-0.5" strokeWidth={1.5} />
         <div className="text-sm">
-          <p className="font-medium text-[#171c1a]">Monthly offline backup reminder</p>
-          <p className="text-[#4a524e] mt-0.5">
-            Download an offline CSV snapshot of the shop registry on the 1st of each month.
+          <p className="font-medium text-[#78350f]">Monthly offline backup reminder</p>
+          <p className="text-xs text-[#92400e] mt-0.5">
+            Download an offline CSV snapshot of the shop registry for Samathi records
           </p>
         </div>
       </div>
@@ -66,7 +66,7 @@ export function MonthlyBackupBanner({ onOpenExport }: MonthlyBackupBannerProps) 
         <button
           type="button"
           onClick={onOpenExport}
-          className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#171c1a] px-3.5 text-xs font-medium text-white hover:bg-[#2c3431] transition-colors cursor-pointer"
+          className="h-9 inline-flex items-center gap-2 rounded-lg bg-[#92400e] px-3 text-xs font-medium text-white hover:bg-[#78350f] transition-colors cursor-pointer"
         >
           <FileSpreadsheet className="h-4 w-4" strokeWidth={1.5} />
           Export backup CSV
@@ -75,7 +75,7 @@ export function MonthlyBackupBanner({ onOpenExport }: MonthlyBackupBannerProps) 
           type="button"
           onClick={handleDismiss}
           aria-label="Dismiss reminder for this month"
-          className="rounded-lg p-1.5 text-[#69726d] hover:bg-[#efece6] hover:text-[#171c1a] transition-colors cursor-pointer"
+          className="rounded-lg p-1.5 text-[#92400e] hover:bg-[#fef3c7] transition-colors cursor-pointer"
         >
           <X className="h-4 w-4" strokeWidth={1.5} />
         </button>

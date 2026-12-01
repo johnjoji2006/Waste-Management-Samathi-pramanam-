@@ -41,8 +41,8 @@ export default function VerifyIndexPage() {
               Instant certificate verification
             </h1>
             <p className="text-sm text-[#4a524e]">
-              Use your device camera to scan the QR code on the letterpad, or enter the Reference
-              ID manually.
+              Use your device camera to scan the QR code on the letterpad, or enter the Reference ID
+              manually.
             </p>
           </div>
 

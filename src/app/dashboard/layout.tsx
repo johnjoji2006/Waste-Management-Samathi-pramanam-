@@ -5,8 +5,8 @@ import type { Metadata } from "next";
 import { Store, PlusCircle, ShieldAlert } from "lucide-react";
 import { getStaffSessionState } from "@/lib/supabase/auth";
 import { SAMATHI_CONFIG } from "@/config/samathi";
-import { SignOutButton } from "@/components/dashboard/SignOutButton";
 import { SamathiMark } from "@/components/public/SamathiMark";
+import { SignOutButton } from "@/components/dashboard/SignOutButton";
 
 export const metadata: Metadata = {
   title: `Dashboard | ${SAMATHI_CONFIG.appName}`,
@@ -45,14 +45,14 @@ async function DashboardShell({ children }: { children: ReactNode }) {
             <nav aria-label="Dashboard navigation" className="flex items-center gap-1">
               <Link
                 href="/dashboard"
-                className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#4a524e] hover:bg-[#f7f5f0] hover:text-[#171c1a] transition-colors"
+                className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#4a524e] hover:bg-[#efece6] hover:text-[#171c1a] transition-colors"
               >
                 <Store className="h-4 w-4 text-[#69726d]" strokeWidth={1.5} />
                 <span>Shops</span>
               </Link>
               <Link
                 href="/dashboard/shops/new"
-                className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#4a524e] hover:bg-[#f7f5f0] hover:text-[#171c1a] transition-colors"
+                className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#4a524e] hover:bg-[#efece6] hover:text-[#171c1a] transition-colors"
               >
                 <PlusCircle className="h-4 w-4 text-[#69726d]" strokeWidth={1.5} />
                 <span>Register shop</span>
@@ -60,7 +60,7 @@ async function DashboardShell({ children }: { children: ReactNode }) {
               {staff.role === "super_admin" && (
                 <Link
                   href="/dashboard/admin"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#0f5e4d] hover:bg-[#f7f5f0] transition-colors"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#0f5e4d] hover:bg-[#efece6] transition-colors"
                 >
                   <ShieldAlert className="h-4 w-4" strokeWidth={1.5} />
                   <span>Admin</span>
@@ -69,11 +69,11 @@ async function DashboardShell({ children }: { children: ReactNode }) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <div className="hidden sm:block text-right leading-tight">
               <p className="text-xs font-medium text-[#171c1a]">{staff.full_name}</p>
               <p className="text-xs text-[#69726d]">
-                {staff.role === "super_admin" ? "Super Admin" : "Creator"} · {staff.email}
+                {staff.role === "super_admin" ? "Super admin" : "Creator"} · {staff.email}
               </p>
             </div>
             <SignOutButton />

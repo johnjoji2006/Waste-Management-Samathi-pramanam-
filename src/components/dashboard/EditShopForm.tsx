@@ -149,42 +149,43 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
   return (
     <div className="space-y-6">
       {/* Header Summary Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="rounded-xl border border-[#171c1a]/10 bg-white p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-mono text-lg font-extrabold tracking-wider text-slate-900 bg-slate-100 border border-slate-200 px-3 py-1 rounded-lg">
+            <span className="font-mono text-base font-medium tracking-wider text-[#171c1a] bg-[#f7f5f0] border border-[#171c1a]/10 px-3 py-1 rounded-lg tabular-nums">
               {shop.uid}
             </span>
-            <StatusBadge status={shop.computed_status} label={shop.computed_status.toUpperCase()} />
+            <StatusBadge status={shop.computed_status} label={shop.computed_status} />
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{shop.shop_name}</h1>
-          <p className="text-xs text-slate-500">
-            Created by {shop.created_by} on {formatDateIndian(shop.created_at)} •{" "}
-            <strong>{shop.scan_count}</strong> verification scan{shop.scan_count === 1 ? "" : "s"}
-            {shop.last_scanned_at ? ` • Last scan ${formatDateIndian(shop.last_scanned_at)}` : ""}
+          <h1 className="text-xl sm:text-2xl font-medium text-[#171c1a]">{shop.shop_name}</h1>
+          <p className="text-xs text-[#69726d] tabular-nums">
+            Created by {shop.created_by} on {formatDateIndian(shop.created_at)} ·{" "}
+            <span className="font-medium text-[#171c1a]">{shop.scan_count}</span> verification{" "}
+            {shop.scan_count === 1 ? "scan" : "scans"}
+            {shop.last_scanned_at ? ` · Last scan ${formatDateIndian(shop.last_scanned_at)}` : ""}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <DownloadLetterpadButton shop={shop} />
 
           <Link
             href={`/verify/${encodeURIComponent(shop.uid)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 min-h-[44px]"
+            className="h-10 inline-flex items-center gap-1.5 rounded-lg border border-[#171c1a]/15 bg-white px-4 text-sm font-medium text-[#171c1a] hover:bg-[#efece6] transition-colors"
           >
-            <ExternalLink className="h-4 w-4" />
-            <span>Public Verify</span>
+            <ExternalLink className="h-4 w-4 text-[#4a524e]" strokeWidth={1.5} />
+            <span>Public verify</span>
           </Link>
 
           {staffRole === "super_admin" && shop.status === "active" && (
             <button
               type="button"
               onClick={() => setRevokeOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-800 hover:bg-red-100 cursor-pointer min-h-[44px]"
+              className="h-10 inline-flex items-center gap-1.5 rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] px-4 text-sm font-medium text-[#991b1b] hover:bg-[#fee2e2] transition-colors cursor-pointer"
             >
-              <ShieldBan className="h-4 w-4" />
+              <ShieldBan className="h-4 w-4" strokeWidth={1.5} />
               <span>Revoke</span>
             </button>
           )}
@@ -193,9 +194,9 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
             <button
               type="button"
               onClick={() => setReinstateOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer min-h-[44px]"
+              className="h-10 inline-flex items-center gap-1.5 rounded-lg border border-[#16a34a]/25 bg-[#16a34a]/10 px-4 text-sm font-medium text-[#146c38] hover:bg-[#16a34a]/20 transition-colors cursor-pointer"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
               <span>Reinstate</span>
             </button>
           )}
@@ -205,9 +206,9 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
       {shop.status === "revoked" && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-900"
+          className="rounded-xl border border-[#dc2626]/25 bg-[#fef2f2] p-4 text-sm text-[#991b1b]"
         >
-          <p className="font-bold">This certificate is REVOKED</p>
+          <p className="font-medium">This certificate is revoked</p>
           <p className="mt-1">
             Reason: {shop.revoked_reason || "Not specified"}{" "}
             {shop.revoked_at ? `(${formatDateIndian(shop.revoked_at)})` : ""}
@@ -218,7 +219,7 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
       {/* Edit Form */}
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-6"
+        className="rounded-xl border border-[#171c1a]/10 bg-white p-6 sm:p-8 space-y-6"
         noValidate
       >
         <div className="grid gap-5 sm:grid-cols-2">
