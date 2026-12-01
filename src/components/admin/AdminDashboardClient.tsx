@@ -57,13 +57,11 @@ export function AdminDashboardClient({
   const { showToast } = useToast();
   const [tab, setTab] = useState<AdminTab>("staff");
 
-  // Staff state
   const [staffList, setStaffList] = useState<StaffMember[]>([]);
   const [staffLoading, setStaffLoading] = useState(true);
   const [removeTarget, setRemoveTarget] = useState<StaffMember | null>(null);
   const [staffBusy, setStaffBusy] = useState(false);
 
-  // Revocation tab state
   const [shopQuery, setShopQuery] = useState("");
   const [revocationShops, setRevocationShops] = useState<ShopWithStatus[]>([]);
   const [revocationLoading, setRevocationLoading] = useState(false);
@@ -71,7 +69,6 @@ export function AdminDashboardClient({
   const [reinstateTarget, setReinstateTarget] = useState<ShopWithStatus | null>(null);
   const [statusBusy, setStatusBusy] = useState(false);
 
-  // Audit log state
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [auditTotal, setAuditTotal] = useState(0);
   const [auditPage, setAuditPage] = useState(1);
@@ -81,7 +78,6 @@ export function AdminDashboardClient({
   const [auditTo, setAuditTo] = useState("");
   const [auditLoading, setAuditLoading] = useState(false);
 
-  // Scan anomalies state
   const defaultTotalThreshold = Number(process.env.NEXT_PUBLIC_SCAN_TOTAL_THRESHOLD || "50");
   const default24hThreshold = Number(process.env.NEXT_PUBLIC_SCAN_24H_THRESHOLD || "15");
   const [totalThreshold, setTotalThreshold] = useState(
@@ -332,50 +328,50 @@ export function AdminDashboardClient({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Super Admin Console</h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Manage the staff allowlist, revoke or reinstate certificates, inspect the immutable audit
-          log, and review scan anomalies.
+        <h1 className="text-2xl font-medium text-[#171c1a]">Super Admin console</h1>
+        <p className="text-sm text-[#4a524e] mt-1">
+          Manage the staff allowlist, revoke certificates, inspect the audit log, and review scan
+          anomalies
         </p>
       </div>
 
       {/* Overview Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
-          ["Total Shops", initialStats.totalShops, "text-slate-900"],
-          ["Active", initialStats.activeShops, "text-emerald-700"],
-          ["Expired", initialStats.expiredShops, "text-amber-700"],
-          ["Revoked", initialStats.revokedShops, "text-red-700"],
-          ["Total Scans", initialStats.totalScans, "text-teal-700"],
+          ["Total shops", initialStats.totalShops, "text-[#171c1a]"],
+          ["Active", initialStats.activeShops, "text-[#146c38]"],
+          ["Expired", initialStats.expiredShops, "text-[#92400e]"],
+          ["Revoked", initialStats.revokedShops, "text-[#991b1b]"],
+          ["Total scans", initialStats.totalScans, "text-[#0f5e4d]"],
         ].map(([label, val, color]) => (
-          <div key={String(label)} className="rounded-2xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-            <p className={`mt-1 text-2xl font-extrabold ${color}`}>{val}</p>
+          <div key={String(label)} className="rounded-xl border border-[#171c1a]/10 bg-white p-4">
+            <p className="text-xs text-[#69726d]">{label}</p>
+            <p className={`mt-1 text-2xl font-medium tabular-nums ${color}`}>{val}</p>
           </div>
         ))}
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-[#171c1a]/10 pb-3">
         {(
           [
-            ["staff", "Staff Allowlist", Users],
-            ["revocations", "Revoke / Reinstate", ShieldBan],
-            ["audit", "Audit Log", ScrollText],
-            ["analytics", "Scan Anomalies", Activity],
+            ["staff", "Staff allowlist", Users],
+            ["revocations", "Revoke / reinstate", ShieldBan],
+            ["audit", "Audit log", ScrollText],
+            ["analytics", "Scan anomalies", Activity],
           ] as const
         ).map(([key, label, Icon]) => (
           <button
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition cursor-pointer min-h-[42px] ${
+            className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-sm font-medium transition-colors cursor-pointer ${
               tab === key
-                ? "bg-teal-700 text-white shadow-xs"
-                : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-100"
+                ? "bg-[#171c1a] text-white"
+                : "bg-white border border-[#171c1a]/15 text-[#4a524e] hover:bg-[#efece6] hover:text-[#171c1a]"
             }`}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="h-4 w-4" strokeWidth={1.5} />
             <span>{label}</span>
           </button>
         ))}
@@ -386,64 +382,55 @@ export function AdminDashboardClient({
         <div className="space-y-6">
           <form
             onSubmit={handleSubmit(handleAddStaff)}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4"
+            className="rounded-xl border border-[#171c1a]/10 bg-white p-5 space-y-4"
             noValidate
           >
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <UserPlus className="h-4 w-4 text-teal-700" />
-              Add Authorized Staff Member
+            <h2 className="text-base font-medium text-[#171c1a] flex items-center gap-2">
+              <UserPlus className="h-4 w-4 text-[#69726d]" strokeWidth={1.5} />
+              Add authorized staff member
             </h2>
             <div className="grid gap-3 sm:grid-cols-4">
               <div className="sm:col-span-2">
-                <label
-                  htmlFor="staff-email"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
-                >
-                  Google Email
+                <label htmlFor="staff-email" className="block text-xs text-[#69726d] mb-1">
+                  Google email
                 </label>
                 <input
                   id="staff-email"
                   type="email"
                   {...register("email")}
                   placeholder="staff.member@gmail.com"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]"
+                  className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm focus:border-[#0f5e4d] focus:outline-none"
                 />
                 {staffErrors.email && (
-                  <p className="mt-1 text-xs text-red-700">{staffErrors.email.message}</p>
+                  <p className="mt-1 text-xs text-[#991b1b]">{staffErrors.email.message}</p>
                 )}
               </div>
 
               <div>
-                <label
-                  htmlFor="staff-name"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
-                >
-                  Full Name
+                <label htmlFor="staff-name" className="block text-xs text-[#69726d] mb-1">
+                  Full name
                 </label>
                 <input
                   id="staff-name"
                   type="text"
                   {...register("full_name")}
-                  placeholder="e.g. Anitha Menon"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[42px]"
+                  placeholder="Anitha Menon"
+                  className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm focus:border-[#0f5e4d] focus:outline-none"
                 />
                 {staffErrors.full_name && (
-                  <p className="mt-1 text-xs text-red-700">{staffErrors.full_name.message}</p>
+                  <p className="mt-1 text-xs text-[#991b1b]">{staffErrors.full_name.message}</p>
                 )}
               </div>
 
               <div>
-                <label
-                  htmlFor="staff-role"
-                  className="block text-xs font-semibold text-slate-700 mb-1"
-                >
+                <label htmlFor="staff-role" className="block text-xs text-[#69726d] mb-1">
                   Role
                 </label>
                 <div className="flex gap-2">
                   <select
                     id="staff-role"
                     {...register("role")}
-                    className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm min-h-[42px]"
+                    className="flex-1 h-10 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm focus:border-[#0f5e4d] focus:outline-none"
                   >
                     <option value="creator">Creator</option>
                     <option value="super_admin">Super Admin</option>
@@ -451,43 +438,47 @@ export function AdminDashboardClient({
                   <button
                     type="submit"
                     disabled={addingStaff}
-                    className="rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60 cursor-pointer min-h-[42px]"
+                    className="h-10 rounded-lg bg-[#0f5e4d] px-4 text-sm font-medium text-white hover:bg-[#0b4a3c] disabled:opacity-60 transition-colors cursor-pointer"
                   >
-                    {addingStaff ? <Loader2 className="h-4 w-4 animate-spin" /> : "Add"}
+                    {addingStaff ? (
+                      <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} />
+                    ) : (
+                      "Add"
+                    )}
                   </button>
                 </div>
               </div>
             </div>
           </form>
 
-          <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+          <div className="rounded-xl border border-[#171c1a]/10 bg-white overflow-hidden">
             {staffLoading ? (
               <div className="p-6 space-y-3">
-                <div className="h-10 rounded-xl bg-slate-100 animate-pulse" />
-                <div className="h-10 rounded-xl bg-slate-100 animate-pulse" />
+                <div className="h-10 rounded-lg bg-[#f7f5f0]" />
+                <div className="h-10 rounded-lg bg-[#f7f5f0]" />
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
-                      <th className="px-4 py-3">Staff Member</th>
+                    <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#69726d]">
+                      <th className="px-4 py-3">Staff member</th>
                       <th className="px-4 py-3">Role</th>
                       <th className="px-4 py-3">Status</th>
                       <th className="px-4 py-3">Added</th>
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-[#171c1a]/8">
                     {staffList.map((member) => {
                       const isSelf = member.email === currentAdminEmail;
                       return (
-                        <tr key={member.id} className="hover:bg-slate-50">
+                        <tr key={member.id} className="hover:bg-[#f7f5f0]/60 transition-colors">
                           <td className="px-4 py-3">
-                            <p className="font-semibold text-slate-900">
+                            <p className="font-medium text-[#171c1a]">
                               {member.full_name} {isSelf && "(You)"}
                             </p>
-                            <p className="text-xs text-slate-600">{member.email}</p>
+                            <p className="text-xs text-[#69726d]">{member.email}</p>
                           </td>
                           <td className="px-4 py-3">
                             <select
@@ -497,7 +488,7 @@ export function AdminDashboardClient({
                               onChange={(e) =>
                                 void handleRoleChange(member, e.target.value as StaffRole)
                               }
-                              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold disabled:opacity-60"
+                              className="h-8 rounded-lg border border-[#171c1a]/15 bg-white px-2.5 text-xs font-medium disabled:opacity-60"
                             >
                               <option value="creator">creator</option>
                               <option value="super_admin">super_admin</option>
@@ -508,16 +499,16 @@ export function AdminDashboardClient({
                               type="button"
                               disabled={isSelf}
                               onClick={() => void handleToggleActive(member)}
-                              className={`rounded-full px-3 py-1 text-xs font-bold cursor-pointer disabled:opacity-60 ${
+                              className={`rounded-md border px-2.5 py-1 text-xs font-medium cursor-pointer disabled:opacity-60 ${
                                 member.is_active
-                                  ? "bg-emerald-100 text-emerald-900"
-                                  : "bg-slate-200 text-slate-700"
+                                  ? "border-[#16a34a]/25 bg-[#16a34a]/10 text-[#146c38]"
+                                  : "border-[#171c1a]/15 bg-[#efece6] text-[#4a524e]"
                               }`}
                             >
                               {member.is_active ? "Active" : "Inactive"}
                             </button>
                           </td>
-                          <td className="px-4 py-3 text-xs text-slate-600">
+                          <td className="px-4 py-3 text-xs text-[#69726d] tabular-nums">
                             {formatDateIndian(member.created_at)}
                           </td>
                           <td className="px-4 py-3 text-right">
@@ -526,9 +517,9 @@ export function AdminDashboardClient({
                               disabled={isSelf}
                               onClick={() => setRemoveTarget(member)}
                               title={isSelf ? "Cannot delete yourself" : "Remove staff"}
-                              className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-100 disabled:opacity-40 cursor-pointer"
+                              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] px-2.5 text-xs font-medium text-[#991b1b] hover:bg-[#fee2e2] disabled:opacity-40 transition-colors cursor-pointer"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                               Remove
                             </button>
                           </td>
@@ -546,27 +537,30 @@ export function AdminDashboardClient({
       {/* Tab 2: Revoke / Reinstate Certificates */}
       {tab === "revocations" && (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
+          <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
             <div className="relative flex-1 max-w-md">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search
+                strokeWidth={1.5}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#69726d]"
+              />
               <input
                 type="text"
                 value={shopQuery}
                 onChange={(e) => setShopQuery(e.target.value)}
-                placeholder="Search by UID or shop name (blank shows all revoked)..."
-                className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm min-h-[42px]"
+                placeholder="Search by UID or shop name (blank shows revoked)"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 pl-9 pr-3 text-sm focus:border-[#0f5e4d] focus:outline-none"
               />
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#69726d]">
               Showing {shopQuery.trim() ? "search matches" : "currently revoked certificates"}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+          <div className="rounded-xl border border-[#171c1a]/10 bg-white overflow-hidden">
             {revocationLoading ? (
-              <div className="p-6 h-32 animate-pulse bg-slate-50" />
+              <div className="p-6 h-32 bg-[#f7f5f0]" />
             ) : revocationShops.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-600">
+              <div className="p-8 text-center text-sm text-[#4a524e]">
                 {shopQuery.trim()
                   ? "No shops matched your query."
                   : "No certificates are currently revoked."}
@@ -575,33 +569,30 @@ export function AdminDashboardClient({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
+                    <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#69726d]">
                       <th className="px-4 py-3">UID</th>
                       <th className="px-4 py-3">Shop</th>
                       <th className="px-4 py-3">Status</th>
-                      <th className="px-4 py-3">Revocation Reason</th>
+                      <th className="px-4 py-3">Revocation reason</th>
                       <th className="px-4 py-3 text-right">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-[#171c1a]/8">
                     {revocationShops.map((shop) => (
-                      <tr key={shop.id} className="hover:bg-slate-50">
-                        <td className="px-4 py-3 font-mono font-bold text-teal-800">
+                      <tr key={shop.id} className="hover:bg-[#f7f5f0]/60 transition-colors">
+                        <td className="px-4 py-3 font-mono font-medium text-[#0f5e4d] tabular-nums">
                           <Link href={`/dashboard/shops/${shop.id}`} className="hover:underline">
                             {shop.uid}
                           </Link>
                         </td>
                         <td className="px-4 py-3">
-                          <p className="font-semibold text-slate-900">{shop.shop_name}</p>
-                          <p className="text-xs text-slate-600">{shop.ward}</p>
+                          <p className="font-medium text-[#171c1a]">{shop.shop_name}</p>
+                          <p className="text-xs text-[#69726d]">{shop.ward}</p>
                         </td>
                         <td className="px-4 py-3">
-                          <StatusBadge
-                            status={shop.computed_status}
-                            label={shop.computed_status.toUpperCase()}
-                          />
+                          <StatusBadge status={shop.computed_status} label={shop.computed_status} />
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-700 max-w-xs">
+                        <td className="px-4 py-3 text-xs text-[#4a524e] max-w-xs">
                           {shop.revoked_reason || "—"}
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -609,18 +600,18 @@ export function AdminDashboardClient({
                             <button
                               type="button"
                               onClick={() => setRevokeTarget(shop)}
-                              className="inline-flex items-center gap-1 rounded-xl border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-100 cursor-pointer"
+                              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] px-3 text-xs font-medium text-[#991b1b] hover:bg-[#fee2e2] transition-colors cursor-pointer"
                             >
-                              <ShieldBan className="h-3.5 w-3.5" />
+                              <ShieldBan className="h-3.5 w-3.5" strokeWidth={1.5} />
                               Revoke
                             </button>
                           ) : (
                             <button
                               type="button"
                               onClick={() => setReinstateTarget(shop)}
-                              className="inline-flex items-center gap-1 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+                              className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#16a34a]/25 bg-[#f0fdf4] px-3 text-xs font-medium text-[#146c38] hover:bg-[#dcfce7] transition-colors cursor-pointer"
                             >
-                              <RotateCcw className="h-3.5 w-3.5" />
+                              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
                               Reinstate
                             </button>
                           )}
@@ -638,12 +629,9 @@ export function AdminDashboardClient({
       {/* Tab 3: Read-only Immutable Audit Log */}
       {tab === "audit" && (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs grid gap-3 sm:grid-cols-4">
+          <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 grid gap-3 sm:grid-cols-4">
             <div>
-              <label
-                htmlFor="audit-action"
-                className="block text-xs font-semibold text-slate-600 mb-1"
-              >
+              <label htmlFor="audit-action" className="block text-xs text-[#69726d] mb-1">
                 Action
               </label>
               <select
@@ -653,9 +641,9 @@ export function AdminDashboardClient({
                   setAuditAction(e.target.value as "" | AuditAction);
                   setAuditPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm min-h-[40px]"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm"
               >
-                <option value="">All Actions</option>
+                <option value="">All actions</option>
                 <option value="create">create</option>
                 <option value="update">update</option>
                 <option value="revoke">revoke</option>
@@ -666,11 +654,8 @@ export function AdminDashboardClient({
               </select>
             </div>
             <div>
-              <label
-                htmlFor="audit-actor"
-                className="block text-xs font-semibold text-slate-600 mb-1"
-              >
-                Actor Email
+              <label htmlFor="audit-actor" className="block text-xs text-[#69726d] mb-1">
+                Actor email
               </label>
               <input
                 id="audit-actor"
@@ -680,16 +665,13 @@ export function AdminDashboardClient({
                   setAuditActor(e.target.value);
                   setAuditPage(1);
                 }}
-                placeholder="Filter by email..."
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[40px]"
+                placeholder="Filter by email"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm"
               />
             </div>
             <div>
-              <label
-                htmlFor="audit-from"
-                className="block text-xs font-semibold text-slate-600 mb-1"
-              >
-                From Date
+              <label htmlFor="audit-from" className="block text-xs text-[#69726d] mb-1">
+                From date
               </label>
               <input
                 id="audit-from"
@@ -699,12 +681,12 @@ export function AdminDashboardClient({
                   setAuditFrom(e.target.value);
                   setAuditPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[40px]"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm"
               />
             </div>
             <div>
-              <label htmlFor="audit-to" className="block text-xs font-semibold text-slate-600 mb-1">
-                To Date
+              <label htmlFor="audit-to" className="block text-xs text-[#69726d] mb-1">
+                To date
               </label>
               <input
                 id="audit-to"
@@ -714,23 +696,23 @@ export function AdminDashboardClient({
                   setAuditTo(e.target.value);
                   setAuditPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[40px]"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm"
               />
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+          <div className="rounded-xl border border-[#171c1a]/10 bg-white overflow-hidden">
             {auditLoading ? (
-              <div className="p-6 h-40 animate-pulse bg-slate-50" />
+              <div className="p-6 h-40 bg-[#f7f5f0]" />
             ) : auditLogs.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-600">
+              <div className="p-8 text-center text-sm text-[#4a524e]">
                 No audit log entries match your filters.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs sm:text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
+                    <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#69726d]">
                       <th className="px-4 py-3">Timestamp (UTC)</th>
                       <th className="px-4 py-3">Action</th>
                       <th className="px-4 py-3">Entity / ID</th>
@@ -738,31 +720,31 @@ export function AdminDashboardClient({
                       <th className="px-4 py-3">Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-[#171c1a]/8">
                     {auditLogs.map((entry) => (
-                      <tr key={entry.id} className="hover:bg-slate-50 align-top">
-                        <td className="px-4 py-3 whitespace-nowrap font-mono text-xs text-slate-600">
+                      <tr key={entry.id} className="hover:bg-[#f7f5f0]/60 align-top">
+                        <td className="px-4 py-3 whitespace-nowrap font-mono text-xs text-[#69726d] tabular-nums">
                           {new Date(entry.created_at).toISOString().replace("T", " ").slice(0, 19)}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <span
-                            className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                            className={`rounded-md border px-2 py-0.5 text-xs font-medium ${
                               entry.action === "login_denied" || entry.action === "revoke"
-                                ? "bg-red-100 text-red-900"
+                                ? "border-[#dc2626]/25 bg-[#fef2f2] text-[#991b1b]"
                                 : entry.action === "export"
-                                  ? "bg-amber-100 text-amber-900"
-                                  : "bg-slate-100 text-slate-800"
+                                  ? "border-[#d97706]/30 bg-[#fffbeb] text-[#92400e]"
+                                  : "border-[#171c1a]/10 bg-[#f7f5f0] text-[#4a524e]"
                             }`}
                           >
                             {entry.action}
                           </span>
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs text-slate-800 whitespace-nowrap">
+                        <td className="px-4 py-3 font-mono text-xs text-[#171c1a] whitespace-nowrap">
                           {entry.entity}
                           {entry.entity_id ? ` / ${entry.entity_id}` : ""}
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-700">{entry.actor_email}</td>
-                        <td className="px-4 py-3 font-mono text-[11px] text-slate-600 max-w-md break-all">
+                        <td className="px-4 py-3 text-xs text-[#4a524e]">{entry.actor_email}</td>
+                        <td className="px-4 py-3 font-mono text-xs text-[#69726d] max-w-md break-all">
                           {JSON.stringify(entry.details)}
                         </td>
                       </tr>
@@ -772,16 +754,16 @@ export function AdminDashboardClient({
               </div>
             )}
 
-            <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 flex items-center justify-between text-xs text-slate-600">
-              <span>{auditTotal} total audit event(s) (insert-only)</span>
+            <div className="border-t border-[#171c1a]/10 bg-[#f7f5f0] px-4 py-3 flex items-center justify-between text-xs text-[#4a524e] tabular-nums">
+              <span>{auditTotal} total audit events (insert-only)</span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
                   disabled={auditPage <= 1}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold disabled:opacity-50 cursor-pointer"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#171c1a]/15 bg-white px-2.5 font-medium disabled:opacity-50 cursor-pointer"
                 >
-                  <ChevronLeft className="h-3.5 w-3.5" /> Prev
+                  <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.5} /> Prev
                 </button>
                 <span>
                   Page {auditPage} / {auditTotalPages}
@@ -790,9 +772,9 @@ export function AdminDashboardClient({
                   type="button"
                   onClick={() => setAuditPage((p) => Math.min(auditTotalPages, p + 1))}
                   disabled={auditPage >= auditTotalPages}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold disabled:opacity-50 cursor-pointer"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#171c1a]/15 bg-white px-2.5 font-medium disabled:opacity-50 cursor-pointer"
                 >
-                  Next <ChevronRight className="h-3.5 w-3.5" />
+                  Next <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} />
                 </button>
               </div>
             </div>
@@ -803,13 +785,10 @@ export function AdminDashboardClient({
       {/* Tab 4: Scan Analytics & Anomalies */}
       {tab === "analytics" && (
         <div className="space-y-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs flex flex-wrap items-end gap-4">
+          <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 flex flex-wrap items-end gap-4">
             <div>
-              <label
-                htmlFor="threshold-total"
-                className="block text-xs font-semibold text-slate-600 mb-1"
-              >
-                Total Scan Threshold
+              <label htmlFor="threshold-total" className="block text-xs text-[#69726d] mb-1">
+                Total scan threshold
               </label>
               <input
                 id="threshold-total"
@@ -817,15 +796,12 @@ export function AdminDashboardClient({
                 min={1}
                 value={totalThreshold}
                 onChange={(e) => setTotalThreshold(Math.max(1, Number(e.target.value) || 1))}
-                className="w-36 rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[40px]"
+                className="w-36 h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm tabular-nums"
               />
             </div>
             <div>
-              <label
-                htmlFor="threshold-24h"
-                className="block text-xs font-semibold text-slate-600 mb-1"
-              >
-                24-Hour Spike Threshold
+              <label htmlFor="threshold-24h" className="block text-xs text-[#69726d] mb-1">
+                24-hour spike threshold
               </label>
               <input
                 id="threshold-24h"
@@ -833,23 +809,23 @@ export function AdminDashboardClient({
                 min={1}
                 value={spike24hThreshold}
                 onChange={(e) => setSpike24hThreshold(Math.max(1, Number(e.target.value) || 1))}
-                className="w-36 rounded-xl border border-slate-300 px-3 py-2 text-sm min-h-[40px]"
+                className="w-36 h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm tabular-nums"
               />
             </div>
             <button
               type="button"
               onClick={() => void loadAnomalies()}
-              className="rounded-xl bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800 cursor-pointer min-h-[40px]"
+              className="h-10 rounded-lg bg-[#0f5e4d] px-4 text-sm font-medium text-white hover:bg-[#0b4a3c] transition-colors cursor-pointer"
             >
-              Refresh Analysis
+              Refresh analysis
             </button>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+          <div className="rounded-xl border border-[#171c1a]/10 bg-white overflow-hidden">
             {anomaliesLoading ? (
-              <div className="p-6 h-32 animate-pulse bg-slate-50" />
+              <div className="p-6 h-32 bg-[#f7f5f0]" />
             ) : anomalies.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-600">
+              <div className="p-8 text-center text-sm text-[#4a524e]">
                 No certificates currently exceed {totalThreshold} total scans or {spike24hThreshold}{" "}
                 scans in the last 24 hours.
               </div>
@@ -857,43 +833,40 @@ export function AdminDashboardClient({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
+                    <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#69726d]">
                       <th className="px-4 py-3">Flag</th>
                       <th className="px-4 py-3">UID</th>
                       <th className="px-4 py-3">Shop</th>
                       <th className="px-4 py-3">Status</th>
                       <th className="px-4 py-3 text-right">Scans (24h)</th>
-                      <th className="px-4 py-3 text-right">Total Scans</th>
+                      <th className="px-4 py-3 text-right">Total scans</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-[#171c1a]/8">
                     {anomalies.map((row) => (
-                      <tr key={row.id} className="bg-amber-50/40 hover:bg-amber-50">
+                      <tr key={row.id} className="hover:bg-[#f7f5f0]/60 transition-colors">
                         <td className="px-4 py-3">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 text-amber-900 px-2.5 py-0.5 text-xs font-bold">
-                            <AlertTriangle className="h-3.5 w-3.5" />
-                            {row.scans_last_24h >= spike24hThreshold ? "24h Spike" : "High Total"}
+                          <span className="inline-flex items-center gap-1 rounded-md border border-[#d97706]/30 bg-[#fffbeb] text-[#92400e] px-2 py-0.5 text-xs font-medium">
+                            <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.5} />
+                            {row.scans_last_24h >= spike24hThreshold ? "24h spike" : "High total"}
                           </span>
                         </td>
-                        <td className="px-4 py-3 font-mono font-bold text-teal-800">
+                        <td className="px-4 py-3 font-mono font-medium text-[#0f5e4d] tabular-nums">
                           <Link href={`/dashboard/shops/${row.id}`} className="hover:underline">
                             {row.uid}
                           </Link>
                         </td>
                         <td className="px-4 py-3">
-                          <p className="font-semibold text-slate-900">{row.shop_name}</p>
-                          <p className="text-xs text-slate-600">{row.ward}</p>
+                          <p className="font-medium text-[#171c1a]">{row.shop_name}</p>
+                          <p className="text-xs text-[#69726d]">{row.ward}</p>
                         </td>
                         <td className="px-4 py-3">
-                          <StatusBadge
-                            status={row.computed_status}
-                            label={row.computed_status.toUpperCase()}
-                          />
+                          <StatusBadge status={row.computed_status} label={row.computed_status} />
                         </td>
-                        <td className="px-4 py-3 text-right font-mono font-bold text-amber-900">
+                        <td className="px-4 py-3 text-right font-mono font-medium text-[#92400e] tabular-nums">
                           {row.scans_last_24h}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono font-semibold text-slate-900">
+                        <td className="px-4 py-3 text-right font-mono text-[#171c1a] tabular-nums">
                           {row.scan_count}
                         </td>
                       </tr>
@@ -910,7 +883,7 @@ export function AdminDashboardClient({
         open={Boolean(removeTarget)}
         title={`Remove ${removeTarget?.email ?? ""}?`}
         description="Removing this staff member from the allowlist immediately blocks their dashboard access."
-        confirmLabel="Remove Staff"
+        confirmLabel="Remove staff"
         variant="danger"
         loading={staffBusy}
         onCancel={() => setRemoveTarget(null)}
@@ -921,10 +894,10 @@ export function AdminDashboardClient({
         open={Boolean(revokeTarget)}
         title={`Revoke ${revokeTarget?.uid ?? ""}?`}
         description={`Revoking "${revokeTarget?.shop_name ?? ""}" immediately marks it REVOKED on public QR verification.`}
-        confirmLabel="Confirm Revocation"
+        confirmLabel="Confirm revocation"
         variant="danger"
         requireReason
-        reasonLabel="Revocation Reason"
+        reasonLabel="Revocation reason"
         loading={statusBusy}
         onCancel={() => setRevokeTarget(null)}
         onConfirm={handleConfirmRevoke}
@@ -934,7 +907,7 @@ export function AdminDashboardClient({
         open={Boolean(reinstateTarget)}
         title={`Reinstate ${reinstateTarget?.uid ?? ""}?`}
         description={`Reinstating "${reinstateTarget?.shop_name ?? ""}" restores its clearance status based on valid-until date.`}
-        confirmLabel="Confirm Reinstate"
+        confirmLabel="Confirm reinstate"
         variant="primary"
         loading={statusBusy}
         onCancel={() => setReinstateTarget(null)}

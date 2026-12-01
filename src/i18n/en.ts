@@ -1,76 +1,75 @@
 export const en = {
   common: {
     appName: "Pramanam",
-    tagline: "Official Certificate Verification Portal",
-    staffLogin: "Staff Login",
-    backHome: "Back to Home",
-    verifyNow: "Verify Certificate",
-    referenceIdLabel: "Certificate Reference ID",
-    referenceIdPlaceholder: "e.g. HWMS-8K9P2X4M",
-    loading: "Loading...",
+    tagline: "Certificate verification portal",
+    staffLogin: "Staff login",
+    backHome: "Back to home",
+    verifyNow: "Verify ID",
+    referenceIdLabel: "Reference ID",
+    referenceIdPlaceholder: "HWMS-8K9P2X4M",
+    loading: "Loading",
   },
   landing: {
-    badge: "Anti-Counterfeit Verification System",
-    heroTitle: "Verify Hygiene Waste Management Samathi Certificates Instantly",
+    heroTitle: "Verify Samathi shop certificates before you accept a letterpad",
     heroSubtitle:
-      "Every official Samathi letterpad carries a unique Reference ID and QR code. Scan or enter the ID below to confirm whether an establishment's clearance is Active, Expired, or Revoked.",
-    lookupLabel: "Enter Reference ID",
-    lookupHelp: "Format: HWMS- followed by 8 characters (printed beneath the QR code).",
-    invalidFormatError: "Please enter a valid Reference ID in the format HWMS-XXXXXXXX.",
-    howItWorksTitle: "How Pramanam prevents forgery",
+      "Every authorized Hygiene Waste Management Samathi letterpad carries a unique Reference ID and QR code. Scan the pad or enter its ID to check whether clearance is Active, Expired, or Revoked.",
+    lookupLabel: "Certificate Reference ID",
+    lookupHelp: "Printed beneath the QR code in HWMS-XXXXXXXX format",
+    invalidFormatError: "Enter a valid Reference ID in the format HWMS-XXXXXXXX",
+    howItWorksTitle: "How an issued letterpad is verified",
     steps: [
       {
-        title: "1. Unique Non-Guessable ID",
+        title: "Random ID assigned at registration",
         description:
-          "Authorized staff register each shop and issue a cryptographically random HWMS Reference ID.",
+          "Authorized staff register the shop and PostgreSQL issues a non-guessable HWMS Reference ID.",
       },
       {
-        title: "2. QR Letterpad & Physical Stamp",
+        title: "Printed A4 letterpad with physical seal",
         description:
-          "The official A4 letterpad embeds the shop details, verification QR code, and space for Samathi's physical seal.",
+          "The shop receives an A4 PDF with QR verification, microtext border, and the Samathi rubber stamp.",
       },
       {
-        title: "3. Public Live Verification",
+        title: "Live status check with no login",
         description:
-          "Inspectors and citizens verify real-time status without logging in—revealing tampered, expired, or revoked pads immediately.",
+          "Inspectors and residents scan the QR code to confirm live status and spot revoked or altered pads.",
       },
     ],
   },
   verify: {
     notFoundTitle: "Not a valid Samathi certificate",
     notFoundBody:
-      "This Reference ID does not match any certificate issued by Hygiene Waste Management Samathi. Please double-check the printed ID or contact the Samathi office.",
+      "This Reference ID does not match any certificate issued by Hygiene Waste Management Samathi. Check the printed code or contact the Samathi office.",
     statusLabels: {
       active: "ACTIVE",
       expired: "EXPIRED",
       revoked: "REVOKED",
     },
     statusDescriptions: {
-      active: "This certificate is currently valid and in good standing.",
-      expired: "The validity period of this certificate has ended. Renewal is required.",
+      active: "This certificate is valid and in good standing.",
+      expired: "The validity period of this certificate has ended and renewal is required.",
       revoked: "This certificate has been revoked by the Samathi and is no longer valid.",
     },
     fields: {
       referenceId: "Reference ID",
-      shopName: "Shop / Establishment",
-      ownerName: "Owner / Proprietor",
-      ward: "Ward / Panchayat",
+      shopName: "Shop or establishment",
+      ownerName: "Owner or proprietor",
+      ward: "Ward or panchayat",
       address: "Address",
-      issueDate: "Issue Date",
-      validUntil: "Valid Until",
+      issueDate: "Issue date",
+      validUntil: "Valid until",
     },
     physicalStampNote:
-      "Note: A printed letterpad must also carry the Samathi's physical stamp and authorized signature.",
+      "A printed letterpad is valid only when it also carries the Samathi physical seal and authorized signature.",
   },
   auth: {
-    loginTitle: "Authorized Staff Portal",
+    loginTitle: "Staff portal",
     loginSubtitle:
-      "Sign in with your allowlisted Google account to manage shop certificates and download official letterpads.",
+      "Sign in with your allowlisted Google account to register shops and download letterpads.",
     continueWithGoogle: "Continue with Google",
     accessDeniedTitle: "Access denied",
     accessDeniedMessage:
-      "Your Google account is not on the authorized Samathi staff allowlist or has been deactivated. Contact a Super Admin if you need access.",
-    oauthErrorMessage: "Sign-in could not be completed. Please try again.",
+      "Your Google account is not on the active Samathi staff allowlist. Contact a Super Admin to request access.",
+    oauthErrorMessage: "Sign-in could not be completed. Try again.",
   },
 } as const;
 

@@ -54,7 +54,6 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
   const [actionLoading, setActionLoading] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
 
-  // Debounce search input
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
@@ -112,7 +111,6 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
       setShops(rows);
       setTotalCount(count ?? 0);
 
-      // Keep ward options fresh if a new ward appears
       const wardSet = new Set(wards);
       let added = false;
       for (const r of rows) {
@@ -196,66 +194,63 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
   const endItem = Math.min(totalCount, page * PAGE_SIZE);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <MonthlyBackupBanner onOpenExport={() => setExportOpen(true)} />
 
       {/* Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Registered Shops</h1>
-          <p className="text-sm text-slate-600">
-            Manage shop clearances, print QR letterpads, and monitor certificate validity.
+          <h1 className="text-2xl font-medium text-[#171c1a]">Registered shops</h1>
+          <p className="text-sm text-[#4a524e] mt-1">
+            Issue clearance certificates, download QR letterpads, and monitor validity
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setExportOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer min-h-[44px]"
+            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#171c1a]/15 bg-white px-4 text-sm font-medium text-[#171c1a] hover:bg-[#efece6] transition-colors cursor-pointer"
           >
-            <FileSpreadsheet className="h-4 w-4 text-teal-700" />
+            <FileSpreadsheet className="h-4 w-4 text-[#4a524e]" strokeWidth={1.5} />
             <span>Export CSV</span>
           </button>
 
           <Link
             href="/dashboard/shops/new"
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-teal-800 min-h-[44px]"
+            className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#0f5e4d] px-4 text-sm font-medium text-white hover:bg-[#0b4a3c] transition-colors"
           >
-            <PlusCircle className="h-4 w-4" />
-            <span>Register New Shop</span>
+            <PlusCircle className="h-4 w-4" strokeWidth={1.5} />
+            <span>Register shop</span>
           </Link>
         </div>
       </div>
 
       {/* Filters Card */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+      <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 space-y-3">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div className="sm:col-span-2">
-            <label
-              htmlFor="shop-search"
-              className="block text-xs font-semibold text-slate-600 mb-1"
-            >
-              Search (Shop, Owner, or Reference ID)
+            <label htmlFor="shop-search" className="block text-xs text-[#69726d] mb-1">
+              Search
             </label>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search
+                strokeWidth={1.5}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#69726d]"
+              />
               <input
                 id="shop-search"
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by name, owner, or HWMS-..."
-                className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none min-h-[42px]"
+                placeholder="Shop, owner, or HWMS ID"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white pl-9 pr-3 text-sm text-[#171c1a] placeholder:text-[#69726d] focus:border-[#0f5e4d] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label
-              htmlFor="status-filter"
-              className="block text-xs font-semibold text-slate-600 mb-1"
-            >
+            <label htmlFor="status-filter" className="block text-xs text-[#69726d] mb-1">
               Status
             </label>
             <select
@@ -265,9 +260,9 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                 setStatusFilter(e.target.value as "" | ComputedShopStatus);
                 setPage(1);
               }}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none min-h-[42px]"
+              className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm text-[#171c1a] focus:border-[#0f5e4d] focus:outline-none"
             >
-              <option value="">All Statuses</option>
+              <option value="">All statuses</option>
               <option value="active">Active</option>
               <option value="expired">Expired</option>
               <option value="revoked">Revoked</option>
@@ -275,10 +270,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
           </div>
 
           <div>
-            <label
-              htmlFor="ward-filter"
-              className="block text-xs font-semibold text-slate-600 mb-1"
-            >
+            <label htmlFor="ward-filter" className="block text-xs text-[#69726d] mb-1">
               Ward / Panchayat
             </label>
             <select
@@ -288,9 +280,9 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                 setWardFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal-700 focus:outline-none min-h-[42px]"
+              className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm text-[#171c1a] focus:border-[#0f5e4d] focus:outline-none"
             >
-              <option value="">All Wards</option>
+              <option value="">All wards</option>
               {wards.map((w) => (
                 <option key={w} value={w}>
                   {w}
@@ -301,11 +293,8 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label
-                htmlFor="issue-from"
-                className="block text-xs font-semibold text-slate-600 mb-1"
-              >
-                Issued From
+              <label htmlFor="issue-from" className="block text-xs text-[#69726d] mb-1">
+                Issued from
               </label>
               <input
                 id="issue-from"
@@ -315,12 +304,12 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                   setIssueFrom(e.target.value);
                   setPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none min-h-[42px]"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-2.5 text-xs text-[#171c1a] focus:border-[#0f5e4d] focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="issue-to" className="block text-xs font-semibold text-slate-600 mb-1">
-                Issued To
+              <label htmlFor="issue-to" className="block text-xs text-[#69726d] mb-1">
+                Issued to
               </label>
               <input
                 id="issue-to"
@@ -330,7 +319,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                   setIssueTo(e.target.value);
                   setPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none min-h-[42px]"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-2.5 text-xs text-[#171c1a] focus:border-[#0f5e4d] focus:outline-none"
               />
             </div>
           </div>
@@ -341,10 +330,10 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0f5e4d] hover:underline cursor-pointer"
             >
-              <FilterX className="h-3.5 w-3.5" />
-              Clear all filters
+              <FilterX className="h-3.5 w-3.5" strokeWidth={1.5} />
+              Clear filters
             </button>
           </div>
         )}
@@ -354,48 +343,48 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
       {fetchError && (
         <div
           role="alert"
-          className="rounded-2xl border border-red-300 bg-red-50 p-4 flex items-center justify-between gap-4 text-sm text-red-900"
+          className="rounded-xl border border-[#dc2626]/25 bg-[#fef2f2] p-4 flex items-center justify-between gap-4 text-sm text-[#991b1b]"
         >
           <div className="flex items-center gap-2.5">
-            <AlertCircle className="h-5 w-5 text-red-700 shrink-0" />
+            <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
             <span>Failed to load shops: {fetchError}</span>
           </div>
           <button
             type="button"
             onClick={() => void fetchShops()}
-            className="rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer"
+            className="h-8 rounded-lg bg-[#991b1b] px-3 text-xs font-medium text-white hover:bg-[#7f1d1d] transition-colors cursor-pointer"
           >
             Retry
           </button>
         </div>
       )}
 
-      {/* Table / Cards */}
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+      {/* Table */}
+      <div className="rounded-xl border border-[#171c1a]/10 bg-white overflow-hidden">
         {loading ? (
           <div className="p-6 space-y-3">
             {Array.from({ length: 5 }).map((_, idx) => (
-              <div key={idx} className="h-12 rounded-xl bg-slate-100 animate-pulse" />
+              <div key={idx} className="h-11 rounded-lg bg-[#f7f5f0]" />
             ))}
           </div>
         ) : shops.length === 0 ? (
           <div className="p-10 text-center space-y-3">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
-              <Store className="h-6 w-6" />
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7f5f0] text-[#69726d]">
+              <Store className="h-5 w-5" strokeWidth={1.5} />
             </div>
-            <h2 className="text-base font-bold text-slate-900">No matching shops found</h2>
-            <p className="text-sm text-slate-600 max-w-md mx-auto">
+            <h2 className="text-base font-medium text-[#171c1a]">No matching shops found</h2>
+            <p className="text-sm text-[#4a524e] max-w-md mx-auto">
               {hasFilters
-                ? "Try adjusting your search query or filters to see more certificates."
+                ? "Adjust your search query or filters to see more certificates."
                 : "Register your first shop to generate an official Pramanam Reference ID and QR letterpad."}
             </p>
             {!hasFilters && (
               <Link
                 href="/dashboard/shops/new"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-800"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#0f5e4d] px-4 text-sm font-medium text-white hover:bg-[#0b4a3c] transition-colors"
               >
-                <PlusCircle className="h-4 w-4" />
-                Register Shop
+                <PlusCircle className="h-4 w-4" strokeWidth={1.5} />
+                Register shop
               </Link>
             )}
           </div>
@@ -403,9 +392,9 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-600">
+                <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#69726d]">
                   <th className="px-4 py-3">Reference ID</th>
-                  <th className="px-4 py-3">Shop & Owner</th>
+                  <th className="px-4 py-3">Shop &amp; owner</th>
                   <th className="px-4 py-3">Ward</th>
                   <th className="px-4 py-3">Validity</th>
                   <th className="px-4 py-3">Status</th>
@@ -413,35 +402,32 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 text-sm">
+              <tbody className="divide-y divide-[#171c1a]/8 text-sm">
                 {shops.map((shop) => (
-                  <tr key={shop.id} className="hover:bg-slate-50/80">
+                  <tr key={shop.id} className="hover:bg-[#f7f5f0]/60 transition-colors">
                     <td className="px-4 py-3.5 whitespace-nowrap">
                       <Link
                         href={`/dashboard/shops/${shop.id}`}
-                        className="font-mono font-bold text-teal-800 hover:underline"
+                        className="font-mono font-medium text-[#0f5e4d] hover:underline tabular-nums"
                       >
                         {shop.uid}
                       </Link>
                     </td>
                     <td className="px-4 py-3.5 min-w-[200px]">
-                      <p className="font-semibold text-slate-900">{shop.shop_name}</p>
-                      <p className="text-xs text-slate-600">{shop.owner_name}</p>
+                      <p className="font-medium text-[#171c1a]">{shop.shop_name}</p>
+                      <p className="text-xs text-[#69726d]">{shop.owner_name}</p>
                     </td>
-                    <td className="px-4 py-3.5 text-slate-700 whitespace-nowrap">{shop.ward}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap text-xs text-slate-700">
-                      <p>Issued: {formatDateIndian(shop.issue_date)}</p>
-                      <p className="font-semibold text-slate-900">
-                        Until: {formatDateIndian(shop.valid_until)}
+                    <td className="px-4 py-3.5 text-[#4a524e] whitespace-nowrap">{shop.ward}</td>
+                    <td className="px-4 py-3.5 whitespace-nowrap text-xs text-[#4a524e] tabular-nums">
+                      <p>Issued {formatDateIndian(shop.issue_date)}</p>
+                      <p className="font-medium text-[#171c1a]">
+                        Until {formatDateIndian(shop.valid_until)}
                       </p>
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
-                      <StatusBadge
-                        status={shop.computed_status}
-                        label={shop.computed_status.toUpperCase()}
-                      />
+                      <StatusBadge status={shop.computed_status} label={shop.computed_status} />
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono text-slate-700">
+                    <td className="px-4 py-3.5 text-right font-mono text-[#4a524e] tabular-nums">
                       {shop.scan_count}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap">
@@ -449,9 +435,9 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                         <DownloadLetterpadButton shop={shop} compact />
                         <Link
                           href={`/dashboard/shops/${shop.id}`}
-                          className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 min-h-[40px]"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs font-medium text-[#171c1a] hover:bg-[#efece6] transition-colors"
                         >
-                          <Pencil className="h-3.5 w-3.5" />
+                          <Pencil className="h-3.5 w-3.5 text-[#69726d]" strokeWidth={1.5} />
                           <span>Edit</span>
                         </Link>
                         {staffRole === "super_admin" && shop.status === "active" && (
@@ -459,9 +445,9 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                             type="button"
                             onClick={() => setRevokeTarget(shop)}
                             title="Revoke certificate"
-                            className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-red-50 px-2.5 py-2 text-xs font-semibold text-red-800 hover:bg-red-100 cursor-pointer min-h-[40px]"
+                            className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] px-2.5 text-xs font-medium text-[#991b1b] hover:bg-[#fee2e2] transition-colors cursor-pointer"
                           >
-                            <ShieldBan className="h-3.5 w-3.5" />
+                            <ShieldBan className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
                         )}
                         {staffRole === "super_admin" && shop.status === "revoked" && (
@@ -469,9 +455,9 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                             type="button"
                             onClick={() => setReinstateTarget(shop)}
                             title="Reinstate certificate"
-                            className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 cursor-pointer min-h-[40px]"
+                            className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#16a34a]/25 bg-[#f0fdf4] px-2.5 text-xs font-medium text-[#146c38] hover:bg-[#dcfce7] transition-colors cursor-pointer"
                           >
-                            <RotateCcw className="h-3.5 w-3.5" />
+                            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
                         )}
                       </div>
@@ -484,32 +470,33 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
         )}
 
         {/* Pagination */}
-        <div className="border-t border-slate-200 bg-slate-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-slate-600">
-          <p>
-            Showing <strong>{startItem}</strong>–<strong>{endItem}</strong> of{" "}
-            <strong>{totalCount}</strong> shop{totalCount === 1 ? "" : "s"}
+        <div className="border-t border-[#171c1a]/10 bg-[#f7f5f0] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#4a524e]">
+          <p className="tabular-nums">
+            Showing <span className="font-medium text-[#171c1a]">{startItem}</span>–
+            <span className="font-medium text-[#171c1a]">{endItem}</span> of{" "}
+            <span className="font-medium text-[#171c1a]">{totalCount}</span> shops
           </p>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || loading}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 cursor-pointer min-h-[36px]"
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs font-medium text-[#171c1a] hover:bg-[#efece6] disabled:opacity-50 transition-colors cursor-pointer"
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
               Prev
             </button>
-            <span className="font-medium text-slate-800">
+            <span className="text-xs font-medium text-[#171c1a] tabular-nums">
               Page {page} of {totalPages}
             </span>
             <button
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || loading}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 cursor-pointer min-h-[36px]"
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs font-medium text-[#171c1a] hover:bg-[#efece6] disabled:opacity-50 transition-colors cursor-pointer"
             >
               Next
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
             </button>
           </div>
         </div>
@@ -519,11 +506,11 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
         open={Boolean(revokeTarget)}
         title={`Revoke ${revokeTarget?.uid ?? ""}?`}
         description={`Revoking "${revokeTarget?.shop_name ?? ""}" immediately marks it REVOKED on public scans and blocks letterpad downloads.`}
-        confirmLabel="Confirm Revocation"
+        confirmLabel="Confirm revocation"
         variant="danger"
         requireReason
-        reasonLabel="Revocation Reason"
-        reasonPlaceholder="e.g. Waste disposal violation / closed permanently"
+        reasonLabel="Revocation reason"
+        reasonPlaceholder="e.g. Waste disposal violation or shop closed"
         loading={actionLoading}
         onCancel={() => setRevokeTarget(null)}
         onConfirm={handleConfirmRevoke}
@@ -533,7 +520,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
         open={Boolean(reinstateTarget)}
         title={`Reinstate ${reinstateTarget?.uid ?? ""}?`}
         description={`Reinstating "${reinstateTarget?.shop_name ?? ""}" restores its clearance status based on valid-until date.`}
-        confirmLabel="Confirm Reinstate"
+        confirmLabel="Confirm reinstate"
         variant="primary"
         loading={actionLoading}
         onCancel={() => setReinstateTarget(null)}

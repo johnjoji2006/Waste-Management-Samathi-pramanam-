@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ShieldAlert, ShieldCheck, ArrowLeft } from "lucide-react";
+import { ShieldAlert, ArrowLeft } from "lucide-react";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { SamathiMark } from "@/components/public/SamathiMark";
 import { getDictionary } from "@/i18n";
 import { SAMATHI_CONFIG } from "@/config/samathi";
 
@@ -26,30 +27,26 @@ async function LoginContent({ searchParams }: LoginPageProps) {
       : "/dashboard";
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+    <div className="w-full max-w-md rounded-2xl border border-[#171c1a]/12 bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(23,28,26,0.05)]">
       <div className="flex items-center gap-3 mb-6">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700 border border-teal-200">
-          <ShieldCheck className="h-6 w-6" />
-        </div>
+        <SamathiMark className="h-8 w-8 text-[#0f5e4d] shrink-0" />
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
-            {SAMATHI_CONFIG.organizationShortName}
-          </p>
-          <h1 className="text-xl font-bold text-slate-900">{dict.auth.loginTitle}</h1>
+          <p className="text-xs text-[#69726d]">{SAMATHI_CONFIG.organizationName}</p>
+          <h1 className="text-xl font-medium text-[#171c1a]">{dict.auth.loginTitle}</h1>
         </div>
       </div>
 
-      <p className="text-sm text-slate-600 mb-6 leading-relaxed">{dict.auth.loginSubtitle}</p>
+      <p className="text-sm text-[#4a524e] mb-6 leading-relaxed">{dict.auth.loginSubtitle}</p>
 
       {isDenied && (
         <div
           role="alert"
-          className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-red-900 flex gap-3"
+          className="mb-6 rounded-xl border border-[#dc2626]/25 bg-[#fef2f2] p-4 text-[#991b1b] flex gap-3"
         >
-          <ShieldAlert className="h-5 w-5 text-red-700 shrink-0 mt-0.5" />
+          <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={1.5} />
           <div>
-            <p className="font-semibold text-sm">{dict.auth.accessDeniedTitle}</p>
-            <p className="text-sm text-red-800 mt-1">{dict.auth.accessDeniedMessage}</p>
+            <p className="font-medium text-sm">{dict.auth.accessDeniedTitle}</p>
+            <p className="text-sm mt-1">{dict.auth.accessDeniedMessage}</p>
           </div>
         </div>
       )}
@@ -57,10 +54,10 @@ async function LoginContent({ searchParams }: LoginPageProps) {
       {isOauthError && (
         <div
           role="alert"
-          className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900 flex gap-3"
+          className="mb-6 rounded-xl border border-[#d97706]/30 bg-[#fffbeb] p-4 text-[#92400e] flex gap-3"
         >
-          <ShieldAlert className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
-          <p className="text-sm font-medium">{dict.auth.oauthErrorMessage}</p>
+          <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={1.5} />
+          <p className="text-sm">{dict.auth.oauthErrorMessage}</p>
         </div>
       )}
 
@@ -70,15 +67,15 @@ async function LoginContent({ searchParams }: LoginPageProps) {
         forceSignOutOnMount={isDenied}
       />
 
-      <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-sm">
+      <div className="mt-6 pt-5 border-t border-[#171c1a]/10 flex items-center justify-between text-sm">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 font-medium text-slate-600 hover:text-teal-800"
+          className="inline-flex items-center gap-1.5 text-[#4a524e] hover:text-[#171c1a] transition-colors"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
           {dict.common.backHome}
         </Link>
-        <span className="text-xs text-slate-500">Google OAuth Only</span>
+        <span className="text-xs text-[#69726d]">Google OAuth only</span>
       </div>
     </div>
   );
@@ -86,10 +83,10 @@ async function LoginContent({ searchParams }: LoginPageProps) {
 
 export default function LoginPage(props: LoginPageProps) {
   return (
-    <main className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 py-12">
+    <main className="min-h-screen bg-[#f7f5f0] flex flex-col items-center justify-center px-4 py-12">
       <Suspense
         fallback={
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm animate-pulse h-72" />
+          <div className="w-full max-w-md rounded-2xl border border-[#171c1a]/10 bg-white p-8 h-72" />
         }
       >
         <LoginContent searchParams={props.searchParams} />

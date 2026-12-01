@@ -8,14 +8,23 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status, label, size = "sm" }: StatusBadgeProps) {
-  const palette =
+  const largePalette =
     status === "active"
-      ? "bg-emerald-700 text-white border-emerald-900"
+      ? "bg-[#146c38] text-white border-[#0f522a]"
       : status === "expired"
-        ? "bg-amber-500 text-slate-950 border-amber-700"
+        ? "bg-[#d97706] text-white border-[#b45309]"
         : status === "revoked"
-          ? "bg-red-700 text-white border-red-900"
-          : "bg-slate-800 text-white border-slate-950";
+          ? "bg-[#b91c1c] text-white border-[#991b1b]"
+          : "bg-[#171c1a] text-white border-[#171c1a]";
+
+  const compactPalette =
+    status === "active"
+      ? "bg-[#16a34a]/10 text-[#146c38] border-[#16a34a]/25"
+      : status === "expired"
+        ? "bg-[#d97706]/10 text-[#92400e] border-[#d97706]/30"
+        : status === "revoked"
+          ? "bg-[#dc2626]/10 text-[#991b1b] border-[#dc2626]/25"
+          : "bg-[#efece6] text-[#4a524e] border-[#171c1a]/15";
 
   const Icon =
     status === "active"
@@ -29,20 +38,20 @@ export function StatusBadge({ status, label, size = "sm" }: StatusBadgeProps) {
   if (size === "lg") {
     return (
       <div
-        className={`w-full rounded-2xl border-2 px-5 py-5 flex items-center justify-center gap-3 shadow-sm ${palette}`}
+        className={`w-full rounded-xl border px-5 py-4 flex items-center justify-center gap-3 ${largePalette}`}
       >
-        <Icon className="h-8 w-8 shrink-0" aria-hidden="true" />
-        <span className="text-2xl sm:text-3xl font-extrabold tracking-wide uppercase">{label}</span>
+        <Icon className="h-7 w-7 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+        <span className="text-2xl font-medium tracking-wide uppercase">{label}</span>
       </div>
     );
   }
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide ${palette}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium capitalize ${compactPalette}`}
     >
-      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      {label}
+      <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+      {label.toLowerCase()}
     </span>
   );
 }

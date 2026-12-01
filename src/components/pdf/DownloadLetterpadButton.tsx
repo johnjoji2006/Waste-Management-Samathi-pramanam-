@@ -80,27 +80,27 @@ export function DownloadLetterpadButton({ shop, compact = false }: DownloadLette
               ? "Certificate is expired (download with warning)"
               : "Download A4 PDF Letterpad"
         }
-        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold transition min-h-[40px] ${
+        className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-xs sm:text-sm font-medium transition-colors ${
           isRevoked
-            ? "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed"
+            ? "border-[#171c1a]/10 bg-[#f7f5f0] text-[#69726d] cursor-not-allowed"
             : isExpired
-              ? "border-amber-600 bg-amber-500 text-slate-950 hover:bg-amber-600 cursor-pointer"
-              : "border-teal-700 bg-teal-700 text-white hover:bg-teal-800 cursor-pointer"
+              ? "border-[#d97706]/40 bg-[#fffbeb] text-[#92400e] hover:bg-[#fef3c7] cursor-pointer"
+              : "border-[#0f5e4d] bg-[#0f5e4d] text-white hover:bg-[#0b4a3c] cursor-pointer"
         }`}
       >
         {generating ? (
-          <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+          <Loader2 className="h-4 w-4 animate-spin shrink-0" strokeWidth={1.5} />
         ) : (
-          <FileDown className="h-4 w-4 shrink-0" />
+          <FileDown className="h-4 w-4 shrink-0" strokeWidth={1.5} />
         )}
-        <span>{generating ? "Generating..." : compact ? "PDF" : "Download Letterpad"}</span>
+        <span>{generating ? "Generating" : compact ? "PDF" : "Download letterpad"}</span>
       </button>
 
       <ConfirmDialog
         open={confirmExpiredOpen}
-        title={`Certificate ${shop.uid} is Expired`}
-        description={`"${shop.shop_name}" expired on ${shop.valid_until}. Scanning the QR code will show EXPIRED until renewed. Do you still want to download a PDF copy with an expiry notice?`}
-        confirmLabel="Download Anyway"
+        title={`Certificate ${shop.uid} is expired`}
+        description={`"${shop.shop_name}" expired on ${shop.valid_until}. Scanning the QR code will show EXPIRED until renewed. Download a PDF copy with an expiry notice anyway?`}
+        confirmLabel="Download anyway"
         variant="primary"
         loading={generating}
         onCancel={() => setConfirmExpiredOpen(false)}

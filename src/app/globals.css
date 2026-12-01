@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f7f5f0;
+  --surface: #ffffff;
+  --surface-raised: #efece6;
+  --foreground: #171c1a;
+  --foreground-secondary: #4a524e;
+  --foreground-muted: #69726d;
+  --hairline: rgba(23, 28, 26, 0.1);
+  --accent: #0f5e4d;
+  --accent-hover: #0b4a3c;
 }
 
 @theme inline {
@@ -20,4 +27,8 @@ body {
     system-ui,
     -apple-system,
     sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

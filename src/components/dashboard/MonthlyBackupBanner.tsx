@@ -50,15 +50,14 @@ export function MonthlyBackupBanner({ onOpenExport }: MonthlyBackupBannerProps) 
     <div
       role="region"
       aria-label="Monthly offline backup reminder"
-      className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shadow-xs"
+      className="rounded-xl border border-[#d97706]/30 bg-[#fffbeb] p-4 text-[#78350f] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
     >
-      <div className="flex items-start gap-3">
-        <CalendarCheck2 className="h-5 w-5 text-amber-700 shrink-0 mt-0.5" />
+      <div className="flex items-start gap-2.5">
+        <CalendarCheck2 className="h-4 w-4 text-[#b45309] shrink-0 mt-0.5" strokeWidth={1.5} />
         <div className="text-sm">
-          <p className="font-bold">Monthly Offline Backup Reminder (1st of the Month)</p>
-          <p className="text-amber-900 mt-0.5">
-            Download an offline CSV snapshot of the entire shop registry for Samathi archival
-            safety.
+          <p className="font-medium text-[#171c1a]">Monthly offline backup reminder</p>
+          <p className="text-[#4a524e] mt-0.5">
+            Download an offline CSV snapshot of the shop registry on the 1st of each month.
           </p>
         </div>
       </div>
@@ -67,18 +66,18 @@ export function MonthlyBackupBanner({ onOpenExport }: MonthlyBackupBannerProps) 
         <button
           type="button"
           onClick={onOpenExport}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-amber-800 px-3.5 py-2 text-xs font-semibold text-white hover:bg-amber-900 cursor-pointer min-h-[38px]"
+          className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#171c1a] px-3.5 text-xs font-medium text-white hover:bg-[#2c3431] transition-colors cursor-pointer"
         >
-          <FileSpreadsheet className="h-4 w-4" />
-          Export Backup CSV
+          <FileSpreadsheet className="h-4 w-4" strokeWidth={1.5} />
+          Export backup CSV
         </button>
         <button
           type="button"
           onClick={handleDismiss}
           aria-label="Dismiss reminder for this month"
-          className="rounded-lg p-1.5 text-amber-800 hover:bg-amber-100 cursor-pointer"
+          className="rounded-lg p-1.5 text-[#69726d] hover:bg-[#efece6] hover:text-[#171c1a] transition-colors cursor-pointer"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" strokeWidth={1.5} />
         </button>
       </div>
     </div>

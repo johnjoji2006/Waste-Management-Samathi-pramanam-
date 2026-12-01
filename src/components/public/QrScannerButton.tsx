@@ -13,7 +13,7 @@ interface QrScannerButtonProps {
 }
 
 export function QrScannerButton({
-  label = "Scan QR Code",
+  label = "Scan QR",
   variant = "secondary",
   className = "",
 }: QrScannerButtonProps) {
@@ -88,7 +88,7 @@ export function QrScannerButton({
         if (!cancelled) {
           setCameraState("unavailable");
           setScanError(
-            "Live camera access requires HTTPS or a supported browser. You can upload or take a photo of the QR code below."
+            "Live camera access requires HTTPS or a supported browser. Upload or capture a photo of the QR code below."
           );
         }
         return;
@@ -159,7 +159,7 @@ export function QrScannerButton({
         const msg =
           err instanceof Error && err.name === "NotAllowedError"
             ? "Camera permission was denied. Allow camera access or scan from a photo below."
-            : "Could not start the camera on this device. You can still upload or snap a photo of the QR code below.";
+            : "Could not start the camera on this device. Upload or capture a photo of the QR code below.";
         setScanError(msg);
       }
     }
@@ -234,17 +234,17 @@ export function QrScannerButton({
 
   const buttonStyles =
     variant === "primary"
-      ? "bg-teal-700 text-white hover:bg-teal-800 border-teal-700"
-      : "bg-white text-teal-800 hover:bg-teal-50 border-teal-700";
+      ? "bg-[#0f5e4d] text-white hover:bg-[#0b4a3c] border-[#0f5e4d]"
+      : "bg-[#efece6] text-[#171c1a] hover:bg-[#e5e0d7] border-[#171c1a]/15";
 
   return (
     <>
       <button
         type="button"
         onClick={handleOpen}
-        className={`inline-flex items-center justify-center gap-2 rounded-xl border-2 px-5 py-3 text-base font-semibold shadow-xs transition cursor-pointer min-h-[50px] ${buttonStyles} ${className}`}
+        className={`h-11 inline-flex items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors duration-150 cursor-pointer ${buttonStyles} ${className}`}
       >
-        <QrCode className="h-5 w-5 shrink-0" />
+        <QrCode className="h-4 w-4 shrink-0" strokeWidth={1.5} />
         <span>{label}</span>
       </button>
 
@@ -253,19 +253,17 @@ export function QrScannerButton({
           role="dialog"
           aria-modal="true"
           aria-labelledby="qr-scanner-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#171c1a]/70 p-4"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#171c1a]/12 bg-white p-5 shadow-[0_8px_24px_rgba(23,28,26,0.12)] space-y-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                  <Camera className="h-5 w-5" />
-                </div>
+                <Camera className="h-4 w-4 text-[#4a524e]" strokeWidth={1.5} />
                 <div>
-                  <h2 id="qr-scanner-title" className="text-base font-bold text-slate-900">
-                    Scan Certificate QR
+                  <h2 id="qr-scanner-title" className="text-base font-medium text-[#171c1a]">
+                    Scan certificate QR
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#69726d]">
                     Point camera at the QR code on the letterpad
                   </p>
                 </div>
@@ -274,14 +272,14 @@ export function QrScannerButton({
                 type="button"
                 onClick={handleClose}
                 aria-label="Close QR scanner"
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+                className="rounded-lg p-1.5 text-[#69726d] hover:bg-[#efece6] hover:text-[#171c1a] transition-colors cursor-pointer"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
             </div>
 
             {/* Camera Viewfinder */}
-            <div className="relative aspect-square w-full overflow-hidden rounded-2xl bg-slate-900 border border-slate-300 flex items-center justify-center">
+            <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-[#171c1a] border border-[#171c1a]/15 flex items-center justify-center">
               <video
                 ref={videoRef}
                 playsInline
@@ -294,33 +292,35 @@ export function QrScannerButton({
 
               {cameraState === "scanning" && !detectedUid && (
                 <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="h-52 w-52 rounded-2xl border-4 border-teal-400/90 shadow-[0_0_0_9999px_rgba(15,23,42,0.45)]" />
+                  <div className="h-52 w-52 rounded-xl border-2 border-white/90 shadow-[0_0_0_9999px_rgba(23,28,26,0.48)]" />
                 </div>
               )}
 
               {cameraState === "starting" && !detectedUid && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white p-4 text-center">
-                  <Loader2 className="h-7 w-7 animate-spin text-teal-400" />
-                  <p className="text-sm font-medium">Starting camera...</p>
+                  <Loader2 className="h-6 w-6 animate-spin text-white/80" strokeWidth={1.5} />
+                  <p className="text-sm">Starting camera</p>
                 </div>
               )}
 
               {cameraState === "unavailable" && !detectedUid && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-200 p-6 text-center">
-                  <Camera className="h-9 w-9 text-slate-400" />
-                  <p className="text-sm font-semibold">Camera unavailable</p>
-                  <p className="text-xs text-slate-400">
-                    Use the photo upload button below to scan a QR image.
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[#efece6] p-6 text-center">
+                  <Camera className="h-7 w-7 text-[#a3aba6]" strokeWidth={1.5} />
+                  <p className="text-sm font-medium">Camera unavailable</p>
+                  <p className="text-xs text-[#a3aba6]">
+                    Use the photo upload button below to scan a QR image
                   </p>
                 </div>
               )}
 
               {detectedUid && (
-                <div className="absolute inset-0 bg-emerald-950/90 flex flex-col items-center justify-center gap-2 text-white p-6 text-center">
-                  <CheckCircle2 className="h-10 w-10 text-emerald-400" />
-                  <p className="text-sm font-semibold">Certificate Detected</p>
-                  <p className="font-mono text-lg font-extrabold tracking-wider">{detectedUid}</p>
-                  <p className="text-xs text-emerald-200">Opening verification...</p>
+                <div className="absolute inset-0 bg-[#146c38] flex flex-col items-center justify-center gap-2 text-white p-6 text-center">
+                  <CheckCircle2 className="h-8 w-8 text-white" strokeWidth={1.5} />
+                  <p className="text-sm">Certificate detected</p>
+                  <p className="font-mono text-lg font-medium tracking-wider tabular-nums">
+                    {detectedUid}
+                  </p>
+                  <p className="text-xs text-white/80">Opening verification</p>
                 </div>
               )}
             </div>
@@ -328,15 +328,14 @@ export function QrScannerButton({
             {scanError && (
               <div
                 role="alert"
-                className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs font-medium text-amber-950 flex items-start gap-2"
+                className="rounded-lg border border-[#d97706]/30 bg-[#fffbeb] p-3 text-xs text-[#92400e] flex items-start gap-2"
               >
-                <AlertCircle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={1.5} />
                 <span>{scanError}</span>
               </div>
             )}
 
-            {/* Photo / Gallery fallback */}
-            <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <div className="flex flex-col sm:flex-row gap-2 pt-1">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -348,15 +347,15 @@ export function QrScannerButton({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer min-h-[44px]"
+                className="flex-1 h-11 inline-flex items-center justify-center gap-2 rounded-lg border border-[#171c1a]/15 bg-[#efece6] px-4 text-sm font-medium text-[#171c1a] hover:bg-[#e5e0d7] transition-colors cursor-pointer"
               >
-                <ImageUp className="h-4 w-4 text-teal-700" />
-                <span>Scan from Photo / Image</span>
+                <ImageUp className="h-4 w-4 text-[#4a524e]" strokeWidth={1.5} />
+                <span>Scan from photo</span>
               </button>
               <button
                 type="button"
                 onClick={handleClose}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer min-h-[44px]"
+                className="h-11 rounded-lg border border-[#171c1a]/15 bg-white px-4 text-sm font-medium text-[#4a524e] hover:bg-[#f7f5f0] transition-colors cursor-pointer"
               >
                 Cancel
               </button>

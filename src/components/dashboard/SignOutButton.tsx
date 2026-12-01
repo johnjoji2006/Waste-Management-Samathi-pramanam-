@@ -26,10 +26,10 @@ export function SignOutButton() {
       type="button"
       onClick={handleSignOut}
       disabled={loading}
-      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60 transition cursor-pointer min-h-[40px]"
+      className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs sm:text-sm font-medium text-[#4a524e] hover:bg-[#f7f5f0] hover:text-[#171c1a] disabled:opacity-60 transition-colors cursor-pointer"
     >
-      <LogOut className="h-4 w-4" />
-      <span>{loading ? "Signing out..." : "Sign out"}</span>
+      <LogOut className="h-4 w-4 text-[#69726d]" strokeWidth={1.5} />
+      <span>{loading ? "Signing out" : "Sign out"}</span>
     </button>
   );
 }

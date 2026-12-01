@@ -50,14 +50,15 @@ export function UidLookupForm({
 
   return (
     <form onSubmit={handleSubmit} className="w-full space-y-3" noValidate>
-      <label htmlFor="uid-lookup-input" className="block text-sm font-semibold text-slate-800">
+      <label htmlFor="uid-lookup-input" className="block text-sm font-medium text-[#171c1a]">
         {label}
       </label>
-      <div className="flex flex-col sm:flex-row gap-2.5">
+      <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400"
+            strokeWidth={1.5}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#69726d]"
           />
           <input
             id="uid-lookup-input"
@@ -74,35 +75,27 @@ export function UidLookupForm({
             }}
             placeholder={placeholder}
             aria-describedby="uid-lookup-help"
-            className="w-full min-h-[50px] rounded-xl border-2 border-slate-300 bg-white pl-11 pr-4 py-3 font-mono text-base font-semibold tracking-wider text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:border-teal-700 focus:outline-none"
+            className="w-full h-11 rounded-lg border border-[#171c1a]/15 bg-white pl-9 pr-3 font-mono text-sm font-medium tracking-wider text-[#171c1a] placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-[#69726d] focus:border-[#0f5e4d] focus:outline-none"
           />
         </div>
         <button
           type="submit"
-          className="min-h-[50px] inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-base font-semibold text-white shadow-sm hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 transition cursor-pointer"
+          className="h-11 inline-flex items-center justify-center gap-2 rounded-lg bg-[#0f5e4d] px-4 text-sm font-medium text-white hover:bg-[#0b4a3c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5e4d] transition-colors duration-150 cursor-pointer shrink-0"
         >
           <span>{buttonLabel}</span>
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
         </button>
+        {showScanner && (
+          <QrScannerButton label="Scan QR" variant="secondary" className="shrink-0" />
+        )}
       </div>
 
-      {showScanner && (
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-1">
-          <p id="uid-lookup-help" className="text-xs text-slate-600">
-            {helpText}
-          </p>
-          <QrScannerButton label="Scan QR Code" variant="secondary" className="sm:shrink-0" />
-        </div>
-      )}
-
-      {!showScanner && (
-        <p id="uid-lookup-help" className="text-xs text-slate-600">
-          {helpText}
-        </p>
-      )}
+      <p id="uid-lookup-help" className="text-xs text-[#69726d]">
+        {helpText}
+      </p>
 
       {error && (
-        <p role="alert" className="text-sm font-medium text-red-700">
+        <p role="alert" className="text-sm text-[#b91c1c]">
           {error}
         </p>
       )}
