@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Store,
   AlertCircle,
+  FileSpreadsheet,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatDateIndian } from "@/lib/domain/status";
@@ -20,6 +21,8 @@ import type { ComputedShopStatus, ShopWithStatus, StaffRole } from "@/types/data
 import { StatusBadge } from "@/components/public/StatusBadge";
 import { DownloadLetterpadButton } from "@/components/pdf/DownloadLetterpadButton";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { ExportCsvModal } from "./ExportCsvModal";
+import { MonthlyBackupBanner } from "./MonthlyBackupBanner";
 import { useToast } from "@/components/ui/ToastProvider";
 
 const PAGE_SIZE = 20;
@@ -49,6 +52,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
   const [revokeTarget, setRevokeTarget] = useState<ShopWithStatus | null>(null);
   const [reinstateTarget, setReinstateTarget] = useState<ShopWithStatus | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
 
   // Debounce search input
   useEffect(() => {
@@ -190,6 +194,8 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
 
   return (
     <div className="space-y-5">
+      <MonthlyBackupBanner onOpenExport={() => setExportOpen(true)} />
+
       {/* Header Row */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
@@ -200,6 +206,15 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setExportOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 cursor-pointer min-h-[44px]"
+          >
+            <FileSpreadsheet className="h-4 w-4 text-teal-700" />
+            <span>Export CSV</span>
+          </button>
+
           <Link
             href="/dashboard/shops/new"
             className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-teal-800 min-h-[44px]"
@@ -509,6 +524,8 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
         onCancel={() => setReinstateTarget(null)}
         onConfirm={handleConfirmReinstate}
       />
+
+      <ExportCsvModal open={exportOpen} wards={wards} onClose={() => setExportOpen(false)} />
     </div>
   );
 }
