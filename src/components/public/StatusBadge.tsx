@@ -32,9 +32,7 @@ export function StatusBadge({ status, label, size = "sm" }: StatusBadgeProps) {
         className={`w-full rounded-2xl border-2 px-5 py-5 flex items-center justify-center gap-3 shadow-sm ${palette}`}
       >
         <Icon className="h-8 w-8 shrink-0" aria-hidden="true" />
-        <span className="text-2xl sm:text-3xl font-extrabold tracking-wide uppercase">
-          {label}
-        </span>
+        <span className="text-2xl sm:text-3xl font-extrabold tracking-wide uppercase">{label}</span>
       </div>
     );
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { CalendarCheck2, FileSpreadsheet, X } from "lucide-react";
 import { getTodayInIst } from "@/lib/domain/status";
 
@@ -8,34 +8,43 @@ interface MonthlyBackupBannerProps {
   onOpenExport: () => void;
 }
 
+const emptySubscribe = () => () => {};
+
 export function MonthlyBackupBanner({ onOpenExport }: MonthlyBackupBannerProps) {
-  const [visible, setVisible] = useState(false);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const todayIst = getTodayInIst();
   const isFirstOfMonth = todayIst.endsWith("-01");
   const monthKey = `pramanam_backup_dismissed_${todayIst.slice(0, 7)}`;
 
-  useEffect(() => {
-    if (!isFirstOfMonth) return;
-    try {
-      const dismissed = window.localStorage.getItem(monthKey);
-      if (!dismissed) {
-        setVisible(true);
-      }
-    } catch {
-      setVisible(true);
-    }
-  }, [isFirstOfMonth, monthKey]);
+  const [dismissedInSession, setDismissedInSession] = useState(false);
+
+  if (!isClient || !isFirstOfMonth || dismissedInSession) {
+    return null;
+  }
+
+  let dismissedInStorage = false;
+  try {
+    dismissedInStorage = Boolean(window.localStorage.getItem(monthKey));
+  } catch {
+    dismissedInStorage = false;
+  }
+
+  if (dismissedInStorage) {
+    return null;
+  }
 
   function handleDismiss() {
-    setVisible(false);
+    setDismissedInSession(true);
     try {
       window.localStorage.setItem(monthKey, "1");
     } catch {
       // Ignore storage failures
     }
   }
-
-  if (!visible) return null;
 
   return (
     <div

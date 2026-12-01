@@ -208,10 +208,13 @@ export function AdminDashboardClient({
   }, [totalThreshold, spike24hThreshold, showToast]);
 
   useEffect(() => {
-    if (tab === "staff") void loadStaff();
-    if (tab === "revocations") void loadRevocationShops();
-    if (tab === "audit") void loadAuditLogs();
-    if (tab === "analytics") void loadAnomalies();
+    const timer = setTimeout(() => {
+      if (tab === "staff") void loadStaff();
+      if (tab === "revocations") void loadRevocationShops();
+      if (tab === "audit") void loadAuditLogs();
+      if (tab === "analytics") void loadAnomalies();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [tab, loadStaff, loadRevocationShops, loadAuditLogs, loadAnomalies]);
 
   async function handleAddStaff(values: StaffCreateInput) {
@@ -237,10 +240,7 @@ export function AdminDashboardClient({
       return;
     }
     const supabase = createClient();
-    const { error } = await supabase
-      .from("staff")
-      .update({ role: newRole })
-      .eq("id", member.id);
+    const { error } = await supabase.from("staff").update({ role: newRole }).eq("id", member.id);
     if (error) {
       showToast(error.message, "error");
       return;
@@ -263,10 +263,7 @@ export function AdminDashboardClient({
       showToast(error.message, "error");
       return;
     }
-    showToast(
-      `${member.email} is now ${!member.is_active ? "active" : "deactivated"}.`,
-      "success"
-    );
+    showToast(`${member.email} is now ${!member.is_active ? "active" : "deactivated"}.`, "success");
     await loadStaff();
   }
 
@@ -398,7 +395,10 @@ export function AdminDashboardClient({
             </h2>
             <div className="grid gap-3 sm:grid-cols-4">
               <div className="sm:col-span-2">
-                <label htmlFor="staff-email" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label
+                  htmlFor="staff-email"
+                  className="block text-xs font-semibold text-slate-700 mb-1"
+                >
                   Google Email
                 </label>
                 <input
@@ -414,7 +414,10 @@ export function AdminDashboardClient({
               </div>
 
               <div>
-                <label htmlFor="staff-name" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label
+                  htmlFor="staff-name"
+                  className="block text-xs font-semibold text-slate-700 mb-1"
+                >
                   Full Name
                 </label>
                 <input
@@ -430,7 +433,10 @@ export function AdminDashboardClient({
               </div>
 
               <div>
-                <label htmlFor="staff-role" className="block text-xs font-semibold text-slate-700 mb-1">
+                <label
+                  htmlFor="staff-role"
+                  className="block text-xs font-semibold text-slate-700 mb-1"
+                >
                   Role
                 </label>
                 <div className="flex gap-2">
@@ -634,7 +640,10 @@ export function AdminDashboardClient({
         <div className="space-y-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs grid gap-3 sm:grid-cols-4">
             <div>
-              <label htmlFor="audit-action" className="block text-xs font-semibold text-slate-600 mb-1">
+              <label
+                htmlFor="audit-action"
+                className="block text-xs font-semibold text-slate-600 mb-1"
+              >
                 Action
               </label>
               <select
@@ -657,7 +666,10 @@ export function AdminDashboardClient({
               </select>
             </div>
             <div>
-              <label htmlFor="audit-actor" className="block text-xs font-semibold text-slate-600 mb-1">
+              <label
+                htmlFor="audit-actor"
+                className="block text-xs font-semibold text-slate-600 mb-1"
+              >
                 Actor Email
               </label>
               <input
@@ -673,7 +685,10 @@ export function AdminDashboardClient({
               />
             </div>
             <div>
-              <label htmlFor="audit-from" className="block text-xs font-semibold text-slate-600 mb-1">
+              <label
+                htmlFor="audit-from"
+                className="block text-xs font-semibold text-slate-600 mb-1"
+              >
                 From Date
               </label>
               <input

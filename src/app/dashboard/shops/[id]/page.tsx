@@ -4,11 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { EditShopForm } from "@/components/dashboard/EditShopForm";
 import type { ShopWithStatus } from "@/types/database";
 
-export default async function ShopDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function ShopDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const auth = await getStaffSessionState();
   if (auth.status !== "authorized") {
     redirect(auth.status === "denied" ? "/login?error=denied" : "/login");

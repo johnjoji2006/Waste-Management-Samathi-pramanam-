@@ -5,15 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Loader2,
-  Save,
-  ArrowLeft,
-  Lock,
-  ExternalLink,
-  ShieldBan,
-  RotateCcw,
-} from "lucide-react";
+import { Loader2, Save, ArrowLeft, Lock, ExternalLink, ShieldBan, RotateCcw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { updateShopSchema, type UpdateShopInput } from "@/lib/domain/validation";
 import { formatDateIndian } from "@/lib/domain/status";
@@ -163,10 +155,7 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
             <span className="font-mono text-lg font-extrabold tracking-wider text-slate-900 bg-slate-100 border border-slate-200 px-3 py-1 rounded-lg">
               {shop.uid}
             </span>
-            <StatusBadge
-              status={shop.computed_status}
-              label={shop.computed_status.toUpperCase()}
-            />
+            <StatusBadge status={shop.computed_status} label={shop.computed_status.toUpperCase()} />
           </div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900">{shop.shop_name}</h1>
           <p className="text-xs text-slate-500">
@@ -262,7 +251,10 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
           </div>
 
           <div>
-            <label htmlFor="owner_name" className="block text-sm font-semibold text-slate-800 mb-1.5">
+            <label
+              htmlFor="owner_name"
+              className="block text-sm font-semibold text-slate-800 mb-1.5"
+            >
               Owner / Proprietor Name <span className="text-red-700">*</span>
             </label>
             <input

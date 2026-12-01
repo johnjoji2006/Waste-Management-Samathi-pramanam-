@@ -69,7 +69,10 @@ export function GoogleSignInButton({
       </button>
 
       {error && (
-        <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
+        <p
+          role="alert"
+          className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3"
+        >
           {error}
         </p>
       )}

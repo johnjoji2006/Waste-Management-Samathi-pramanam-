@@ -1,9 +1,7 @@
 import { z } from "zod";
 import { UID_REGEX } from "./uid";
 
-const isoDateString = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format");
+const isoDateString = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format");
 
 export const uidLookupSchema = z.object({
   uid: z
@@ -27,12 +25,7 @@ export const createShopSchema = z
       .trim()
       .min(2, "Owner name must be at least 2 characters")
       .max(120, "Owner name must be 120 characters or fewer"),
-    phone: z
-      .string()
-      .trim()
-      .max(20, "Phone number is too long")
-      .optional()
-      .or(z.literal("")),
+    phone: z.string().trim().max(20, "Phone number is too long").optional().or(z.literal("")),
     address: z
       .string()
       .trim()
@@ -58,12 +51,7 @@ export const updateShopSchema = z
       .trim()
       .min(2, "Owner name must be at least 2 characters")
       .max(120, "Owner name must be 120 characters or fewer"),
-    phone: z
-      .string()
-      .trim()
-      .max(20, "Phone number is too long")
-      .optional()
-      .or(z.literal("")),
+    phone: z.string().trim().max(20, "Phone number is too long").optional().or(z.literal("")),
     address: z
       .string()
       .trim()
@@ -83,11 +71,7 @@ export const updateShopSchema = z
   });
 
 export const staffCreateSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .email("Enter a valid Google email address"),
+  email: z.string().trim().toLowerCase().email("Enter a valid Google email address"),
   full_name: z
     .string()
     .trim()

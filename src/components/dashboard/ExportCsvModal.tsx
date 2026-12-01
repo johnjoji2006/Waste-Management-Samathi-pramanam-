@@ -174,9 +174,7 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
 
         <div className="space-y-4 text-sm">
           <div>
-            <label className="block font-semibold text-slate-800 mb-1.5">
-              Issue Date Scope
-            </label>
+            <label className="block font-semibold text-slate-800 mb-1.5">Issue Date Scope</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {(
                 [
@@ -204,10 +202,7 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
 
           {dateScope === "quarter" && (
             <div>
-              <label
-                htmlFor="csv-fy-quarter"
-                className="block font-semibold text-slate-800 mb-1"
-              >
+              <label htmlFor="csv-fy-quarter" className="block font-semibold text-slate-800 mb-1">
                 Financial Quarter (Apr–Mar Indian FY)
               </label>
               <select

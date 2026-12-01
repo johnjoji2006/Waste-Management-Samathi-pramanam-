@@ -132,7 +132,10 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
   }, [debouncedSearch, statusFilter, wardFilter, issueFrom, issueTo, page, wards]);
 
   useEffect(() => {
-    void fetchShops();
+    const timer = setTimeout(() => {
+      void fetchShops();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchShops]);
 
   function resetFilters() {
@@ -229,7 +232,10 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div className="sm:col-span-2">
-            <label htmlFor="shop-search" className="block text-xs font-semibold text-slate-600 mb-1">
+            <label
+              htmlFor="shop-search"
+              className="block text-xs font-semibold text-slate-600 mb-1"
+            >
               Search (Shop, Owner, or Reference ID)
             </label>
             <div className="relative">
@@ -246,7 +252,10 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
           </div>
 
           <div>
-            <label htmlFor="status-filter" className="block text-xs font-semibold text-slate-600 mb-1">
+            <label
+              htmlFor="status-filter"
+              className="block text-xs font-semibold text-slate-600 mb-1"
+            >
               Status
             </label>
             <select
@@ -266,7 +275,10 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
           </div>
 
           <div>
-            <label htmlFor="ward-filter" className="block text-xs font-semibold text-slate-600 mb-1">
+            <label
+              htmlFor="ward-filter"
+              className="block text-xs font-semibold text-slate-600 mb-1"
+            >
               Ward / Panchayat
             </label>
             <select
@@ -289,7 +301,10 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label htmlFor="issue-from" className="block text-xs font-semibold text-slate-600 mb-1">
+              <label
+                htmlFor="issue-from"
+                className="block text-xs font-semibold text-slate-600 mb-1"
+              >
                 Issued From
               </label>
               <input

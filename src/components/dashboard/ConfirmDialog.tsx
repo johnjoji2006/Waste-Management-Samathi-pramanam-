@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
 
 interface ConfirmDialogProps {
@@ -17,8 +17,7 @@ interface ConfirmDialogProps {
   onConfirm: (reason?: string) => void | Promise<void>;
 }
 
-export function ConfirmDialog({
-  open,
+function ConfirmDialogInner({
   title,
   description,
   confirmLabel,
@@ -29,18 +28,9 @@ export function ConfirmDialog({
   loading = false,
   onCancel,
   onConfirm,
-}: ConfirmDialogProps) {
+}: Omit<ConfirmDialogProps, "open">) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (open) {
-      setReason("");
-      setError(null);
-    }
-  }, [open]);
-
-  if (!open) return null;
 
   function handleConfirmClick() {
     if (requireReason && reason.trim().length < 3) {
@@ -63,9 +53,7 @@ export function ConfirmDialog({
           <div className="flex items-center gap-2.5">
             <div
               className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                variant === "danger"
-                  ? "bg-red-50 text-red-700"
-                  : "bg-teal-50 text-teal-700"
+                variant === "danger" ? "bg-red-50 text-red-700" : "bg-teal-50 text-teal-700"
               }`}
             >
               <AlertTriangle className="h-5 w-5" />
@@ -89,7 +77,10 @@ export function ConfirmDialog({
 
         {requireReason && (
           <div className="space-y-1.5">
-            <label htmlFor="confirm-reason-input" className="block text-sm font-semibold text-slate-800">
+            <label
+              htmlFor="confirm-reason-input"
+              className="block text-sm font-semibold text-slate-800"
+            >
               {reasonLabel}
             </label>
             <textarea
@@ -121,9 +112,7 @@ export function ConfirmDialog({
             onClick={handleConfirmClick}
             disabled={loading}
             className={`rounded-xl px-4 py-2.5 text-sm font-semibold text-white cursor-pointer min-h-[42px] disabled:opacity-60 ${
-              variant === "danger"
-                ? "bg-red-700 hover:bg-red-800"
-                : "bg-teal-700 hover:bg-teal-800"
+              variant === "danger" ? "bg-red-700 hover:bg-red-800" : "bg-teal-700 hover:bg-teal-800"
             }`}
           >
             {loading ? "Processing..." : confirmLabel}
@@ -132,4 +121,9 @@ export function ConfirmDialog({
       </div>
     </div>
   );
+}
+
+export function ConfirmDialog({ open, ...props }: ConfirmDialogProps) {
+  if (!open) return null;
+  return <ConfirmDialogInner {...props} />;
 }

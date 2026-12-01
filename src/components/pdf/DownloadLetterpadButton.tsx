@@ -48,10 +48,7 @@ export function DownloadLetterpadButton({ shop, compact = false }: DownloadLette
         isExpired ? "warning" : "success"
       );
     } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : "Failed to generate PDF letterpad.",
-        "error"
-      );
+      showToast(err instanceof Error ? err.message : "Failed to generate PDF letterpad.", "error");
     } finally {
       setGenerating(false);
       setConfirmExpiredOpen(false);
@@ -96,9 +93,7 @@ export function DownloadLetterpadButton({ shop, compact = false }: DownloadLette
         ) : (
           <FileDown className="h-4 w-4 shrink-0" />
         )}
-        <span>
-          {generating ? "Generating..." : compact ? "PDF" : "Download Letterpad"}
-        </span>
+        <span>{generating ? "Generating..." : compact ? "PDF" : "Download Letterpad"}</span>
       </button>
 
       <ConfirmDialog
