@@ -21,6 +21,9 @@ async function LoginContent({ searchParams }: LoginPageProps) {
   const dict = getDictionary("en");
   const isDenied = params.error === "denied";
   const isOauthError = params.error === "oauth";
+  const isSupabaseConfigured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
   const nextPath =
     params.next && params.next.startsWith("/") && !params.next.startsWith("//")
       ? params.next
@@ -37,6 +40,25 @@ async function LoginContent({ searchParams }: LoginPageProps) {
       </div>
 
       <p className="text-sm text-[#4a524e] mb-6 leading-relaxed">{dict.auth.loginSubtitle}</p>
+
+      {!isSupabaseConfigured && (
+        <div
+          role="alert"
+          className="mb-6 rounded-xl border border-[#d97706]/30 bg-[#fffbeb] p-4 text-[#92400e] flex gap-3"
+        >
+          <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={1.5} />
+          <div className="text-sm space-y-1">
+            <p className="font-medium">Supabase environment variables missing</p>
+            <p className="text-xs leading-relaxed">
+              Create <code className="font-mono">.env.local</code> from{" "}
+              <code className="font-mono">.env.example</code> with{" "}
+              <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+              <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, then restart{" "}
+              <code className="font-mono">npm run dev</code>.
+            </p>
+          </div>
+        </div>
+      )}
 
       {isDenied && (
         <div

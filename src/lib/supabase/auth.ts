@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { createClient } from "./server";
 import type { StaffMember } from "@/types/database";
 
@@ -7,6 +8,13 @@ export type AuthCheckState =
   | { status: "authorized"; staff: StaffMember };
 
 export async function getStaffSessionState(): Promise<AuthCheckState> {
+  // Always touch cookies() first so Next.js 16 Cache Components marks callers dynamic.
+  await cookies();
+
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return { status: "unauthenticated" };
+  }
+
   const supabase = await createClient();
   const {
     data: { user },
