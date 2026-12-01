@@ -1,0 +1,29 @@
+name: Supabase Free-Tier Keepalive
+
+on:
+  schedule:
+    # Run every 3 days at 06:00 UTC to prevent Supabase free-tier inactivity pause
+    - cron: "0 6 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Pramanam Keep-Alive Endpoint
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "vars.SITE_URL is not set; skipping keep-alive ping."
+            exit 0
+          fi
+          TARGET="${SITE_URL%/}/api/keepalive"
+          echo "Pinging $TARGET"
+          HTTP_CODE=$(curl -sS -o /tmp/keepalive.json -w "%{http_code}" "$TARGET")
+          cat /tmp/keepalive.json
+          echo ""
+          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
+            echo "Keep-alive failed with HTTP $HTTP_CODE"
+            exit 1
+          fi

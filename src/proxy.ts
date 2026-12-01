@@ -1,0 +1,99 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createServerClient } from "@supabase/ssr";
+import { checkRateLimit } from "@/lib/rate-limit";
+
+function getClientIp(request: NextRequest): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    return forwarded.split(",")[0]?.trim() || "unknown";
+  }
+  return request.headers.get("x-real-ip") || "unknown";
+}
+
+function applySecurityHeaders(response: NextResponse): NextResponse {
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+  ].join("; ");
+
+  response.headers.set("Content-Security-Policy", csp);
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  return response;
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const ip = getClientIp(request);
+
+  // Best-effort per-isolate rate limiting on public verification & API endpoints
+  if (pathname.startsWith("/verify/")) {
+    const rl = checkRateLimit(`verify:${ip}`, 60, 60_000);
+    if (!rl.allowed) {
+      return applySecurityHeaders(
+        new NextResponse("Too many verification requests. Please wait a moment and try again.", {
+          status: 429,
+          headers: {
+            "Retry-After": String(rl.retryAfterSeconds),
+            "Content-Type": "text/plain; charset=utf-8",
+          },
+        })
+      );
+    }
+  } else if (pathname.startsWith("/api/")) {
+    const rl = checkRateLimit(`api:${ip}`, 30, 60_000);
+    if (!rl.allowed) {
+      return applySecurityHeaders(
+        NextResponse.json(
+          { error: "Rate limit exceeded" },
+          { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+        )
+      );
+    }
+  }
+
+  let response = NextResponse.next({ request });
+
+  // Refresh Supabase SSR session cookies for protected dashboard & auth routes
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/login")) {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+    if (url && anonKey) {
+      const supabase = createServerClient(url, anonKey, {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll();
+          },
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+            response = NextResponse.next({ request });
+            cookiesToSet.forEach(({ name, value, options }) =>
+              response.cookies.set(name, value, options)
+            );
+          },
+        },
+      });
+
+      await supabase.auth.getUser();
+    }
+  }
+
+  return applySecurityHeaders(response);
+}
+
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
+};
