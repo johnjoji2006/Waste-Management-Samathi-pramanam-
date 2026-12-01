@@ -1,7 +1,12 @@
 import { createClient } from "./server";
 import type { StaffMember } from "@/types/database";
 
-export async function getAuthenticatedStaff(): Promise<StaffMember | null> {
+export type AuthCheckState =
+  | { status: "unauthenticated" }
+  | { status: "denied"; email: string }
+  | { status: "authorized"; staff: StaffMember };
+
+export async function getStaffSessionState(): Promise<AuthCheckState> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -9,7 +14,7 @@ export async function getAuthenticatedStaff(): Promise<StaffMember | null> {
   } = await supabase.auth.getUser();
 
   if (userError || !user?.email) {
-    return null;
+    return { status: "unauthenticated" };
   }
 
   const normalizedEmail = user.email.trim().toLowerCase();
@@ -21,8 +26,8 @@ export async function getAuthenticatedStaff(): Promise<StaffMember | null> {
     .maybeSingle();
 
   if (staffError || !staff) {
-    return null;
+    return { status: "denied", email: normalizedEmail };
   }
 
-  return staff as StaffMember;
+  return { status: "authorized", staff: staff as StaffMember };
 }
