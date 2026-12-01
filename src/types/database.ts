@@ -1,0 +1,78 @@
+export type StaffRole = "creator" | "super_admin";
+export type StoredShopStatus = "active" | "revoked";
+export type ComputedShopStatus = "active" | "expired" | "revoked";
+
+export type AuditAction =
+  | "create"
+  | "update"
+  | "status_change"
+  | "revoke"
+  | "reinstate"
+  | "export"
+  | "staff_change"
+  | "login_denied";
+
+export interface StaffMember {
+  id: string;
+  email: string;
+  full_name: string;
+  role: StaffRole;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface ShopRow {
+  id: string;
+  uid: string;
+  shop_name: string;
+  owner_name: string;
+  phone: string | null;
+  address: string;
+  ward: string;
+  issue_date: string;
+  valid_until: string;
+  status: StoredShopStatus;
+  revoked_reason: string | null;
+  revoked_at: string | null;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+  scan_count: number;
+  last_scanned_at: string | null;
+}
+
+export interface ShopWithStatus extends ShopRow {
+  computed_status: ComputedShopStatus;
+}
+
+export interface PublicVerifiedShop {
+  uid: string;
+  shop_name: string;
+  owner_name: string;
+  address: string;
+  ward: string;
+  issue_date: string;
+  valid_until: string;
+  computed_status: ComputedShopStatus;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  action: AuditAction;
+  entity: string;
+  entity_id: string | null;
+  actor_email: string;
+  details: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ScanAnomalyRow {
+  id: string;
+  uid: string;
+  shop_name: string;
+  ward: string;
+  computed_status: ComputedShopStatus;
+  scan_count: number;
+  scans_last_24h: number;
+  last_scanned_at: string | null;
+}

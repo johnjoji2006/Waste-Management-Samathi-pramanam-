@@ -1,0 +1,48 @@
+import type { ComputedShopStatus, StoredShopStatus } from "@/types/database";
+
+/**
+ * Returns today's calendar date (YYYY-MM-DD) in Asia/Kolkata (IST),
+ * matching the PostgreSQL `compute_shop_status` function.
+ */
+export function getTodayInIst(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+/**
+ * Derives live certificate status from stored status + valid_until date.
+ * "expired" is never persisted; it flips automatically when valid_until < today (IST).
+ */
+export function deriveShopStatus(
+  storedStatus: StoredShopStatus,
+  validUntil: string,
+  referenceDateIst?: string
+): ComputedShopStatus {
+  if (storedStatus === "revoked") {
+    return "revoked";
+  }
+  const today = referenceDateIst ?? getTodayInIst();
+  if (validUntil < today) {
+    return "expired";
+  }
+  return "active";
+}
+
+/**
+ * Formats an ISO date string (YYYY-MM-DD) into DD/MM/YYYY for Indian display.
+ */
+export function formatDateIndian(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate.trim());
+  if (!match) return isoDate;
+  return `${match[3]}/${match[2]}/${match[1]}`;
+}
+
+export function addDaysIsoDate(isoDate: string, days: number): string {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return dt.toISOString().slice(0, 10);
+}
