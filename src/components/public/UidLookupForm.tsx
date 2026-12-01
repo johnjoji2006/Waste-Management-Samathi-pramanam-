@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Search, ArrowRight } from "lucide-react";
 import { normalizeUid, isValidUidFormat } from "@/lib/domain/uid";
+import { QrScannerButton } from "@/components/public/QrScannerButton";
 
 interface UidLookupFormProps {
   label: string;
@@ -12,6 +13,7 @@ interface UidLookupFormProps {
   buttonLabel: string;
   invalidFormatError: string;
   initialValue?: string;
+  showScanner?: boolean;
 }
 
 export function UidLookupForm({
@@ -21,6 +23,7 @@ export function UidLookupForm({
   buttonLabel,
   invalidFormatError,
   initialValue = "",
+  showScanner = true,
 }: UidLookupFormProps) {
   const router = useRouter();
   const [value, setValue] = useState(initialValue);
@@ -35,8 +38,6 @@ export function UidLookupForm({
     }
 
     if (!isValidUidFormat(cleaned)) {
-      // Allow redirect if user entered something prefixed with HWMS- of right length,
-      // otherwise show crisp format guidance before navigating.
       if (!cleaned.startsWith("HWMS-") || cleaned.length !== 13) {
         setError(invalidFormatError);
         return;
@@ -48,7 +49,7 @@ export function UidLookupForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="w-full space-y-2.5" noValidate>
+    <form onSubmit={handleSubmit} className="w-full space-y-3" noValidate>
       <label htmlFor="uid-lookup-input" className="block text-sm font-semibold text-slate-800">
         {label}
       </label>
@@ -84,9 +85,22 @@ export function UidLookupForm({
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>
-      <p id="uid-lookup-help" className="text-xs text-slate-600">
-        {helpText}
-      </p>
+
+      {showScanner && (
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 pt-1">
+          <p id="uid-lookup-help" className="text-xs text-slate-600">
+            {helpText}
+          </p>
+          <QrScannerButton label="Scan QR Code" variant="secondary" className="sm:shrink-0" />
+        </div>
+      )}
+
+      {!showScanner && (
+        <p id="uid-lookup-help" className="text-xs text-slate-600">
+          {helpText}
+        </p>
+      )}
+
       {error && (
         <p role="alert" className="text-sm font-medium text-red-700">
           {error}

@@ -7,6 +7,7 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { ShieldCheck, ArrowLeft, MapPin, User, Calendar, Building2, Hash } from "lucide-react";
 import { StatusBadge } from "@/components/public/StatusBadge";
 import { UidLookupForm } from "@/components/public/UidLookupForm";
+import { QrScannerButton } from "@/components/public/QrScannerButton";
 import { SAMATHI_CONFIG } from "@/config/samathi";
 import { getDictionary } from "@/i18n";
 import { normalizeUid, isValidUidFormat } from "@/lib/domain/uid";
@@ -208,6 +209,14 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
         <p className="rounded-xl bg-slate-100 border border-slate-200 px-4 py-3 text-xs font-medium text-slate-700 leading-relaxed">
           {dict.verify.physicalStampNote}
         </p>
+
+        <div className="pt-2">
+          <QrScannerButton
+            label="Scan Another Certificate QR"
+            variant="primary"
+            className="w-full"
+          />
+        </div>
       </div>
     </div>
   );

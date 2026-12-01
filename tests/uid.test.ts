@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { UID_ALPHABET, UID_REGEX, isValidUidFormat, normalizeUid } from "@/lib/domain/uid";
+import {
+  UID_ALPHABET,
+  UID_REGEX,
+  extractUidFromQrPayload,
+  isValidUidFormat,
+  normalizeUid,
+} from "@/lib/domain/uid";
 
 describe("UID format and normalization", () => {
   it("excludes ambiguous characters 0, O, 1, I, L from the alphabet", () => {
@@ -29,5 +35,18 @@ describe("UID format and normalization", () => {
     expect(isValidUidFormat("HWMS-8K9P2X4MN")).toBe(false); // too long
     expect(isValidUidFormat("SHOP-8K9P2X4M")).toBe(false); // wrong prefix
     expect(isValidUidFormat("")).toBe(false);
+  });
+
+  it("extracts valid UIDs from QR URLs, relative paths, and raw codes", () => {
+    expect(extractUidFromQrPayload("https://pramanam.vercel.app/verify/HWMS-8K9P2X4M")).toBe(
+      "HWMS-8K9P2X4M"
+    );
+    expect(extractUidFromQrPayload("http://localhost:3000/verify/hwms-8k9p2x4m?ref=qr")).toBe(
+      "HWMS-8K9P2X4M"
+    );
+    expect(extractUidFromQrPayload("/verify/HWMS-8K9P2X4M")).toBe("HWMS-8K9P2X4M");
+    expect(extractUidFromQrPayload("  HWMS-8K9P2X4M  ")).toBe("HWMS-8K9P2X4M");
+    expect(extractUidFromQrPayload("https://evil.example.com/phish")).toBeNull();
+    expect(extractUidFromQrPayload("https://pramanam.vercel.app/verify/HWMS-8K9P2X4O")).toBeNull();
   });
 });
