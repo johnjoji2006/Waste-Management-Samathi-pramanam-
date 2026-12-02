@@ -80,8 +80,8 @@ export function CreateShopForm() {
       className="rounded-xl border border-[#171c1a]/10 bg-white p-6 sm:p-8 space-y-6"
       noValidate
     >
-      <div className="rounded-lg bg-[#f7f5f0] border border-[#171c1a]/10 p-4 flex items-start gap-3 text-sm text-[#171c1a]">
-        <Info className="h-4 w-4 text-[#0f5e4d] shrink-0 mt-0.5" strokeWidth={1.5} />
+      <div className="rounded-lg bg-[#f8fafc] border border-[#171c1a]/10 p-4 flex items-start gap-3 text-sm text-[#171c1a]">
+        <Info className="h-4 w-4 text-[#1a3b8b] shrink-0 mt-0.5" strokeWidth={1.5} />
         <div>
           <p className="font-medium">Automatic Reference ID and immutability</p>
           <p className="text-[#4a524e] mt-0.5">
@@ -103,7 +103,7 @@ export function CreateShopForm() {
             type="text"
             {...register("shop_name")}
             placeholder="e.g. Malabar Spice Traders"
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none min-h-[44px]"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
           />
           {errors.shop_name && (
             <p className="mt-1 text-xs font-medium text-red-700">{errors.shop_name.message}</p>
@@ -119,7 +119,7 @@ export function CreateShopForm() {
             type="text"
             {...register("owner_name")}
             placeholder="e.g. Rajesh Nair"
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none min-h-[44px]"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
           />
           {errors.owner_name && (
             <p className="mt-1 text-xs font-medium text-red-700">{errors.owner_name.message}</p>
@@ -135,7 +135,7 @@ export function CreateShopForm() {
             type="tel"
             {...register("phone")}
             placeholder="e.g. +91 98470 00000"
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none min-h-[44px]"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
           />
           {errors.phone && (
             <p className="mt-1 text-xs font-medium text-red-700">{errors.phone.message}</p>
@@ -151,7 +151,7 @@ export function CreateShopForm() {
             type="text"
             {...register("ward")}
             placeholder="e.g. Ward 14 - Kottayam"
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none min-h-[44px]"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
           />
           {errors.ward && (
             <p className="mt-1 text-xs font-medium text-red-700">{errors.ward.message}</p>
@@ -170,7 +170,7 @@ export function CreateShopForm() {
               id="issue_date"
               type="date"
               {...register("issue_date")}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none min-h-[44px]"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
             />
             {errors.issue_date && (
               <p className="mt-1 text-xs font-medium text-red-700">{errors.issue_date.message}</p>
@@ -188,7 +188,7 @@ export function CreateShopForm() {
               id="valid_until"
               type="date"
               {...register("valid_until")}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none min-h-[44px]"
+              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
             />
             {errors.valid_until && (
               <p className="mt-1 text-xs font-medium text-red-700">{errors.valid_until.message}</p>
@@ -205,7 +205,7 @@ export function CreateShopForm() {
             rows={3}
             {...register("address")}
             placeholder="Building No., Street, Landmark, PIN"
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
+            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none"
           />
           {errors.address && (
             <p className="mt-1 text-xs font-medium text-red-700">{errors.address.message}</p>
@@ -225,7 +225,7 @@ export function CreateShopForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-teal-800 disabled:opacity-60 cursor-pointer min-h-[44px]"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#1a3b8b] px-6 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#112966] disabled:opacity-60 cursor-pointer min-h-[44px]"
         >
           {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           <span>{submitting ? "Generating ID & Saving..." : "Register Shop"}</span>

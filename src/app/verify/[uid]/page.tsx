@@ -16,7 +16,7 @@ import { formatDateIndian, getTodayInIst } from "@/lib/domain/status";
 import type { PublicVerifiedShop } from "@/types/database";
 
 export const metadata: Metadata = {
-  title: `Certificate Verification | ${SAMATHI_CONFIG.appName}`,
+  title: `Certificate Verification | ${SAMATHI_CONFIG.organizationName}`,
   description: "Official public verification for Hygiene Waste Management Samathi letterpads.",
   robots: {
     index: false,
@@ -87,20 +87,22 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
 
   if (!shop) {
     return (
-      <div className="rounded-2xl border border-[#171c1a]/12 bg-white p-6 shadow-[0_1px_2px_rgba(23,28,26,0.05)] space-y-5">
+      <div className="rounded-[20px] border border-[#e1e4ed] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] space-y-5">
         <StatusBadge status="invalid" label="NOT FOUND" size="lg" />
 
         <div className="space-y-1.5">
-          <h1 className="text-xl font-medium text-[#171c1a]">{dict.verify.notFoundTitle}</h1>
-          <p className="text-sm text-[#4a524e] leading-relaxed">{dict.verify.notFoundBody}</p>
+          <h1 className="font-display text-xl font-bold text-[#1a3b8b]">
+            {dict.verify.notFoundTitle}
+          </h1>
+          <p className="text-sm text-[#444651] leading-relaxed">{dict.verify.notFoundBody}</p>
         </div>
 
-        <div className="pt-4 border-t border-[#171c1a]/10">
+        <div className="pt-4 border-t border-[#e1e4ed]">
           <UidLookupForm
             label="Check another Reference ID"
             placeholder={dict.common.referenceIdPlaceholder}
             helpText={dict.landing.lookupHelp}
-            buttonLabel={dict.common.verifyNow}
+            buttonLabel="Verify Now"
             invalidFormatError={dict.landing.invalidFormatError}
           />
         </div>
@@ -112,21 +114,21 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
   const statusDescription = dict.verify.statusDescriptions[shop.computed_status];
 
   return (
-    <div className="rounded-2xl border border-[#171c1a]/12 bg-white p-6 shadow-[0_1px_2px_rgba(23,28,26,0.05)] space-y-5">
+    <div className="rounded-[20px] border border-[#e1e4ed] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] space-y-5">
       <StatusBadge status={shop.computed_status} label={statusLabel} size="lg" />
 
-      <p className="text-sm text-[#171c1a]">{statusDescription}</p>
+      <p className="text-sm font-medium text-[#1a1b21]">{statusDescription}</p>
 
-      <dl className="divide-y divide-[#171c1a]/10 border-y border-[#171c1a]/10">
+      <dl className="divide-y divide-[#e1e4ed] border-y border-[#e1e4ed]">
         <div className="py-3.5 flex items-start gap-3">
           <Hash
-            className="h-4 w-4 text-[#69726d] shrink-0 mt-1"
-            strokeWidth={1.5}
+            className="h-4 w-4 text-[#1a3b8b] shrink-0 mt-1"
+            strokeWidth={1.75}
             aria-hidden="true"
           />
           <div className="flex-1 min-w-0">
-            <dt className="text-xs text-[#69726d]">{dict.verify.fields.referenceId}</dt>
-            <dd className="mt-0.5 font-mono text-base font-medium text-[#171c1a] tracking-wider tabular-nums">
+            <dt className="text-xs text-[#444651]">{dict.verify.fields.referenceId}</dt>
+            <dd className="mt-0.5 font-mono text-base font-semibold text-[#1a3b8b] tracking-wider tabular-nums">
               {shop.uid}
             </dd>
           </div>
@@ -134,13 +136,13 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
 
         <div className="py-3.5 flex items-start gap-3">
           <Building2
-            className="h-4 w-4 text-[#69726d] shrink-0 mt-1"
-            strokeWidth={1.5}
+            className="h-4 w-4 text-[#1a3b8b] shrink-0 mt-1"
+            strokeWidth={1.75}
             aria-hidden="true"
           />
           <div className="flex-1 min-w-0">
-            <dt className="text-xs text-[#69726d]">{dict.verify.fields.shopName}</dt>
-            <dd className="mt-0.5 text-base font-medium text-[#171c1a] break-words">
+            <dt className="text-xs text-[#444651]">{dict.verify.fields.shopName}</dt>
+            <dd className="mt-0.5 text-base font-semibold text-[#1a1b21] break-words">
               {shop.shop_name}
             </dd>
           </div>
@@ -148,13 +150,13 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
 
         <div className="py-3.5 flex items-start gap-3">
           <User
-            className="h-4 w-4 text-[#69726d] shrink-0 mt-1"
-            strokeWidth={1.5}
+            className="h-4 w-4 text-[#1a3b8b] shrink-0 mt-1"
+            strokeWidth={1.75}
             aria-hidden="true"
           />
           <div className="flex-1 min-w-0">
-            <dt className="text-xs text-[#69726d]">{dict.verify.fields.ownerName}</dt>
-            <dd className="mt-0.5 text-sm font-medium text-[#171c1a] break-words">
+            <dt className="text-xs text-[#444651]">{dict.verify.fields.ownerName}</dt>
+            <dd className="mt-0.5 text-sm font-medium text-[#1a1b21] break-words">
               {shop.owner_name}
             </dd>
           </div>
@@ -162,18 +164,18 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
 
         <div className="py-3.5 flex items-start gap-3">
           <MapPin
-            className="h-4 w-4 text-[#69726d] shrink-0 mt-1"
-            strokeWidth={1.5}
+            className="h-4 w-4 text-[#1a3b8b] shrink-0 mt-1"
+            strokeWidth={1.75}
             aria-hidden="true"
           />
           <div className="flex-1 min-w-0 space-y-2">
             <div>
-              <dt className="text-xs text-[#69726d]">{dict.verify.fields.ward}</dt>
-              <dd className="mt-0.5 text-sm font-medium text-[#171c1a]">{shop.ward}</dd>
+              <dt className="text-xs text-[#444651]">{dict.verify.fields.ward}</dt>
+              <dd className="mt-0.5 text-sm font-medium text-[#1a1b21]">{shop.ward}</dd>
             </div>
             <div>
-              <dt className="text-xs text-[#69726d]">{dict.verify.fields.address}</dt>
-              <dd className="mt-0.5 text-sm text-[#4a524e] whitespace-pre-line break-words">
+              <dt className="text-xs text-[#444651]">{dict.verify.fields.address}</dt>
+              <dd className="mt-0.5 text-sm text-[#444651] whitespace-pre-line break-words">
                 {shop.address}
               </dd>
             </div>
@@ -182,20 +184,20 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
 
         <div className="py-3.5 flex items-start gap-3">
           <Calendar
-            className="h-4 w-4 text-[#69726d] shrink-0 mt-1"
-            strokeWidth={1.5}
+            className="h-4 w-4 text-[#1a3b8b] shrink-0 mt-1"
+            strokeWidth={1.75}
             aria-hidden="true"
           />
           <div className="flex-1 grid grid-cols-2 gap-4">
             <div>
-              <dt className="text-xs text-[#69726d]">{dict.verify.fields.issueDate}</dt>
-              <dd className="mt-0.5 text-sm font-medium text-[#171c1a] tabular-nums">
+              <dt className="text-xs text-[#444651]">{dict.verify.fields.issueDate}</dt>
+              <dd className="mt-0.5 text-sm font-medium text-[#1a1b21] tabular-nums">
                 {formatDateIndian(shop.issue_date)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-[#69726d]">{dict.verify.fields.validUntil}</dt>
-              <dd className="mt-0.5 text-sm font-medium text-[#171c1a] tabular-nums">
+              <dt className="text-xs text-[#444651]">{dict.verify.fields.validUntil}</dt>
+              <dd className="mt-0.5 text-sm font-medium text-[#1a1b21] tabular-nums">
                 {formatDateIndian(shop.valid_until)}
               </dd>
             </div>
@@ -203,12 +205,12 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
         </div>
       </dl>
 
-      <p className="rounded-lg bg-[#f7f5f0] border border-[#171c1a]/10 px-4 py-3 text-xs text-[#4a524e] leading-relaxed">
+      <p className="rounded-xl bg-[#f8fafc] border border-[#e1e4ed] px-4 py-3 text-xs text-[#444651] leading-relaxed">
         {dict.verify.physicalStampNote}
       </p>
 
       <div className="pt-1">
-        <QrScannerButton label="Scan another certificate QR" variant="primary" className="w-full" />
+        <QrScannerButton label="Scan Another Certificate QR" variant="primary" className="w-full" />
       </div>
     </div>
   );
@@ -218,17 +220,17 @@ export default function VerifyPage({ params }: { params: Promise<{ uid: string }
   const dict = getDictionary("en");
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f7f5f0] text-[#171c1a]">
-      <header className="border-b border-[#171c1a]/10 bg-[#f7f5f0]">
+    <div className="min-h-screen flex flex-col bg-[#f8fafc] text-[#1a1b21]">
+      <header className="border-b border-[#e1e4ed] bg-white">
         <div className="mx-auto max-w-xl px-4 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5">
-            <SamathiMark className="h-6 w-6 text-[#0f5e4d] shrink-0" />
+            <SamathiMark className="h-9 w-9 shrink-0" />
             <div className="leading-tight">
-              <span className="block text-sm font-medium text-[#171c1a]">
+              <span className="block text-sm font-semibold text-[#1a3b8b]">
                 {SAMATHI_CONFIG.organizationName}
               </span>
-              <span className="block text-xs text-[#69726d]">
-                {SAMATHI_CONFIG.appName} verification
+              <span className="block font-mono text-xs text-[#444651]">
+                Reg. No: {SAMATHI_CONFIG.registrationNo}
               </span>
             </div>
           </Link>
@@ -238,10 +240,10 @@ export default function VerifyPage({ params }: { params: Promise<{ uid: string }
       <main className="flex-1 mx-auto w-full max-w-xl px-4 py-6 sm:py-8">
         <Suspense
           fallback={
-            <div className="rounded-2xl border border-[#171c1a]/10 bg-white p-6 space-y-4">
-              <div className="h-16 rounded-xl bg-[#efece6]" />
-              <div className="h-5 w-2/3 rounded bg-[#efece6]" />
-              <div className="h-48 rounded-lg bg-[#f7f5f0]" />
+            <div className="rounded-[20px] border border-[#e1e4ed] bg-white p-6 space-y-4">
+              <div className="h-16 rounded-xl bg-slate-100" />
+              <div className="h-5 w-2/3 rounded bg-slate-100" />
+              <div className="h-48 rounded-lg bg-[#f8fafc]" />
             </div>
           }
         >
@@ -251,9 +253,9 @@ export default function VerifyPage({ params }: { params: Promise<{ uid: string }
         <div className="mt-6 text-center">
           <Link
             href="/"
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-[#171c1a]/15 bg-white px-4 text-sm font-medium text-[#171c1a] hover:bg-[#efece6] transition-colors"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#e1e4ed] bg-white px-4 text-sm font-medium text-[#1a3b8b] hover:bg-slate-50 transition-colors"
           >
-            <ArrowLeft className="h-4 w-4 text-[#4a524e]" strokeWidth={1.5} />
+            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
             {dict.common.backHome}
           </Link>
         </div>

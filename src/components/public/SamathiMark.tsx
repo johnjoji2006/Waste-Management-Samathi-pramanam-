@@ -1,29 +1,17 @@
+/* eslint-disable @next/next/no-img-element */
 interface SamathiMarkProps {
   className?: string;
 }
 
 /**
- * Signature double-ring municipal seal mark for Pramanam.
+ * Official Hygiene Waste Management Samathi seal emblem.
  */
-export function SamathiMark({ className = "h-7 w-7" }: SamathiMarkProps) {
+export function SamathiMark({ className = "h-10 w-10" }: SamathiMarkProps) {
   return (
-    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className={className}>
-      <circle cx="16" cy="16" r="14" stroke="currentColor" strokeWidth="1.5" />
-      <circle
-        cx="16"
-        cy="16"
-        r="10.5"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeDasharray="2 1.5"
-      />
-      <path
-        d="M11.5 16.5L14.5 19.5L21 13"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <img
+      src="/samathi-logo.png"
+      alt="Hygiene Waste Management Samathi official seal"
+      className={`rounded-full object-cover ${className}`}
+    />
   );
 }

@@ -210,7 +210,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
           <button
             type="button"
             onClick={() => setExportOpen(true)}
-            className="h-10 inline-flex items-center gap-2 rounded-lg border border-[#171c1a]/15 bg-white px-4 text-sm font-medium text-[#171c1a] hover:bg-[#efece6] transition-colors cursor-pointer"
+            className="h-10 inline-flex items-center gap-2 rounded-lg border border-[#171c1a]/15 bg-white px-4 text-sm font-medium text-[#171c1a] hover:bg-[#f1f5f9] transition-colors cursor-pointer"
           >
             <FileSpreadsheet className="h-4 w-4 text-[#4a524e]" strokeWidth={1.5} />
             <span>Export CSV</span>
@@ -218,7 +218,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
 
           <Link
             href="/dashboard/shops/new"
-            className="h-10 inline-flex items-center gap-2 rounded-lg bg-[#0f5e4d] px-4 text-sm font-medium text-white hover:bg-[#0b4a3c] transition-colors"
+            className="h-10 inline-flex items-center gap-2 rounded-lg bg-[#1a3b8b] px-4 text-sm font-medium text-white hover:bg-[#112966] transition-colors"
           >
             <PlusCircle className="h-4 w-4" strokeWidth={1.5} />
             <span>Register shop</span>
@@ -244,7 +244,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Shop, owner, or HWMS ID"
-                className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white pl-9 pr-3 text-sm text-[#171c1a] placeholder:text-[#69726d] focus:border-[#0f5e4d] focus:outline-none"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white pl-9 pr-3 text-sm text-[#171c1a] placeholder:text-[#69726d] focus:border-[#1a3b8b] focus:outline-none"
               />
             </div>
           </div>
@@ -263,7 +263,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                 setStatusFilter(e.target.value as "" | ComputedShopStatus);
                 setPage(1);
               }}
-              className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm text-[#171c1a] focus:border-[#0f5e4d] focus:outline-none"
+              className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm text-[#171c1a] focus:border-[#1a3b8b] focus:outline-none"
             >
               <option value="">All statuses</option>
               <option value="active">Active</option>
@@ -283,7 +283,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                 setWardFilter(e.target.value);
                 setPage(1);
               }}
-              className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm text-[#171c1a] focus:border-[#0f5e4d] focus:outline-none"
+              className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm text-[#171c1a] focus:border-[#1a3b8b] focus:outline-none"
             >
               <option value="">All wards</option>
               {wards.map((w) => (
@@ -307,7 +307,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                   setIssueFrom(e.target.value);
                   setPage(1);
                 }}
-                className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-2.5 text-xs text-[#171c1a] tabular-nums focus:border-[#0f5e4d] focus:outline-none"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-2.5 text-xs text-[#171c1a] tabular-nums focus:border-[#1a3b8b] focus:outline-none"
               />
             </div>
             <div>
@@ -322,7 +322,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                   setIssueTo(e.target.value);
                   setPage(1);
                 }}
-                className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-2.5 text-xs text-[#171c1a] tabular-nums focus:border-[#0f5e4d] focus:outline-none"
+                className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-2.5 text-xs text-[#171c1a] tabular-nums focus:border-[#1a3b8b] focus:outline-none"
               />
             </div>
           </div>
@@ -333,7 +333,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0f5e4d] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1a3b8b] hover:underline cursor-pointer"
             >
               <FilterX className="h-3.5 w-3.5" strokeWidth={1.5} />
               Clear filters
@@ -367,12 +367,12 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
         {loading ? (
           <div className="p-6 space-y-3">
             {Array.from({ length: 5 }).map((_, idx) => (
-              <div key={idx} className="h-12 rounded-lg bg-[#f7f5f0]" />
+              <div key={idx} className="h-12 rounded-lg bg-[#f8fafc]" />
             ))}
           </div>
         ) : shops.length === 0 ? (
           <div className="p-10 text-center space-y-3">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#f7f5f0] text-[#69726d]">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#f8fafc] text-[#69726d]">
               <Store className="h-5 w-5" strokeWidth={1.5} />
             </div>
             <h2 className="text-base font-medium text-[#171c1a]">No matching shops found</h2>
@@ -384,7 +384,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
             {!hasFilters && (
               <Link
                 href="/dashboard/shops/new"
-                className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#0f5e4d] px-4 text-sm font-medium text-white hover:bg-[#0b4a3c] transition-colors"
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#1a3b8b] px-4 text-sm font-medium text-white hover:bg-[#112966] transition-colors"
               >
                 <PlusCircle className="h-4 w-4" strokeWidth={1.5} />
                 Register shop
@@ -395,7 +395,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#171c1a]/10 bg-[#f7f5f0] text-xs font-medium text-[#4a524e]">
+                <tr className="border-b border-[#171c1a]/10 bg-[#f8fafc] text-xs font-medium text-[#4a524e]">
                   <th className="px-4 py-3">Reference ID</th>
                   <th className="px-4 py-3">Shop and owner</th>
                   <th className="px-4 py-3">Ward</th>
@@ -407,11 +407,11 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
               </thead>
               <tbody className="divide-y divide-[#171c1a]/8 text-sm">
                 {shops.map((shop) => (
-                  <tr key={shop.id} className="hover:bg-[#f7f5f0]/60 transition-colors">
+                  <tr key={shop.id} className="hover:bg-[#f8fafc]/60 transition-colors">
                     <td className="px-4 py-3 whitespace-nowrap">
                       <Link
                         href={`/dashboard/shops/${shop.id}`}
-                        className="font-mono font-medium text-[#0f5e4d] hover:underline tabular-nums"
+                        className="font-mono font-medium text-[#1a3b8b] hover:underline tabular-nums"
                       >
                         {shop.uid}
                       </Link>
@@ -438,7 +438,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                         <DownloadLetterpadButton shop={shop} compact />
                         <Link
                           href={`/dashboard/shops/${shop.id}`}
-                          className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs font-medium text-[#171c1a] hover:bg-[#efece6] transition-colors"
+                          className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs font-medium text-[#171c1a] hover:bg-[#f1f5f9] transition-colors"
                         >
                           <Pencil className="h-3.5 w-3.5 text-[#69726d]" strokeWidth={1.5} />
                           <span>Edit</span>
@@ -473,7 +473,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
         )}
 
         {/* Pagination */}
-        <div className="border-t border-[#171c1a]/10 bg-[#f7f5f0] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#4a524e]">
+        <div className="border-t border-[#171c1a]/10 bg-[#f8fafc] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#4a524e]">
           <p className="tabular-nums">
             Showing <span className="font-medium text-[#171c1a]">{startItem}</span>–
             <span className="font-medium text-[#171c1a]">{endItem}</span> of{" "}
@@ -484,7 +484,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
               type="button"
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || loading}
-              className="h-9 inline-flex items-center gap-1 rounded-lg border border-[#171c1a]/15 bg-white px-3 font-medium text-[#171c1a] hover:bg-[#efece6] disabled:opacity-50 transition-colors cursor-pointer"
+              className="h-9 inline-flex items-center gap-1 rounded-lg border border-[#171c1a]/15 bg-white px-3 font-medium text-[#171c1a] hover:bg-[#f1f5f9] disabled:opacity-50 transition-colors cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4 text-[#69726d]" strokeWidth={1.5} />
               Prev
@@ -496,7 +496,7 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
               type="button"
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || loading}
-              className="h-9 inline-flex items-center gap-1 rounded-lg border border-[#171c1a]/15 bg-white px-3 font-medium text-[#171c1a] hover:bg-[#efece6] disabled:opacity-50 transition-colors cursor-pointer"
+              className="h-9 inline-flex items-center gap-1 rounded-lg border border-[#171c1a]/15 bg-white px-3 font-medium text-[#171c1a] hover:bg-[#f1f5f9] disabled:opacity-50 transition-colors cursor-pointer"
             >
               Next
               <ChevronRight className="h-4 w-4 text-[#69726d]" strokeWidth={1.5} />

@@ -62,20 +62,20 @@ export function GoogleSignInButton({
         type="button"
         onClick={handleGoogleLogin}
         disabled={loading}
-        className="w-full h-11 flex items-center justify-center gap-2.5 rounded-lg bg-[#0f5e4d] px-4 text-sm font-medium text-white hover:bg-[#0b4a3c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5e4d] disabled:opacity-60 transition-colors duration-150 cursor-pointer"
+        className="w-full h-11 flex items-center justify-center gap-2.5 rounded-xl bg-[#1a3b8b] px-4 text-sm font-semibold text-white hover:bg-[#112966] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a3b8b] disabled:opacity-60 transition-colors duration-150 cursor-pointer"
       >
         {loading ? (
-          <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} />
+          <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
         ) : (
-          <LogIn className="h-4 w-4" strokeWidth={1.5} />
+          <LogIn className="h-4 w-4" strokeWidth={1.75} />
         )}
-        <span>{loading ? "Redirecting to Google" : label}</span>
+        <span>{loading ? "Redirecting to Google..." : label}</span>
       </button>
 
       {error && (
         <p
           role="alert"
-          className="text-sm text-[#991b1b] bg-[#fef2f2] border border-[#dc2626]/25 rounded-lg p-3"
+          className="text-sm text-red-900 bg-red-50 border border-red-300 rounded-xl p-3"
         >
           {error}
         </p>

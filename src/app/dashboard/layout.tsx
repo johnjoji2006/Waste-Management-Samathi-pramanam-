@@ -9,7 +9,7 @@ import { SamathiMark } from "@/components/public/SamathiMark";
 import { SignOutButton } from "@/components/dashboard/SignOutButton";
 
 export const metadata: Metadata = {
-  title: `Dashboard | ${SAMATHI_CONFIG.appName}`,
+  title: `Staff Dashboard | ${SAMATHI_CONFIG.organizationName}`,
   robots: { index: false, follow: false },
 };
 
@@ -26,18 +26,18 @@ async function DashboardShell({ children }: { children: ReactNode }) {
   const { staff } = auth;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f7f5f0] text-[#171c1a]">
-      <header className="border-b border-[#171c1a]/10 bg-white sticky top-0 z-30">
+    <div className="min-h-screen flex flex-col bg-[#f8fafc] text-[#1a1b21]">
+      <header className="border-b border-[#e1e4ed] bg-white sticky top-0 z-30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6">
             <Link href="/dashboard" className="flex items-center gap-2.5">
-              <SamathiMark className="h-7 w-7 text-[#0f5e4d] shrink-0" />
+              <SamathiMark className="h-9 w-9 shrink-0" />
               <div className="leading-tight">
-                <span className="block text-sm font-medium text-[#171c1a]">
+                <span className="block text-sm font-semibold text-[#1a3b8b]">
                   {SAMATHI_CONFIG.appName}
                 </span>
-                <span className="block text-xs text-[#69726d]">
-                  {SAMATHI_CONFIG.organizationShortName}
+                <span className="block font-mono text-[11px] text-[#444651]">
+                  {SAMATHI_CONFIG.registrationNo}
                 </span>
               </div>
             </Link>
@@ -45,24 +45,24 @@ async function DashboardShell({ children }: { children: ReactNode }) {
             <nav aria-label="Dashboard navigation" className="flex items-center gap-1">
               <Link
                 href="/dashboard"
-                className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#4a524e] hover:bg-[#efece6] hover:text-[#171c1a] transition-colors"
+                className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#444651] hover:bg-slate-100 hover:text-[#1a3b8b] transition-colors"
               >
-                <Store className="h-4 w-4 text-[#69726d]" strokeWidth={1.5} />
+                <Store className="h-4 w-4" strokeWidth={1.75} />
                 <span>Shops</span>
               </Link>
               <Link
                 href="/dashboard/shops/new"
-                className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#4a524e] hover:bg-[#efece6] hover:text-[#171c1a] transition-colors"
+                className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#444651] hover:bg-slate-100 hover:text-[#1a3b8b] transition-colors"
               >
-                <PlusCircle className="h-4 w-4 text-[#69726d]" strokeWidth={1.5} />
+                <PlusCircle className="h-4 w-4" strokeWidth={1.75} />
                 <span>Register shop</span>
               </Link>
               {staff.role === "super_admin" && (
                 <Link
                   href="/dashboard/admin"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#0f5e4d] hover:bg-[#efece6] transition-colors"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#1a3b8b] bg-[#eef2ff] hover:bg-[#dbe1ff] transition-colors"
                 >
-                  <ShieldAlert className="h-4 w-4" strokeWidth={1.5} />
+                  <ShieldAlert className="h-4 w-4" strokeWidth={1.75} />
                   <span>Admin</span>
                 </Link>
               )}
@@ -71,8 +71,8 @@ async function DashboardShell({ children }: { children: ReactNode }) {
 
           <div className="flex items-center gap-3">
             <div className="hidden sm:block text-right leading-tight">
-              <p className="text-xs font-medium text-[#171c1a]">{staff.full_name}</p>
-              <p className="text-xs text-[#69726d]">
+              <p className="text-xs font-semibold text-[#1a1b21]">{staff.full_name}</p>
+              <p className="text-xs text-[#64748b]">
                 {staff.role === "super_admin" ? "Super admin" : "Creator"} · {staff.email}
               </p>
             </div>
@@ -90,9 +90,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#f7f5f0] p-6">
-          <div className="mx-auto max-w-7xl h-16 rounded-xl bg-white border border-[#171c1a]/10 mb-6" />
-          <div className="mx-auto max-w-7xl h-96 rounded-2xl bg-white border border-[#171c1a]/10" />
+        <div className="min-h-screen bg-[#f8fafc] p-6">
+          <div className="mx-auto max-w-7xl h-16 rounded-xl bg-white border border-[#e1e4ed] mb-6" />
+          <div className="mx-auto max-w-7xl h-96 rounded-2xl bg-white border border-[#e1e4ed]" />
         </div>
       }
     >

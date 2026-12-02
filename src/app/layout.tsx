@@ -1,29 +1,37 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Instrument_Sans, Red_Hat_Text, Red_Hat_Mono } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { SAMATHI_CONFIG } from "@/config/samathi";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const redHatText = Red_Hat_Text({
+  variable: "--font-red-hat-text",
+  subsets: ["latin"],
+});
+
+const redHatMono = Red_Hat_Mono({
+  variable: "--font-red-hat-mono",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: `${SAMATHI_CONFIG.appName} — ${SAMATHI_CONFIG.organizationName}`,
+  title: `${SAMATHI_CONFIG.organizationName} — ${SAMATHI_CONFIG.appName}`,
   description:
-    "Anti-counterfeit letterpad and shop clearance verification portal for Hygiene Waste Management Samathi, Kerala.",
+    "Official certificate and letterpad verification portal for Hygiene Waste Management Samathi, Kerala.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-[#f7f5f0] text-[#171c1a]">
+    <html
+      lang="en"
+      className={`${instrumentSans.variable} ${redHatText.variable} ${redHatMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col bg-[#f8fafc] text-[#1a1b21]">
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

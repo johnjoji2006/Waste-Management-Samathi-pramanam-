@@ -84,10 +84,10 @@ export function DownloadLetterpadButton({ shop, compact = false }: DownloadLette
           compact ? "h-9" : "h-10"
         } ${
           isRevoked
-            ? "border-[#171c1a]/10 bg-[#f7f5f0] text-[#69726d] cursor-not-allowed"
+            ? "border-[#171c1a]/10 bg-[#f8fafc] text-[#69726d] cursor-not-allowed"
             : isExpired
               ? "border-[#d97706]/40 bg-[#fffbeb] text-[#92400e] hover:bg-[#fef3c7] cursor-pointer"
-              : "border-[#0f5e4d] bg-[#0f5e4d] text-white hover:bg-[#0b4a3c] cursor-pointer"
+              : "border-[#1a3b8b] bg-[#1a3b8b] text-white hover:bg-[#112966] cursor-pointer"
         }`}
       >
         {generating ? (

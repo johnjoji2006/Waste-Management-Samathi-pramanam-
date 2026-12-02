@@ -1,22 +1,28 @@
 /**
  * Central configuration for Hygiene Waste Management Samathi letterhead,
- * legal clearance text, and PDF/branding defaults.
+ * legal clearance text, contact details, and PDF/branding defaults.
  *
  * Edit this file to update organization details, contact info, or legal text
- * across both the web portal and generated A4 PDF letterpads.
+ * across the public portal, verification pages, and generated A4 PDF letterpads.
  */
 export const SAMATHI_CONFIG = {
   appName: "Pramanam",
   organizationName: "Hygiene Waste Management Samathi",
   organizationShortName: "HWMS Kerala",
-  registrationLine: "Registered Waste Management & Sanitation Body • Kerala, India",
-  addressLine: "Office Address Placeholder, Grama Panchayat / Municipality Road, Kerala - 680001",
-  contactLine: "Phone: +91-0000-000000  |  Email: contact@hwms-samathi.org.example",
+  registrationNo: "KTM/TC/379/2024",
+  tagline: "Towards a Cleaner and Healthier Tomorrow",
+  registrationLine: "Reg. No: KTM/TC/379/2024 • Kottayam • Kerala, India",
+  addressLine: "Municipal Trade & Sanitation Office, Kottayam, Kerala - 686001",
+  addressCardLines: ["Municipal Trade & Sanitation Office", "Kottayam District, Kerala - 686001"],
+  googleMapsUrl: "https://maps.google.com/?q=Kottayam,Kerala",
+  phones: ["+91 481 256 0179", "+91 98705 44321"],
+  email: "contact@hwmsamathi.in",
+  verifyEmail: "verify@hwmsamathi.in",
+  contactLine: "Helpline: +91 481 256 0179  |  Email: verify@hwmsamathi.in",
   /**
-   * Optional path to a PNG/JPG logo in `/public` (e.g., "/samathi-logo.png").
-   * When null, the PDF generator renders a crisp monochrome vector seal placeholder.
+   * Path to the Samathi seal/logo image in `/public` embedded on the site and A4 PDFs.
    */
-  logoPublicPath: null as string | null,
+  logoPublicPath: "/samathi-logo.png" as string | null,
   documentTitle: "OFFICIAL WASTE MANAGEMENT & SANITATION CLEARANCE CERTIFICATE",
   documentSubtitle: "Anti-Counterfeit Digitally Verifiable Letterpad",
   legalClearanceParagraphs: [
@@ -24,6 +30,8 @@ export const SAMATHI_CONFIG = {
     "This letterpad is valid only when verified online via the Reference ID or QR code printed hereon and accompanied by the official physical seal and authorized signature of the Samathi.",
     "Any unauthorized reproduction, alteration, or misuse of this certificate is strictly prohibited and invalidates clearance immediately.",
   ],
+  officialDisclaimer:
+    "For official verification of issued letterpads and waste management clearance certificates only. Unauthorized reproduction or tampering of QR certificates is a punishable offense.",
   stampLabel: "Official Physical Seal & Authorized Signature",
   defaultValidityDays: 365,
 } as const;
