@@ -208,7 +208,7 @@ BEGIN
     RETURN;
   END IF;
 
-  -- Mark transaction-local context so shop update guard permits scan counter update
+  -- Mark transaction-local context only for this scan counter update, then reset immediately
   PERFORM set_config('app.internal_verify', '1', true);
 
   UPDATE public.shops
@@ -216,6 +216,8 @@ BEGIN
     scan_count = scan_count + 1,
     last_scanned_at = now()
   WHERE id = v_shop.id;
+
+  PERFORM set_config('app.internal_verify', '0', true);
 
   INSERT INTO public.scan_events (uid, visitor_hash)
   VALUES (v_shop.uid, left(nullif(trim(p_visitor_hash), ''), 64));
@@ -384,6 +386,8 @@ BEGIN
     updated_at = now()
   WHERE id = p_shop_id
   RETURNING * INTO v_updated;
+
+  PERFORM set_config('app.reinstate_note', '', true);
 
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Shop not found';

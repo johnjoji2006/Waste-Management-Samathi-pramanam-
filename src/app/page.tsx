@@ -1,99 +1,300 @@
 import Link from "next/link";
-import { UidLookupForm } from "@/components/public/UidLookupForm";
+import { LockKeyhole, Phone, Mail, MapPin, ExternalLink } from "lucide-react";
 import { SamathiMark } from "@/components/public/SamathiMark";
+import { UidLookupForm } from "@/components/public/UidLookupForm";
 import { LetterpadSpecimen } from "@/components/public/LetterpadSpecimen";
+import { ContactInquiryForm } from "@/components/public/ContactInquiryForm";
 import { SAMATHI_CONFIG } from "@/config/samathi";
-import { getDictionary } from "@/i18n";
 
 export default function HomePage() {
-  const dict = getDictionary("en");
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#f7f5f0] text-[#171c1a]">
-      {/* Quiet header */}
-      <header className="border-b border-[#171c1a]/10 bg-[#f7f5f0]">
-        <div className="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-2.5">
-            <SamathiMark className="h-7 w-7 text-[#0f5e4d]" />
-            <span className="text-base font-medium tracking-tight text-[#171c1a]">
-              {SAMATHI_CONFIG.appName}
-            </span>
+    <div id="top" className="min-h-screen flex flex-col bg-[#f8fafc] text-[#1a1b21]">
+      {/* 1. Header Navigation */}
+      <header className="sticky top-0 z-30 border-b border-[#e1e4ed] bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
+          <Link href="/" className="flex items-center gap-3 min-w-0">
+            <SamathiMark className="h-10 w-10 shrink-0" />
+            <div className="leading-tight truncate">
+              <span className="block text-sm sm:text-base font-semibold text-[#1a3b8b] truncate">
+                {SAMATHI_CONFIG.organizationName}
+              </span>
+              <span className="block font-mono text-xs font-medium text-[#444651]">
+                Reg. No: {SAMATHI_CONFIG.registrationNo}
+              </span>
+            </div>
           </Link>
 
-          <div className="flex items-center gap-6">
-            <Link
-              href="/verify"
-              className="hidden sm:inline-block text-sm text-[#4a524e] hover:text-[#171c1a] transition-colors"
+          <nav
+            aria-label="Primary navigation"
+            className="hidden md:flex items-center gap-7 text-xs font-semibold text-[#1a1b21]"
+          >
+            <a
+              href="#top"
+              className="border-b-2 border-[#1a3b8b] pb-1 text-[#1a1b21] hover:text-[#1a3b8b]"
             >
-              Scanner
-            </Link>
-            <Link
-              href="/login"
-              className="text-sm font-medium text-[#0f5e4d] hover:text-[#0b4a3c] transition-colors"
-            >
-              {dict.common.staffLogin}
-            </Link>
-          </div>
+              Home
+            </a>
+            <a href="#about" className="pb-1 hover:text-[#1a3b8b] transition-colors">
+              About Samathi
+            </a>
+            <a href="#verify" className="pb-1 hover:text-[#1a3b8b] transition-colors">
+              Verify Certificate
+            </a>
+            <a href="#contact" className="pb-1 hover:text-[#1a3b8b] transition-colors">
+              Contact
+            </a>
+          </nav>
+
+          <Link
+            href="/login"
+            className="h-11 inline-flex items-center gap-2 rounded-xl bg-[#1a3b8b] px-4 sm:px-5 text-xs sm:text-sm font-semibold text-white hover:bg-[#112966] transition-colors shrink-0"
+          >
+            <LockKeyhole className="h-4 w-4" strokeWidth={1.75} />
+            <span>Staff Portal Access</span>
+          </Link>
         </div>
       </header>
 
-      {/* Main Asymmetric Split Hero */}
       <main className="flex-1">
-        <section className="mx-auto max-w-6xl px-6 py-12 sm:py-20">
-          <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <p className="text-sm font-medium text-[#0f5e4d]">
+        {/* 2. Institutional Hero + Layered Blue & Green Wave */}
+        <section className="relative bg-[#fefefe] overflow-hidden">
+          <div className="mx-auto max-w-6xl px-6 sm:px-10 pt-12 pb-20 sm:pt-16 sm:pb-24 grid gap-10 md:grid-cols-12 md:items-center">
+            <div className="md:col-span-7 space-y-4">
+              <div className="h-1 w-12 rounded-full bg-[#76c043]" aria-hidden="true" />
+              <h1 className="font-display text-3xl sm:text-[44px] font-bold tracking-[-0.02em] leading-[1.15] text-[#1a3b8b]">
                 {SAMATHI_CONFIG.organizationName}
-              </p>
-
-              <h1 className="text-3xl sm:text-5xl font-medium tracking-[-0.02em] leading-[1.08] text-[#171c1a]">
-                {dict.landing.heroTitle}
               </h1>
+              <p className="text-base sm:text-[17px] text-[#444651]">{SAMATHI_CONFIG.tagline}</p>
+            </div>
 
-              <p className="text-base sm:text-lg text-[#4a524e] max-w-xl leading-relaxed">
-                {dict.landing.heroSubtitle}
+            <div className="md:col-span-5 flex justify-center md:justify-end">
+              <SamathiMark className="h-56 w-56 sm:h-72 sm:w-72" />
+            </div>
+          </div>
+
+          {/* Layered Navy (#1A3B8B) & Green (#76C043) Wave Divider */}
+          <div className="w-full leading-none pointer-events-none select-none" aria-hidden="true">
+            <svg
+              viewBox="0 0 1440 96"
+              preserveAspectRatio="none"
+              className="w-full h-14 sm:h-24 block"
+            >
+              <path
+                d="M0,24 C320,84 620,68 940,36 C1180,12 1340,18 1440,32 L1440,96 L0,96 Z"
+                fill="#1a3b8b"
+              />
+              <path
+                d="M0,48 C360,82 720,76 1060,44 C1240,28 1360,34 1440,44 L1440,96 L0,96 Z"
+                fill="#76c043"
+                fillOpacity="0.9"
+              />
+              <path
+                d="M0,64 C380,92 780,82 1140,56 C1290,46 1380,50 1440,58 L1440,96 L0,96 Z"
+                fill="#f8fafc"
+              />
+            </svg>
+          </div>
+        </section>
+
+        {/* 3. Official Certificate & Letterpad Verification */}
+        <section id="verify" className="border-b border-[#e1e4ed] bg-[#f8fafc] py-14 sm:py-16 px-4">
+          <div className="mx-auto max-w-4xl space-y-8">
+            <div className="text-center space-y-3 max-w-2xl mx-auto">
+              <h2 className="font-display text-3xl sm:text-[40px] font-bold tracking-[-0.02em] leading-[1.18] text-[#1a3b8b]">
+                Official Certificate &amp; Letterpad Verification
+              </h2>
+              <p className="text-sm sm:text-base text-[#444651] leading-relaxed">
+                Verify the authenticity of waste collection clearance certificates and authorized
+                letterpads issued to establishments by the Samathi.
+              </p>
+            </div>
+
+            <div className="rounded-[20px] border border-[#e1e4ed] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+              <UidLookupForm
+                label="Certificate or Letterpad Reference ID"
+                placeholder="Enter Reference ID (e.g., HWMS-8K9P2X4M)"
+                helpText="Inspectors: enter the code printed beneath the document QR code."
+                buttonLabel="Verify Now"
+                invalidFormatError="Please enter a valid Reference ID in the format HWMS-XXXXXXXX."
+                showScanner
+                showFieldVerificationInfo
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* 4. About the Samathi */}
+        <section id="about" className="py-12 sm:py-16 px-4">
+          <div className="mx-auto max-w-5xl rounded-[20px] border border-[#e1e4ed] bg-white p-6 sm:p-10 shadow-[0_1px_2px_rgba(0,0,0,0.05)] grid gap-8 md:grid-cols-12 md:items-center">
+            <div className="md:col-span-7 space-y-5">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1a3b8b]">
+                About the Samathi
+              </h2>
+              <p className="text-sm sm:text-base text-[#444651] leading-relaxed">
+                Hygiene Waste Management Samathi is dedicated to promoting a clean, green and
+                sustainable environment through effective waste management practices. Our mission is
+                to create healthier communities and a cleaner society for future generations.
               </p>
 
-              <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 sm:p-5 shadow-[0_1px_2px_rgba(23,28,26,0.05)] max-w-xl">
-                <UidLookupForm
-                  label={dict.landing.lookupLabel}
-                  placeholder={dict.common.referenceIdPlaceholder}
-                  helpText={dict.landing.lookupHelp}
-                  buttonLabel={dict.common.verifyNow}
-                  invalidFormatError={dict.landing.invalidFormatError}
-                />
+              <div className="rounded-xl border border-[#e1e4ed] bg-[#f8fafc] px-4 py-3 space-y-1">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1a3b8b]">
+                  Official Registration
+                </p>
+                <p className="font-mono text-xs sm:text-sm font-medium text-[#1a1b21]">
+                  {SAMATHI_CONFIG.registrationNo} • Kottayam • Kerala
+                </p>
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="md:col-span-5">
               <LetterpadSpecimen />
             </div>
           </div>
         </section>
 
-        {/* Ledger-style 3-step verification flow */}
-        <section className="border-t border-[#171c1a]/10 bg-white py-12 sm:py-16">
-          <div className="mx-auto max-w-6xl px-6">
-            <h2 className="text-xl sm:text-2xl font-medium text-[#171c1a] mb-8">
-              {dict.landing.howItWorksTitle}
+        {/* 5. Contact Section */}
+        <section id="contact" className="py-10 sm:py-14 px-4">
+          <div className="mx-auto max-w-5xl space-y-8">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1a3b8b] text-center">
+              Contact
             </h2>
-            <div className="grid gap-8 sm:grid-cols-3 border-t border-[#171c1a]/10 pt-8">
-              {dict.landing.steps.map((step, idx) => (
-                <div key={step.title} className="space-y-2">
-                  <span className="font-mono text-xs text-[#69726d] tabular-nums">0{idx + 1}</span>
-                  <h3 className="text-base font-medium text-[#171c1a]">{step.title}</h3>
-                  <p className="text-sm text-[#4a524e] leading-relaxed">{step.description}</p>
+
+            <div className="grid gap-8 md:grid-cols-2 items-start">
+              {/* Left: Location & Deep Navy Address Card */}
+              <div className="rounded-[20px] border border-[#e1e4ed] bg-white overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+                <div className="h-52 bg-gradient-to-br from-[#eef2ff] via-[#f8fafc] to-[#eaf7df] relative flex flex-col items-center justify-center p-6 text-center border-b border-[#e1e4ed]">
+                  <div className="h-12 w-12 rounded-full bg-[#1a3b8b] text-white flex items-center justify-center shadow-sm mb-3">
+                    <MapPin className="h-5 w-5" strokeWidth={1.75} />
+                  </div>
+                  <p className="text-sm font-semibold text-[#1a3b8b]">Kottayam District, Kerala</p>
+                  <p className="text-xs text-[#444651] mt-1">
+                    Samathi Trade &amp; Sanitation Registry Office
+                  </p>
                 </div>
-              ))}
+
+                <div className="bg-[#1a3b8b] p-6 text-white space-y-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
+                      <MapPin className="h-4 w-4 text-white" strokeWidth={1.75} />
+                    </span>
+                    <h3 className="font-display text-lg font-semibold">Our Address</h3>
+                  </div>
+                  <p className="text-sm text-[#dbe1ff] leading-relaxed">
+                    {SAMATHI_CONFIG.addressCardLines.map((line) => (
+                      <span key={line} className="block">
+                        {line}
+                      </span>
+                    ))}
+                  </p>
+                  <a
+                    href={SAMATHI_CONFIG.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-white underline underline-offset-4 hover:text-[#eaf7df]"
+                  >
+                    <span>View on Google Maps</span>
+                    <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} />
+                  </a>
+                </div>
+              </div>
+
+              {/* Right: Phone, Email & Quick Inquiry Form */}
+              <div className="space-y-6">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1a3b8b] text-white shrink-0">
+                      <Phone className="h-4 w-4" strokeWidth={1.75} />
+                    </span>
+                    <p className="text-sm sm:text-base font-semibold text-[#1a3b8b] tabular-nums">
+                      {SAMATHI_CONFIG.phones.join(", ")}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1a3b8b] text-white shrink-0">
+                      <Mail className="h-4 w-4" strokeWidth={1.75} />
+                    </span>
+                    <a
+                      href={`mailto:${SAMATHI_CONFIG.email}`}
+                      className="text-sm sm:text-base font-semibold text-[#1a3b8b] hover:underline"
+                    >
+                      {SAMATHI_CONFIG.email}
+                    </a>
+                  </div>
+                </div>
+
+                <ContactInquiryForm />
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-[#171c1a]/10 bg-[#f7f5f0] py-6 px-6">
-        <div className="mx-auto max-w-6xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-[#69726d]">
-          <p className="font-medium text-[#171c1a]">{SAMATHI_CONFIG.organizationName}</p>
-          <p>{SAMATHI_CONFIG.registrationLine}</p>
+      {/* 6. Conventional Institutional Footer */}
+      <footer className="bg-[#1a3b8b] border-t-4 border-[#76c043] text-white">
+        <div className="mx-auto max-w-7xl px-6 py-10 grid gap-8 md:grid-cols-12">
+          <div className="md:col-span-5 space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="h-12 w-12 rounded-full bg-white p-1 flex items-center justify-center shrink-0">
+                <SamathiMark className="h-10 w-10" />
+              </div>
+              <div className="leading-tight">
+                <p className="text-base font-semibold text-white">
+                  {SAMATHI_CONFIG.organizationName}
+                </p>
+                <p className="font-mono text-xs text-[#dbe1ff]">
+                  Reg. No: {SAMATHI_CONFIG.registrationNo}
+                </p>
+              </div>
+            </div>
+            <p className="text-xs sm:text-sm text-[#dbe1ff] leading-relaxed">
+              {SAMATHI_CONFIG.addressLine} • Helpline: {SAMATHI_CONFIG.phones[0]} • Email:{" "}
+              {SAMATHI_CONFIG.verifyEmail}
+            </p>
+          </div>
+
+          <div className="md:col-span-3 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
+              Quick Links
+            </h3>
+            <ul className="space-y-1.5 text-xs sm:text-sm text-[#dbe1ff]">
+              <li>
+                <a href="#top" className="hover:text-white transition-colors">
+                  Home
+                </a>
+              </li>
+              <li>
+                <a href="#verify" className="hover:text-white transition-colors">
+                  Verify Certificate
+                </a>
+              </li>
+              <li>
+                <a href="#about" className="hover:text-white transition-colors">
+                  About Samathi
+                </a>
+              </li>
+              <li>
+                <Link href="/login" className="hover:text-white transition-colors">
+                  Staff Login
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-4 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
+              Official Disclaimer
+            </h3>
+            <p className="text-xs sm:text-sm text-[#dbe1ff] leading-relaxed">
+              {SAMATHI_CONFIG.officialDisclaimer}
+            </p>
+          </div>
+        </div>
+
+        <div className="bg-[#112966] border-t border-white/15 py-4 px-6">
+          <div className="mx-auto max-w-7xl text-xs text-[#dbe1ff]">
+            © 2026 {SAMATHI_CONFIG.organizationName}. All Rights Reserved.
+          </div>
         </div>
       </footer>
     </div>
