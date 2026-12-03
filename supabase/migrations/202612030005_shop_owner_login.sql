@@ -17,7 +17,8 @@ CREATE INDEX IF NOT EXISTS idx_shops_owner_email
   WHERE owner_email IS NOT NULL;
 
 -- Recreate shops_with_status view so it exposes the new owner_email column
-CREATE OR REPLACE VIEW public.shops_with_status
+DROP VIEW IF EXISTS public.shops_with_status;
+CREATE VIEW public.shops_with_status
 WITH (security_invoker = true) AS
 SELECT
   s.*,
