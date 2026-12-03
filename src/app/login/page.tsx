@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 interface LoginPageProps {
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; reason?: string; next?: string }>;
 }
 
 async function LoginContent({ searchParams }: LoginPageProps) {
@@ -21,6 +21,7 @@ async function LoginContent({ searchParams }: LoginPageProps) {
   const dict = getDictionary("en");
   const isDenied = params.error === "denied";
   const isOauthError = params.error === "oauth";
+  const oauthReason = params.reason?.trim() || "";
   const isSupabaseConfigured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   );
@@ -79,7 +80,10 @@ async function LoginContent({ searchParams }: LoginPageProps) {
           className="mb-6 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900 flex gap-3"
         >
           <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" strokeWidth={1.75} />
-          <p className="text-sm">{dict.auth.oauthErrorMessage}</p>
+          <div className="text-sm space-y-1">
+            <p>{dict.auth.oauthErrorMessage}</p>
+            {oauthReason && <p className="text-xs font-mono text-amber-800">{oauthReason}</p>}
+          </div>
         </div>
       )}
 

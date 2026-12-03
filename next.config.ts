@@ -11,6 +11,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["172.16.0.2"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
