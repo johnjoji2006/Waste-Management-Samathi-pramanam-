@@ -72,8 +72,12 @@ export async function proxy(request: NextRequest) {
 
   let response = NextResponse.next({ request });
 
-  // Refresh Supabase SSR session cookies for protected dashboard & auth routes
-  if (pathname.startsWith("/dashboard") || pathname.startsWith("/login")) {
+  // Refresh Supabase SSR session cookies for protected dashboard, shop & auth routes
+  if (
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/shop") ||
+    pathname.startsWith("/login")
+  ) {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 

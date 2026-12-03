@@ -26,6 +26,7 @@ describe("CSV escaping, formula-injection protection, and UTF-8 BOM", () => {
       uid: "HWMS-8K9P2X4M",
       shop_name: "=Malabar Store",
       owner_name: "രാജേഷ് നായർ",
+      owner_email: "malabar@example.com",
       phone: "+919847000000",
       address: "MG Road, Kochi",
       ward: "Ward 12",

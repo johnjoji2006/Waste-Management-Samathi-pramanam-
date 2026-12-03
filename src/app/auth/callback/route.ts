@@ -70,11 +70,11 @@ export async function GET(request: NextRequest) {
     return redirectOauthError(origin, exchangeError.message);
   }
 
-  // Verify email against the staff allowlist and log denied attempts in audit_log
-  const { data: accessRows, error: accessError } = await supabase.rpc("check_staff_access");
+  // Check staff allowlist first, then assigned shop owner email; otherwise deny and audit.
+  const { data: accessRows, error: accessError } = await supabase.rpc("check_portal_access");
   const access = Array.isArray(accessRows) ? accessRows[0] : accessRows;
 
-  if (accessError || !access?.allowed) {
+  if (accessError || !access || access.access_type === "denied") {
     await supabase.auth.signOut();
     const deniedResp = NextResponse.redirect(`${origin}/login?error=denied`);
     pendingCookies.forEach(({ name, value, options }) =>
@@ -83,7 +83,8 @@ export async function GET(request: NextRequest) {
     return deniedResp;
   }
 
-  const okResp = NextResponse.redirect(`${origin}${nextPath}`);
+  const targetPath = access.access_type === "shop" ? "/shop" : nextPath;
+  const okResp = NextResponse.redirect(`${origin}${targetPath}`);
   pendingCookies.forEach(({ name, value, options }) => okResp.cookies.set(name, value, options));
   return okResp;
 }

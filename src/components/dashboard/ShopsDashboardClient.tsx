@@ -419,6 +419,9 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
                     <td className="px-4 py-3 min-w-[200px]">
                       <p className="font-medium text-[#171c1a]">{shop.shop_name}</p>
                       <p className="text-xs text-[#69726d]">{shop.owner_name}</p>
+                      {shop.owner_email && (
+                        <p className="text-[11px] font-mono text-[#1a3b8b]">{shop.owner_email}</p>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-[#4a524e] whitespace-nowrap">{shop.ward}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-xs text-[#4a524e] tabular-nums">

@@ -37,6 +37,7 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
     resolver: zodResolver(updateShopSchema),
     defaultValues: {
       owner_name: shop.owner_name,
+      owner_email: shop.owner_email ?? "",
       phone: shop.phone ?? "",
       address: shop.address,
       ward: shop.ward,
@@ -50,17 +51,20 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
     try {
       const supabase = createClient();
       // Only allowed mutable fields are sent; uid and shop_name are immutable in DB too.
-      const { error } = await supabase
-        .from("shops")
-        .update({
-          owner_name: values.owner_name,
-          phone: values.phone || null,
-          address: values.address,
-          ward: values.ward,
-          issue_date: values.issue_date,
-          valid_until: values.valid_until,
-        })
-        .eq("id", shop.id);
+      // owner_email can only be assigned/changed by super_admin.
+      const updatePayload: Record<string, string | null> = {
+        owner_name: values.owner_name,
+        phone: values.phone || null,
+        address: values.address,
+        ward: values.ward,
+        issue_date: values.issue_date,
+        valid_until: values.valid_until,
+      };
+      if (staffRole === "super_admin") {
+        updatePayload.owner_email = values.owner_email || null;
+      }
+
+      const { error } = await supabase.from("shops").update(updatePayload).eq("id", shop.id);
 
       if (error) {
         showToast(error.message || "Failed to update shop.", "error");
@@ -281,6 +285,45 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
             />
             {errors.phone && (
               <p className="mt-1 text-xs font-medium text-red-700">{errors.phone.message}</p>
+            )}
+          </div>
+
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="owner_email"
+              className="block text-sm font-semibold text-slate-800 mb-1.5"
+            >
+              Shop Owner Login Email{" "}
+              <span className="text-xs font-normal text-slate-500">
+                {staffRole === "super_admin"
+                  ? "(optional — lets this shop log in with Google at /login)"
+                  : "(assigned by Super Admin only)"}
+              </span>
+            </label>
+            {staffRole === "super_admin" ? (
+              <>
+                <input
+                  id="owner_email"
+                  type="email"
+                  {...register("owner_email")}
+                  placeholder="e.g. shopowner@gmail.com"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
+                />
+                {errors.owner_email && (
+                  <p className="mt-1 text-xs font-medium text-red-700">
+                    {errors.owner_email.message}
+                  </p>
+                )}
+              </>
+            ) : (
+              <input
+                id="owner_email"
+                type="text"
+                value={shop.owner_email || "Not assigned"}
+                disabled
+                readOnly
+                className="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-600 cursor-not-allowed min-h-[44px]"
+              />
             )}
           </div>
 

@@ -11,8 +11,13 @@ import { createShopSchema, type CreateShopInput } from "@/lib/domain/validation"
 import { addDaysIsoDate, getTodayInIst } from "@/lib/domain/status";
 import { SAMATHI_CONFIG } from "@/config/samathi";
 import { useToast } from "@/components/ui/ToastProvider";
+import type { StaffRole } from "@/types/database";
 
-export function CreateShopForm() {
+interface CreateShopFormProps {
+  staffRole: StaffRole;
+}
+
+export function CreateShopForm({ staffRole }: CreateShopFormProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const [submitting, setSubmitting] = useState(false);
@@ -29,6 +34,7 @@ export function CreateShopForm() {
     defaultValues: {
       shop_name: "",
       owner_name: "",
+      owner_email: "",
       phone: "",
       address: "",
       ward: "",
@@ -49,6 +55,7 @@ export function CreateShopForm() {
           uid: "HWMS-22222222",
           shop_name: values.shop_name,
           owner_name: values.owner_name,
+          owner_email: staffRole === "super_admin" ? values.owner_email || null : null,
           phone: values.phone || null,
           address: values.address,
           ward: values.ward,
@@ -141,6 +148,30 @@ export function CreateShopForm() {
             <p className="mt-1 text-xs font-medium text-red-700">{errors.phone.message}</p>
           )}
         </div>
+
+        {staffRole === "super_admin" && (
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="owner_email"
+              className="block text-sm font-semibold text-slate-800 mb-1.5"
+            >
+              Shop Owner Google Email{" "}
+              <span className="text-xs font-normal text-slate-500">
+                (optional — lets this shop log in at /login to download its letterpad)
+              </span>
+            </label>
+            <input
+              id="owner_email"
+              type="email"
+              {...register("owner_email")}
+              placeholder="e.g. malabarspices@gmail.com"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
+            />
+            {errors.owner_email && (
+              <p className="mt-1 text-xs font-medium text-red-700">{errors.owner_email.message}</p>
+            )}
+          </div>
+        )}
 
         <div>
           <label htmlFor="ward" className="block text-sm font-semibold text-slate-800 mb-1.5">

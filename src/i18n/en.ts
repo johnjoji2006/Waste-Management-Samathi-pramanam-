@@ -62,13 +62,12 @@ export const en = {
       "A printed letterpad is valid only when it also carries the Samathi physical seal and authorized signature.",
   },
   auth: {
-    loginTitle: "Staff portal",
-    loginSubtitle:
-      "Sign in with your allowlisted Google account to register shops and download letterpads.",
+    loginTitle: "Staff & shop portal",
+    loginSubtitle: "Sign in with your allowlisted Samathi staff or assigned shop Google account.",
     continueWithGoogle: "Continue with Google",
     accessDeniedTitle: "Access denied",
     accessDeniedMessage:
-      "Your Google account is not on the active Samathi staff allowlist. Contact a Super Admin to request access.",
+      "Your Google account is not on the active Samathi staff allowlist or assigned to a registered shop. Contact a Super Admin to request access.",
     oauthErrorMessage: "Sign-in could not be completed. Try again.",
   },
 } as const;

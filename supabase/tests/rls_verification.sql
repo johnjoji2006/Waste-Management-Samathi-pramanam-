@@ -141,6 +141,54 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege OR others THEN
     NULL; -- Expected
   END;
+
+  -- Assign shop owner login email as super_admin
+  UPDATE public.shops SET owner_email = 'rls-shop-owner@example.com' WHERE id = v_shop_id;
+END $$;
+
+-- 5. Verify creator CANNOT change owner_email, and assigned shop owner
+--    can SELECT only their own shop, gets access_type='shop', and cannot mutate anything.
+SELECT set_config('request.jwt.claims', '{"email":"rls-creator@example.com","role":"authenticated"}', true);
+DO $$
+DECLARE
+  v_shop_id uuid;
+BEGIN
+  SELECT id INTO v_shop_id FROM public.shops WHERE shop_name = 'RLS Test Bakery' LIMIT 1;
+  BEGIN
+    UPDATE public.shops SET owner_email = 'hijack@example.com' WHERE id = v_shop_id;
+    RAISE EXCEPTION 'FAIL: creator changed owner_email';
+  EXCEPTION WHEN others THEN
+    IF SQLERRM NOT LIKE '%only super_admin%' THEN RAISE; END IF;
+  END;
+END $$;
+
+SELECT set_config('request.jwt.claims', '{"email":"rls-shop-owner@example.com","role":"authenticated"}', true);
+DO $$
+DECLARE
+  v_count int;
+  v_access text;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.shops;
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'FAIL: shop owner saw % shops instead of 1', v_count;
+  END IF;
+
+  SELECT access_type INTO v_access FROM public.check_portal_access();
+  IF v_access IS DISTINCT FROM 'shop' THEN
+    RAISE EXCEPTION 'FAIL: check_portal_access returned % for shop owner', v_access;
+  END IF;
+
+  BEGIN
+    UPDATE public.shops SET owner_name = 'Tampered Owner' WHERE owner_email = 'rls-shop-owner@example.com';
+    RAISE EXCEPTION 'FAIL: shop owner was allowed to update shops';
+  EXCEPTION WHEN insufficient_privilege OR others THEN
+    NULL; -- Expected (RLS blocks UPDATE)
+  END;
+
+  SELECT count(*) INTO v_count FROM public.audit_log;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'FAIL: shop owner saw audit_log rows';
+  END IF;
 END $$;
 
 ROLLBACK;

@@ -36,7 +36,7 @@ async function LoginContent({ searchParams }: LoginPageProps) {
         <SamathiMark className="h-10 w-10 shrink-0" />
         <div>
           <p className="text-xs font-medium text-[#444651]">{SAMATHI_CONFIG.organizationName}</p>
-          <h1 className="font-display text-xl font-bold text-[#1a3b8b]">Staff Portal Access</h1>
+          <h1 className="font-display text-xl font-bold text-[#1a3b8b]">{dict.auth.loginTitle}</h1>
         </div>
       </div>
 
