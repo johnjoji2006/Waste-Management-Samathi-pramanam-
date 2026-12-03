@@ -278,6 +278,16 @@ export default function HomePage() {
                   Staff Login
                 </Link>
               </li>
+              <li>
+                <Link href="/privacy" className="hover:text-white transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="hover:text-white transition-colors">
+                  Terms of Use
+                </Link>
+              </li>
             </ul>
           </div>
 
