@@ -442,7 +442,6 @@ export function AdminDashboardClient({
                     className="flex-1 h-10 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm focus:border-[#1a3b8b] focus:outline-none"
                   >
                     <option value="creator">Creator</option>
-                    <option value="super_admin">Super admin</option>
                   </select>
                   <button
                     type="submit"
