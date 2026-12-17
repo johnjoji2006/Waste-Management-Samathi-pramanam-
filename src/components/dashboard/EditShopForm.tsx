@@ -3,11 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, Save, ArrowLeft, Lock, ExternalLink, ShieldBan, RotateCcw } from "lucide-react";
+import { ArrowLeft, Lock, ExternalLink, ShieldBan, RotateCcw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { updateShopSchema, type UpdateShopInput } from "@/lib/domain/validation";
 import { formatDateIndian } from "@/lib/domain/status";
 import type { ShopWithStatus, StaffRole } from "@/types/database";
 import { StatusBadge } from "@/components/public/StatusBadge";
@@ -24,68 +21,9 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
   const router = useRouter();
   const { showToast } = useToast();
   const [shop, setShop] = useState<ShopWithStatus>(initialShop);
-  const [saving, setSaving] = useState(false);
   const [revokeOpen, setRevokeOpen] = useState(false);
   const [reinstateOpen, setReinstateOpen] = useState(false);
   const [statusLoading, setStatusLoading] = useState(false);
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isDirty },
-  } = useForm<UpdateShopInput>({
-    resolver: zodResolver(updateShopSchema),
-    defaultValues: {
-      owner_name: shop.owner_name,
-      phone: shop.phone ?? "",
-      address: shop.address,
-      ward: shop.ward,
-      issue_date: shop.issue_date,
-      valid_until: shop.valid_until,
-    },
-  });
-
-  async function onSubmit(values: UpdateShopInput) {
-    setSaving(true);
-    try {
-      const supabase = createClient();
-      // Only allowed mutable fields are sent; uid and shop_name are immutable in DB too.
-      const { error } = await supabase
-        .from("shops")
-        .update({
-          owner_name: values.owner_name,
-          phone: values.phone || null,
-          address: values.address,
-          ward: values.ward,
-          issue_date: values.issue_date,
-          valid_until: values.valid_until,
-        })
-        .eq("id", shop.id);
-
-      if (error) {
-        showToast(error.message || "Failed to update shop.", "error");
-        setSaving(false);
-        return;
-      }
-
-      const { data: refreshed } = await supabase
-        .from("shops_with_status")
-        .select("*")
-        .eq("id", shop.id)
-        .single();
-
-      if (refreshed) {
-        setShop(refreshed as ShopWithStatus);
-      }
-
-      showToast("Shop details updated.", "success");
-      router.refresh();
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : "Unexpected error.", "error");
-    } finally {
-      setSaving(false);
-    }
-  }
 
   async function handleRevoke(reason?: string) {
     if (!reason) return;
@@ -216,144 +154,63 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
         </div>
       )}
 
-      {/* Edit Form */}
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="rounded-xl border border-[#171c1a]/10 bg-white p-6 sm:p-8 space-y-6"
-        noValidate
-      >
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-700 mb-1.5">
-              <Lock className="h-3.5 w-3.5 text-slate-400" />
-              Reference ID (Immutable)
-            </label>
-            <input
-              type="text"
-              value={shop.uid}
-              disabled
-              readOnly
-              className="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 font-mono text-sm font-semibold text-slate-600 cursor-not-allowed min-h-[44px]"
-            />
+      {/* Read-only Certificate Details */}
+      <div className="rounded-xl border border-[#171c1a]/10 bg-white p-6 sm:p-8 space-y-6">
+        <div className="flex items-center justify-between gap-2 border-b border-slate-200 pb-3">
+          <h2 className="text-base font-semibold text-slate-900">Issued Certificate Details</h2>
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <Lock className="h-3.5 w-3.5" />
+            Locked after issuance
+          </span>
+        </div>
+
+        <dl className="grid gap-5 sm:grid-cols-2 text-sm">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <dt className="text-xs font-semibold text-slate-500">Reference ID</dt>
+            <dd className="mt-1 font-mono font-semibold text-slate-900">{shop.uid}</dd>
           </div>
 
-          <div>
-            <label className="flex items-center gap-1.5 text-sm font-semibold text-slate-700 mb-1.5">
-              <Lock className="h-3.5 w-3.5 text-slate-400" />
-              Shop Name (Immutable)
-            </label>
-            <input
-              type="text"
-              value={shop.shop_name}
-              disabled
-              readOnly
-              className="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm font-semibold text-slate-600 cursor-not-allowed min-h-[44px]"
-            />
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <dt className="text-xs font-semibold text-slate-500">Shop Name</dt>
+            <dd className="mt-1 font-semibold text-slate-900">{shop.shop_name}</dd>
           </div>
 
-          <div>
-            <label
-              htmlFor="owner_name"
-              className="block text-sm font-semibold text-slate-800 mb-1.5"
-            >
-              Owner / Proprietor Name <span className="text-red-700">*</span>
-            </label>
-            <input
-              id="owner_name"
-              type="text"
-              {...register("owner_name")}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
-            />
-            {errors.owner_name && (
-              <p className="mt-1 text-xs font-medium text-red-700">{errors.owner_name.message}</p>
-            )}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <dt className="text-xs font-semibold text-slate-500">Owner / Proprietor Name</dt>
+            <dd className="mt-1 text-slate-900">{shop.owner_name}</dd>
           </div>
 
-          <div>
-            <label htmlFor="phone" className="block text-sm font-semibold text-slate-800 mb-1.5">
-              Phone Number
-            </label>
-            <input
-              id="phone"
-              type="tel"
-              {...register("phone")}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
-            />
-            {errors.phone && (
-              <p className="mt-1 text-xs font-medium text-red-700">{errors.phone.message}</p>
-            )}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <dt className="text-xs font-semibold text-slate-500">Phone Number</dt>
+            <dd className="mt-1 font-mono text-slate-900">{shop.phone || "—"}</dd>
           </div>
 
-          <div>
-            <label htmlFor="ward" className="block text-sm font-semibold text-slate-800 mb-1.5">
-              Ward / Panchayat <span className="text-red-700">*</span>
-            </label>
-            <input
-              id="ward"
-              type="text"
-              {...register("ward")}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
-            />
-            {errors.ward && (
-              <p className="mt-1 text-xs font-medium text-red-700">{errors.ward.message}</p>
-            )}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <dt className="text-xs font-semibold text-slate-500">Ward / Panchayat</dt>
+            <dd className="mt-1 text-slate-900">{shop.ward}</dd>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label
-                htmlFor="issue_date"
-                className="block text-sm font-semibold text-slate-800 mb-1.5"
-              >
-                Issue Date <span className="text-red-700">*</span>
-              </label>
-              <input
-                id="issue_date"
-                type="date"
-                {...register("issue_date")}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
-              />
-              {errors.issue_date && (
-                <p className="mt-1 text-xs font-medium text-red-700">{errors.issue_date.message}</p>
-              )}
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+              <dt className="text-xs font-semibold text-slate-500">Issue Date</dt>
+              <dd className="mt-1 font-mono text-slate-900 tabular-nums">
+                {formatDateIndian(shop.issue_date)}
+              </dd>
             </div>
 
-            <div>
-              <label
-                htmlFor="valid_until"
-                className="block text-sm font-semibold text-slate-800 mb-1.5"
-              >
-                Valid Until <span className="text-red-700">*</span>
-              </label>
-              <input
-                id="valid_until"
-                type="date"
-                {...register("valid_until")}
-                className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
-              />
-              {errors.valid_until && (
-                <p className="mt-1 text-xs font-medium text-red-700">
-                  {errors.valid_until.message}
-                </p>
-              )}
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+              <dt className="text-xs font-semibold text-slate-500">Valid Until</dt>
+              <dd className="mt-1 font-mono font-semibold text-slate-900 tabular-nums">
+                {formatDateIndian(shop.valid_until)}
+              </dd>
             </div>
           </div>
 
-          <div className="sm:col-span-2">
-            <label htmlFor="address" className="block text-sm font-semibold text-slate-800 mb-1.5">
-              Shop Address <span className="text-red-700">*</span>
-            </label>
-            <textarea
-              id="address"
-              rows={3}
-              {...register("address")}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none"
-            />
-            {errors.address && (
-              <p className="mt-1 text-xs font-medium text-red-700">{errors.address.message}</p>
-            )}
+          <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <dt className="text-xs font-semibold text-slate-500">Shop Address</dt>
+            <dd className="mt-1 text-slate-900 whitespace-pre-line">{shop.address}</dd>
           </div>
-        </div>
+        </dl>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
           <Link
@@ -363,17 +220,8 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
             <ArrowLeft className="h-4 w-4" />
             Back to Shops
           </Link>
-
-          <button
-            type="submit"
-            disabled={saving || !isDirty}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#1a3b8b] px-6 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#112966] disabled:opacity-50 cursor-pointer min-h-[44px]"
-          >
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            <span>{saving ? "Saving..." : "Save Changes"}</span>
-          </button>
         </div>
-      </form>
+      </div>
 
       <ConfirmDialog
         open={revokeOpen}
