@@ -1,4 +1,12 @@
-import { PDFDocument, PageSizes, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import {
+  PDFDocument,
+  PageSizes,
+  StandardFonts,
+  rgb,
+  type PDFFont,
+  type PDFImage,
+  type PDFPage,
+} from "pdf-lib";
 import QRCode from "qrcode";
 import { SAMATHI_CONFIG, getPublicSiteUrl } from "@/config/samathi";
 import { formatDateIndian } from "@/lib/domain/status";
@@ -51,6 +59,22 @@ export function wrapText(
   return lines;
 }
 
+export async function fetchEmbeddedImage(
+  pdfDoc: PDFDocument,
+  publicPath: string | null
+): Promise<PDFImage | null> {
+  if (!publicPath) return null;
+  try {
+    const resp = await fetch(publicPath);
+    if (!resp.ok) return null;
+    const bytes = await resp.arrayBuffer();
+    const isPng = publicPath.toLowerCase().endsWith(".png");
+    return isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
+  } catch {
+    return null;
+  }
+}
+
 function drawAntiCopyBorderAndMicrotext(
   page: PDFPage,
   width: number,
@@ -58,44 +82,41 @@ function drawAntiCopyBorderAndMicrotext(
   uid: string,
   font: PDFFont
 ) {
-  const margin = 24;
-  const innerMargin = 32;
-  const borderGray = rgb(0.25, 0.25, 0.25);
+  const margin = 18;
+  const innerMargin = 24;
+  const borderGray = rgb(0.28, 0.28, 0.28);
   const subtleGray = rgb(0.55, 0.55, 0.55);
 
-  // Outer frame
   page.drawRectangle({
     x: margin,
     y: margin,
     width: width - margin * 2,
     height: height - margin * 2,
     borderColor: borderGray,
-    borderWidth: 1.5,
+    borderWidth: 1.25,
   });
 
-  // Inner frame
   page.drawRectangle({
     x: innerMargin,
     y: innerMargin,
     width: width - innerMargin * 2,
     height: height - innerMargin * 2,
     borderColor: borderGray,
-    borderWidth: 0.75,
+    borderWidth: 0.65,
   });
 
-  // Geometric anti-copy tick pattern between outer and inner frames (B/W crisp)
   const step = 12;
   for (let x = margin + 6; x <= width - margin - 6; x += step) {
     page.drawLine({
       start: { x, y: height - margin },
       end: { x: x + 4, y: height - innerMargin },
-      thickness: 0.5,
+      thickness: 0.45,
       color: subtleGray,
     });
     page.drawLine({
       start: { x, y: margin },
       end: { x: x + 4, y: innerMargin },
-      thickness: 0.5,
+      thickness: 0.45,
       color: subtleGray,
     });
   }
@@ -103,21 +124,20 @@ function drawAntiCopyBorderAndMicrotext(
     page.drawLine({
       start: { x: margin, y },
       end: { x: innerMargin, y: y + 4 },
-      thickness: 0.5,
+      thickness: 0.45,
       color: subtleGray,
     });
     page.drawLine({
       start: { x: width - margin, y },
       end: { x: width - innerMargin, y: y + 4 },
-      thickness: 0.5,
+      thickness: 0.45,
       color: subtleGray,
     });
   }
 
-  // Microtext line inside top and bottom borders
-  const microUnit = `${uid}  *  PRAMANAM VERIFIED LETTERPAD  *  ${SAMATHI_CONFIG.organizationShortName}  *  `;
+  const microUnit = `${uid}  *  OFFICIAL VERIFIED LETTERPAD  *  ${SAMATHI_CONFIG.organizationShortName}  *  `;
   const microRepeat = toWinAnsiSafe(microUnit.repeat(5));
-  const microSize = 4.8;
+  const microSize = 4.6;
   const maxMicroWidth = width - innerMargin * 2 - 16;
 
   let clippedMicro = microRepeat;
@@ -154,26 +174,52 @@ function drawVectorSealPlaceholder(
   page.drawCircle({
     x: centerX,
     y: centerY,
-    size: 24,
+    size: 38,
     borderColor: dark,
     borderWidth: 1.5,
   });
   page.drawCircle({
     x: centerX,
     y: centerY,
-    size: 19,
+    size: 31,
     borderColor: dark,
     borderWidth: 0.75,
   });
   const text = "HWMS";
-  const tw = boldFont.widthOfTextAtSize(text, 8.5);
+  const tw = boldFont.widthOfTextAtSize(text, 10);
   page.drawText(text, {
     x: centerX - tw / 2,
-    y: centerY - 3,
-    size: 8.5,
+    y: centerY - 3.5,
+    size: 10,
     font: boldFont,
     color: dark,
   });
+}
+
+function drawParagraphBlock(
+  page: PDFPage,
+  text: string,
+  x: number,
+  startY: number,
+  maxWidth: number,
+  font: PDFFont,
+  fontSize: number,
+  lineHeight: number,
+  color: ReturnType<typeof rgb>
+): number {
+  let y = startY;
+  const lines = wrapText(text, font, fontSize, maxWidth);
+  for (const line of lines) {
+    page.drawText(line, {
+      x,
+      y,
+      size: fontSize,
+      font,
+      color,
+    });
+    y -= lineHeight;
+  }
+  return y;
 }
 
 export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Uint8Array> {
@@ -182,9 +228,9 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
   }
 
   const pdfDoc = await PDFDocument.create();
-  pdfDoc.setTitle(`${SAMATHI_CONFIG.appName} Letterpad - ${shop.uid}`);
+  pdfDoc.setTitle(`${SAMATHI_CONFIG.organizationName} Letterpad - ${shop.uid}`);
   pdfDoc.setAuthor(SAMATHI_CONFIG.organizationName);
-  pdfDoc.setSubject(`Shop Clearance Certificate ${shop.uid}`);
+  pdfDoc.setSubject(`Official Waste Clearance Letterpad ${shop.uid}`);
 
   const page = pdfDoc.addPage(PageSizes.A4);
   const { width, height } = page.getSize();
@@ -193,109 +239,102 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
   const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
   const monoFont = await pdfDoc.embedFont(StandardFonts.CourierBold);
 
-  const black = rgb(0.05, 0.05, 0.05);
+  const black = rgb(0.06, 0.06, 0.07);
   const muted = rgb(0.32, 0.35, 0.4);
-  const borderColor = rgb(0.2, 0.2, 0.2);
-  const boxFill = rgb(0.96, 0.97, 0.97);
+  const navy = rgb(0.03, 0.14, 0.48);
 
   drawAntiCopyBorderAndMicrotext(page, width, height, shop.uid, regularFont);
 
-  const contentLeft = 52;
+  const contentLeft = 56;
   const contentWidth = width - contentLeft * 2;
-  let y = height - 68;
 
-  // Header: Logo slot + Organization letterhead
-  let logoDrawn = false;
-  if (SAMATHI_CONFIG.logoPublicPath) {
-    try {
-      const resp = await fetch(SAMATHI_CONFIG.logoPublicPath);
-      if (resp.ok) {
-        const bytes = await resp.arrayBuffer();
-        const isPng = SAMATHI_CONFIG.logoPublicPath.toLowerCase().endsWith(".png");
-        const img = isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
-        page.drawImage(img, {
-          x: contentLeft,
-          y: y - 34,
-          width: 48,
-          height: 48,
-        });
-        logoDrawn = true;
-      }
-    } catch {
-      logoDrawn = false;
-    }
-  }
-  if (!logoDrawn) {
-    drawVectorSealPlaceholder(page, contentLeft + 24, y - 10, boldFont);
+  // Fetch letterhead assets in parallel
+  const [logoImg, titleMlImg, stampImg] = await Promise.all([
+    fetchEmbeddedImage(pdfDoc, SAMATHI_CONFIG.logoPublicPath),
+    fetchEmbeddedImage(pdfDoc, SAMATHI_CONFIG.letterpadTitleImagePath),
+    fetchEmbeddedImage(pdfDoc, SAMATHI_CONFIG.letterpadStampImagePath),
+  ]);
+
+  // 1. Official Header: Left Samathi Logo + Right Malayalam Title & Phone Numbers
+  const logoSize = 104;
+  const logoY = height - 148;
+  if (logoImg) {
+    page.drawImage(logoImg, {
+      x: contentLeft,
+      y: logoY,
+      width: logoSize,
+      height: logoSize,
+    });
+  } else {
+    drawVectorSealPlaceholder(page, contentLeft + logoSize / 2, logoY + logoSize / 2, boldFont);
   }
 
-  const headerTextX = contentLeft + 62;
-  page.drawText(toWinAnsiSafe(SAMATHI_CONFIG.organizationName.toUpperCase()), {
-    x: headerTextX,
-    y: y + 4,
-    size: 14,
-    font: boldFont,
-    color: black,
-  });
+  const rightColX = contentLeft + logoSize + 14;
+  const rightColW = width - contentLeft - rightColX;
 
-  page.drawText(toWinAnsiSafe(SAMATHI_CONFIG.registrationLine), {
-    x: headerTextX,
-    y: y - 11,
-    size: 8.5,
-    font: regularFont,
-    color: muted,
-  });
+  if (titleMlImg) {
+    const titleW = Math.min(345, rightColW);
+    const titleH = (titleW * titleMlImg.height) / titleMlImg.width;
+    page.drawImage(titleMlImg, {
+      x: rightColX + (rightColW - titleW) / 2,
+      y: logoY + logoSize - titleH + 6,
+      width: titleW,
+      height: titleH,
+    });
+  } else {
+    const fallbackTitle = toWinAnsiSafe(SAMATHI_CONFIG.organizationName.toUpperCase());
+    const fw = boldFont.widthOfTextAtSize(fallbackTitle, 15);
+    page.drawText(fallbackTitle, {
+      x: rightColX + Math.max(0, (rightColW - fw) / 2),
+      y: height - 86,
+      size: 15,
+      font: boldFont,
+      color: navy,
+    });
+  }
 
-  page.drawText(toWinAnsiSafe(SAMATHI_CONFIG.addressLine), {
-    x: headerTextX,
-    y: y - 23,
-    size: 8,
-    font: regularFont,
-    color: muted,
-  });
-
-  page.drawText(toWinAnsiSafe(SAMATHI_CONFIG.contactLine), {
-    x: headerTextX,
-    y: y - 34,
-    size: 8,
-    font: regularFont,
-    color: muted,
-  });
-
-  y -= 48;
-  page.drawLine({
-    start: { x: contentLeft, y },
-    end: { x: width - contentLeft, y },
-    thickness: 1.5,
-    color: black,
-  });
-
-  // Document Title Banner
-  y -= 26;
-  const titleText = toWinAnsiSafe(SAMATHI_CONFIG.documentTitle);
-  const titleWidth = boldFont.widthOfTextAtSize(titleText, 11);
-  page.drawText(titleText, {
-    x: Math.max(contentLeft, (width - titleWidth) / 2),
-    y,
+  const phonesText = toWinAnsiSafe(SAMATHI_CONFIG.letterpadPhones);
+  const phonesW = boldFont.widthOfTextAtSize(phonesText, 11);
+  page.drawText(phonesText, {
+    x: rightColX + Math.max(0, (rightColW - phonesW) / 2),
+    y: height - 166,
     size: 11,
     font: boldFont,
     color: black,
   });
 
-  y -= 14;
-  const subTitle = toWinAnsiSafe(SAMATHI_CONFIG.documentSubtitle);
-  const subWidth = regularFont.widthOfTextAtSize(subTitle, 8.5);
-  page.drawText(subTitle, {
-    x: Math.max(contentLeft, (width - subWidth) / 2),
-    y,
-    size: 8.5,
-    font: regularFont,
-    color: muted,
+  // Navy Divider Bar
+  const dividerY = height - 188;
+  page.drawLine({
+    start: { x: contentLeft, y: dividerY },
+    end: { x: width - contentLeft, y: dividerY },
+    thickness: 2.2,
+    color: navy,
   });
 
-  // Expired warning banner inside document if expired at print time
+  // 2. Centered Underlined Heading
+  let y = dividerY - 46;
+  const heading = toWinAnsiSafe(SAMATHI_CONFIG.letterpadHeading);
+  const headingSize = 14;
+  const headingW = boldFont.widthOfTextAtSize(heading, headingSize);
+  const headingX = (width - headingW) / 2;
+  page.drawText(heading, {
+    x: headingX,
+    y,
+    size: headingSize,
+    font: boldFont,
+    color: black,
+  });
+  page.drawLine({
+    start: { x: headingX, y: y - 3 },
+    end: { x: headingX + headingW, y: y - 3 },
+    thickness: 1.3,
+    color: black,
+  });
+
+  // Expired notice if downloaded while expired
   if (shop.computed_status === "expired") {
-    y -= 22;
+    y -= 28;
     page.drawRectangle({
       x: contentLeft,
       y: y - 6,
@@ -303,7 +342,7 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
       height: 20,
       borderColor: black,
       borderWidth: 1,
-      color: rgb(0.92, 0.92, 0.92),
+      color: rgb(0.93, 0.93, 0.93),
     });
     const warnText = "NOTICE: THIS CERTIFICATE IS CURRENTLY EXPIRED - RENEWAL REQUIRED";
     const warnW = boldFont.widthOfTextAtSize(warnText, 8.5);
@@ -314,130 +353,179 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
       font: boldFont,
       color: black,
     });
+    y -= 28;
+  } else {
+    y -= 36;
   }
 
-  // Reference ID strip
-  y -= 30;
-  page.drawRectangle({
-    x: contentLeft,
-    y: y - 8,
-    width: contentWidth,
-    height: 26,
-    color: boxFill,
-    borderColor,
-    borderWidth: 1,
-  });
-  page.drawText("REFERENCE ID:", {
-    x: contentLeft + 10,
-    y: y + 1,
-    size: 9,
-    font: boldFont,
-    color: muted,
-  });
-  page.drawText(toWinAnsiSafe(shop.uid), {
-    x: contentLeft + 92,
-    y: y,
-    size: 12,
-    font: monoFont,
-    color: black,
-  });
+  // 3. Opening Confirmation Line
+  const bodySize = 10.8;
+  const bodyLeading = 16;
+  y = drawParagraphBlock(
+    page,
+    SAMATHI_CONFIG.letterpadOpeningLine,
+    contentLeft,
+    y,
+    contentWidth,
+    regularFont,
+    bodySize,
+    bodyLeading,
+    black
+  );
+  y -= 6;
 
-  const validLabel = `VALID UNTIL: ${formatDateIndian(shop.valid_until)}`;
-  const validW = boldFont.widthOfTextAtSize(validLabel, 9.5);
-  page.drawText(validLabel, {
-    x: width - contentLeft - validW - 10,
-    y: y + 1,
-    size: 9.5,
-    font: boldFont,
-    color: black,
-  });
-
-  // Shop Details Box
-  y -= 28;
+  // 4. Colon-Aligned Shop Details
   const detailRows: Array<[string, string]> = [
     ["Shop / Establishment Name", shop.shop_name],
-    ["Owner / Proprietor", shop.owner_name],
-    ["Ward / Panchayat", shop.ward],
+    ["Owner / Proprietor Name", shop.owner_name],
     ["Address", shop.address],
-    ["Contact Phone", shop.phone || "Not Provided"],
-    ["Issue Date", formatDateIndian(shop.issue_date)],
-    ["Valid Until", formatDateIndian(shop.valid_until)],
+    ["Place / Junction", shop.ward],
+    ["District", SAMATHI_CONFIG.defaultDistrict],
   ];
 
-  // Calculate height dynamically based on wrapped address
-  let totalDetailHeight = 16;
-  const wrappedRows = detailRows.map(([label, val]) => {
-    const lines = wrapText(val, boldFont, 10, contentWidth - 165);
-    totalDetailHeight += Math.max(1, lines.length) * 14 + 6;
-    return { label, lines };
-  });
+  const colonX = contentLeft + 178;
+  const valX = colonX + 12;
+  const valMaxW = width - contentLeft - valX;
 
-  page.drawRectangle({
-    x: contentLeft,
-    y: y - totalDetailHeight,
-    width: contentWidth,
-    height: totalDetailHeight,
-    borderColor,
-    borderWidth: 1,
-  });
-
-  let rowY = y - 18;
-  for (const row of wrappedRows) {
-    page.drawText(toWinAnsiSafe(row.label), {
-      x: contentLeft + 12,
-      y: rowY,
-      size: 9,
+  for (const [label, value] of detailRows) {
+    page.drawText(toWinAnsiSafe(label), {
+      x: contentLeft,
+      y,
+      size: bodySize,
       font: regularFont,
-      color: muted,
+      color: black,
     });
-    for (let i = 0; i < row.lines.length; i++) {
-      page.drawText(row.lines[i], {
-        x: contentLeft + 155,
-        y: rowY - i * 13,
-        size: 10,
+    page.drawText(":", {
+      x: colonX,
+      y,
+      size: bodySize,
+      font: regularFont,
+      color: black,
+    });
+
+    const valLines = wrapText(value, boldFont, bodySize, valMaxW);
+    for (let i = 0; i < valLines.length; i++) {
+      page.drawText(valLines[i], {
+        x: valX,
+        y: y - i * bodyLeading,
+        size: bodySize,
         font: boldFont,
         color: black,
       });
     }
-    rowY -= Math.max(1, row.lines.length) * 14 + 6;
+    y -= Math.max(1, valLines.length) * bodyLeading + 4;
   }
 
-  y = y - totalDetailHeight - 22;
+  y -= 6;
 
-  // Legal / Clearance Text
-  page.drawText("CLEARANCE & TERMS", {
+  // 5. Closing Clearance Paragraph & PCB Consent Line
+  y = drawParagraphBlock(
+    page,
+    SAMATHI_CONFIG.letterpadClosingParagraph,
+    contentLeft,
+    y,
+    contentWidth,
+    regularFont,
+    bodySize,
+    bodyLeading,
+    black
+  );
+  y -= 4;
+
+  y = drawParagraphBlock(
+    page,
+    SAMATHI_CONFIG.letterpadPcbConsentLine,
+    contentLeft,
+    y,
+    contentWidth,
+    regularFont,
+    bodySize,
+    bodyLeading,
+    black
+  );
+
+  // 6. Valid From / Valid Until Row with Underlines
+  y -= 34;
+  const validFromDate = formatDateIndian(shop.issue_date);
+  const validUntilDate = formatDateIndian(shop.valid_until);
+
+  // Left: Valid From
+  page.drawText("Valid From :", {
     x: contentLeft,
     y,
-    size: 9,
+    size: bodySize,
+    font: regularFont,
+    color: black,
+  });
+  const fromLineStart = contentLeft + 68;
+  const fromLineEnd = fromLineStart + 145;
+  page.drawLine({
+    start: { x: fromLineStart, y: y - 3 },
+    end: { x: fromLineEnd, y: y - 3 },
+    thickness: 0.9,
+    color: black,
+  });
+  const fromDateW = boldFont.widthOfTextAtSize(validFromDate, bodySize);
+  page.drawText(validFromDate, {
+    x: fromLineStart + (fromLineEnd - fromLineStart - fromDateW) / 2,
+    y: y + 1,
+    size: bodySize,
     font: boldFont,
     color: black,
   });
-  y -= 14;
 
-  for (const para of SAMATHI_CONFIG.legalClearanceParagraphs) {
-    const lines = wrapText(para, regularFont, 8.8, contentWidth);
-    for (const line of lines) {
-      page.drawText(line, {
-        x: contentLeft,
-        y,
-        size: 8.8,
-        font: regularFont,
-        color: black,
-      });
-      y -= 12;
-    }
-    y -= 4;
+  // Right: Valid Until
+  const untilLabelX = contentLeft + 240;
+  page.drawText("Valid Until :", {
+    x: untilLabelX,
+    y,
+    size: bodySize,
+    font: regularFont,
+    color: black,
+  });
+  const untilLineStart = untilLabelX + 66;
+  const untilLineEnd = untilLineStart + 145;
+  page.drawLine({
+    start: { x: untilLineStart, y: y - 3 },
+    end: { x: untilLineEnd, y: y - 3 },
+    thickness: 0.9,
+    color: black,
+  });
+  const untilDateW = boldFont.widthOfTextAtSize(validUntilDate, bodySize);
+  page.drawText(validUntilDate, {
+    x: untilLineStart + (untilLineEnd - untilLineStart - untilDateW) / 2,
+    y: y + 1,
+    size: bodySize,
+    font: boldFont,
+    color: black,
+  });
+
+  // 7. Bottom Footer: Official Purple Stamp + FOR SECRETARY (Left) & QR + UID + URL (Right)
+  const footerBottom = 64;
+
+  // Left: Official Samathi Stamp + FOR SECRETARY
+  if (stampImg) {
+    const stampW = 248;
+    const stampH = (stampW * stampImg.height) / stampImg.width;
+    page.drawImage(stampImg, {
+      x: contentLeft,
+      y: footerBottom + 36,
+      width: stampW,
+      height: stampH,
+    });
+  } else {
+    drawVectorSealPlaceholder(page, contentLeft + 46, footerBottom + 78, boldFont);
   }
 
-  // Bottom Verification QR Box (left) + Physical Stamp & Signature Box (right)
-  const bottomBoxTop = Math.min(y - 10, 225);
-  const bottomBoxBottom = 56;
-  const boxHeight = Math.max(130, bottomBoxTop - bottomBoxBottom);
-  const qrBoxWidth = 225;
-  const stampBoxX = contentLeft + qrBoxWidth + 16;
-  const stampBoxWidth = contentWidth - qrBoxWidth - 16;
+  page.drawText(toWinAnsiSafe(SAMATHI_CONFIG.signatoryLabel), {
+    x: contentLeft,
+    y: footerBottom + 10,
+    size: 10.5,
+    font: regularFont,
+    color: black,
+  });
 
-  // Generate QR code PNG client-side
+  // Right: QR Code + Reference ID + Short URL
   const siteUrl = getPublicSiteUrl();
   const verifyUrl = `${siteUrl}/verify/${shop.uid}`;
   const shortUrlText = `${siteUrl.replace(/^https?:\/\//, "")}/verify/${shop.uid}`;
@@ -445,7 +533,7 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
   const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
     errorCorrectionLevel: "H",
     margin: 1,
-    width: 320,
+    width: 360,
     color: {
       dark: "#000000",
       light: "#FFFFFF",
@@ -454,95 +542,38 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
   const qrImageBytes = await fetch(qrDataUrl).then((res) => res.arrayBuffer());
   const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
-  // QR Container
-  page.drawRectangle({
-    x: contentLeft,
-    y: bottomBoxBottom,
-    width: qrBoxWidth,
-    height: boxHeight,
-    borderColor,
-    borderWidth: 1,
-  });
-
-  const qrSize = 86;
+  const qrSize = 112;
+  const qrX = width - contentLeft - qrSize - 10;
+  const qrY = footerBottom + 36;
   page.drawImage(qrImage, {
-    x: contentLeft + (qrBoxWidth - qrSize) / 2,
-    y: bottomBoxBottom + boxHeight - qrSize - 10,
+    x: qrX,
+    y: qrY,
     width: qrSize,
     height: qrSize,
   });
 
-  const scanLabel = "SCAN TO VERIFY LIVE STATUS";
-  const scanLabelW = boldFont.widthOfTextAtSize(scanLabel, 7.5);
-  page.drawText(scanLabel, {
-    x: contentLeft + (qrBoxWidth - scanLabelW) / 2,
-    y: bottomBoxBottom + 32,
-    size: 7.5,
-    font: boldFont,
-    color: black,
-  });
-
-  const uidW = monoFont.widthOfTextAtSize(shop.uid, 9.5);
+  const qrCenterX = qrX + qrSize / 2;
+  const uidW = monoFont.widthOfTextAtSize(shop.uid, 10);
   page.drawText(shop.uid, {
-    x: contentLeft + (qrBoxWidth - uidW) / 2,
-    y: bottomBoxBottom + 20,
-    size: 9.5,
+    x: qrCenterX - uidW / 2,
+    y: footerBottom + 20,
+    size: 10,
     font: monoFont,
     color: black,
   });
 
-  const shortLines = wrapText(shortUrlText, regularFont, 6.8, qrBoxWidth - 12);
-  let shortY = bottomBoxBottom + 10;
-  for (const line of shortLines.slice(0, 2)) {
-    const lw = regularFont.widthOfTextAtSize(line, 6.8);
+  const urlLines = wrapText(shortUrlText, regularFont, 7.2, 160);
+  let urlY = footerBottom + 9;
+  for (const line of urlLines.slice(0, 2)) {
+    const lw = regularFont.widthOfTextAtSize(line, 7.2);
     page.drawText(line, {
-      x: contentLeft + (qrBoxWidth - lw) / 2,
-      y: shortY,
-      size: 6.8,
+      x: qrCenterX - lw / 2,
+      y: urlY,
+      size: 7.2,
       font: regularFont,
       color: muted,
     });
-    shortY -= 8;
-  }
-
-  // Physical Stamp & Signature Container
-  page.drawRectangle({
-    x: stampBoxX,
-    y: bottomBoxBottom,
-    width: stampBoxWidth,
-    height: boxHeight,
-    borderColor,
-    borderWidth: 1,
-  });
-
-  page.drawText("FOR OFFICIAL OFFICE USE ONLY", {
-    x: stampBoxX + 12,
-    y: bottomBoxBottom + boxHeight - 16,
-    size: 7.5,
-    font: boldFont,
-    color: muted,
-  });
-
-  page.drawLine({
-    start: { x: stampBoxX + 16, y: bottomBoxBottom + 28 },
-    end: { x: stampBoxX + stampBoxWidth - 16, y: bottomBoxBottom + 28 },
-    thickness: 0.75,
-    color: borderColor,
-  });
-
-  const stampText = toWinAnsiSafe(SAMATHI_CONFIG.stampLabel);
-  const stampLines = wrapText(stampText, boldFont, 8, stampBoxWidth - 20);
-  let stampY = bottomBoxBottom + 16;
-  for (const line of stampLines) {
-    const sw = boldFont.widthOfTextAtSize(line, 8);
-    page.drawText(line, {
-      x: stampBoxX + (stampBoxWidth - sw) / 2,
-      y: stampY,
-      size: 8,
-      font: boldFont,
-      color: black,
-    });
-    stampY -= 9;
+    urlY -= 8.5;
   }
 
   return pdfDoc.save();

@@ -23,6 +23,16 @@ export const SAMATHI_CONFIG = {
    * Path to the Samathi seal/logo image in `/public` embedded on the site and A4 PDFs.
    */
   logoPublicPath: "/samathi-logo.png" as string | null,
+  letterpadTitleImagePath: "/letterpad-title-ml.jpg" as string | null,
+  letterpadStampImagePath: "/samathi-stamp.png" as string | null,
+  letterpadPhones: "Ph: 9849516290, 9495334797, 9947231274",
+  letterpadHeading: "TO WHOMSOEVER IT MAY CONCERN",
+  letterpadOpeningLine: "THIS IS TO CONFIRM THAT THE POULTRY WASTE GENERATED FROM",
+  letterpadClosingParagraph:
+    "WOULD BE LIFTED BY US, TO AVOID ANY PUBLIC NUISANCE, TO M/s ASHAN EXPORTS & FURNISHERS, INDUSTRIAL DEVELOPMENT AREA, EDAYAR, FOR A PERIOD OF 1 YEAR.",
+  letterpadPcbConsentLine: "PCB CONSENT NO. PCB/ESC/IC/CO-49/2022.",
+  defaultDistrict: "Kottayam",
+  signatoryLabel: "FOR SECRETARY",
   documentTitle: "OFFICIAL WASTE MANAGEMENT & SANITATION CLEARANCE CERTIFICATE",
   documentSubtitle: "Anti-Counterfeit Digitally Verifiable Letterpad",
   legalClearanceParagraphs: [
