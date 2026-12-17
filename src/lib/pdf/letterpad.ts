@@ -8,9 +8,10 @@ import {
   type PDFPage,
 } from "pdf-lib";
 import QRCode from "qrcode";
-import { SAMATHI_CONFIG, getPublicSiteUrl } from "@/config/samathi";
+import { SAMATHI_CONFIG, DEFAULT_LETTERPAD_SETTINGS, getPublicSiteUrl } from "@/config/samathi";
 import { formatDateIndian } from "@/lib/domain/status";
-import type { ShopWithStatus } from "@/types/database";
+import { createClient } from "@/lib/supabase/client";
+import type { LetterpadSettings, ShopWithStatus } from "@/types/database";
 
 /**
  * Replaces characters outside standard WinAnsi range so pdf-lib built-in fonts
@@ -232,10 +233,47 @@ function drawParagraphBlock(
   return y;
 }
 
-export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Uint8Array> {
+export async function fetchLetterpadSettings(): Promise<LetterpadSettings> {
+  try {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("letterpad_settings")
+      .select(
+        "phones, heading, opening_line, closing_paragraph, pcb_consent_line, default_district, signatory_label"
+      )
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error || !data) {
+      return DEFAULT_LETTERPAD_SETTINGS;
+    }
+
+    return {
+      phones: data.phones || DEFAULT_LETTERPAD_SETTINGS.phones,
+      heading: data.heading || DEFAULT_LETTERPAD_SETTINGS.heading,
+      opening_line: data.opening_line || DEFAULT_LETTERPAD_SETTINGS.opening_line,
+      closing_paragraph: data.closing_paragraph || DEFAULT_LETTERPAD_SETTINGS.closing_paragraph,
+      pcb_consent_line: data.pcb_consent_line || DEFAULT_LETTERPAD_SETTINGS.pcb_consent_line,
+      default_district: data.default_district || DEFAULT_LETTERPAD_SETTINGS.default_district,
+      signatory_label: data.signatory_label || DEFAULT_LETTERPAD_SETTINGS.signatory_label,
+    };
+  } catch {
+    return DEFAULT_LETTERPAD_SETTINGS;
+  }
+}
+
+export async function generateShopLetterpadPdf(
+  shop: ShopWithStatus,
+  templateOverrides?: Partial<LetterpadSettings>
+): Promise<Uint8Array> {
   if (shop.status === "revoked" || shop.computed_status === "revoked") {
     throw new Error("Cannot generate letterpad PDF for a revoked certificate.");
   }
+
+  const tpl: LetterpadSettings = {
+    ...DEFAULT_LETTERPAD_SETTINGS,
+    ...templateOverrides,
+  };
 
   const pdfDoc = await PDFDocument.create();
   pdfDoc.setTitle(`${SAMATHI_CONFIG.organizationName} Letterpad - ${shop.uid}`);
@@ -303,7 +341,7 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
     });
   }
 
-  const phonesText = toWinAnsiSafe(SAMATHI_CONFIG.letterpadPhones);
+  const phonesText = toWinAnsiSafe(tpl.phones);
   const phonesW = boldFont.widthOfTextAtSize(phonesText, 11);
   page.drawText(phonesText, {
     x: rightColX + Math.max(0, (rightColW - phonesW) / 2),
@@ -324,7 +362,7 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
 
   // 2. Centered Underlined Heading
   let y = dividerY - 46;
-  const heading = toWinAnsiSafe(SAMATHI_CONFIG.letterpadHeading);
+  const heading = toWinAnsiSafe(tpl.heading);
   const headingSize = 14;
   const headingW = boldFont.widthOfTextAtSize(heading, headingSize);
   const headingX = (width - headingW) / 2;
@@ -373,7 +411,7 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
   const bodyLeading = 16;
   y = drawParagraphBlock(
     page,
-    SAMATHI_CONFIG.letterpadOpeningLine,
+    tpl.opening_line,
     contentLeft,
     y,
     contentWidth,
@@ -390,7 +428,7 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
     ["Owner / Proprietor Name", shop.owner_name],
     ["Address", shop.address],
     ["Place / Junction", shop.ward],
-    ["District", SAMATHI_CONFIG.defaultDistrict],
+    ["District", tpl.default_district],
   ];
 
   const colonX = contentLeft + 178;
@@ -431,7 +469,7 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
   // 5. Closing Clearance Paragraph & PCB Consent Line
   y = drawParagraphBlock(
     page,
-    SAMATHI_CONFIG.letterpadClosingParagraph,
+    tpl.closing_paragraph,
     contentLeft,
     y,
     contentWidth,
@@ -444,7 +482,7 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
 
   y = drawParagraphBlock(
     page,
-    SAMATHI_CONFIG.letterpadPcbConsentLine,
+    tpl.pcb_consent_line,
     contentLeft,
     y,
     contentWidth,
@@ -527,7 +565,7 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
     drawVectorSealPlaceholder(page, contentLeft + 46, footerBottom + 78, boldFont);
   }
 
-  page.drawText(toWinAnsiSafe(SAMATHI_CONFIG.signatoryLabel), {
+  page.drawText(toWinAnsiSafe(tpl.signatory_label), {
     x: contentLeft,
     y: footerBottom + 10,
     size: 10.5,

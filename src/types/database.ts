@@ -76,3 +76,13 @@ export interface ScanAnomalyRow {
   scans_last_24h: number;
   last_scanned_at: string | null;
 }
+
+export interface LetterpadSettings {
+  phones: string;
+  heading: string;
+  opening_line: string;
+  closing_paragraph: string;
+  pcb_consent_line: string;
+  default_district: string;
+  signatory_label: string;
+}

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FileDown, Loader2 } from "lucide-react";
 import type { ShopWithStatus } from "@/types/database";
-import { generateShopLetterpadPdf } from "@/lib/pdf/letterpad";
+import { fetchLetterpadSettings, generateShopLetterpadPdf } from "@/lib/pdf/letterpad";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -23,7 +23,8 @@ export function DownloadLetterpadButton({ shop, compact = false }: DownloadLette
   async function executeDownload() {
     setGenerating(true);
     try {
-      const pdfBytes = await generateShopLetterpadPdf(shop);
+      const settings = await fetchLetterpadSettings();
+      const pdfBytes = await generateShopLetterpadPdf(shop, settings);
       const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
 

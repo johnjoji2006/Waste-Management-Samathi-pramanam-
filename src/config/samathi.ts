@@ -1,3 +1,5 @@
+import type { LetterpadSettings } from "@/types/database";
+
 /**
  * Central configuration for Hygiene Waste Management Samathi letterhead,
  * legal clearance text, contact details, and PDF/branding defaults.
@@ -45,6 +47,16 @@ export const SAMATHI_CONFIG = {
   stampLabel: "Official Physical Seal & Authorized Signature",
   defaultValidityDays: 365,
 } as const;
+
+export const DEFAULT_LETTERPAD_SETTINGS: LetterpadSettings = {
+  phones: SAMATHI_CONFIG.letterpadPhones,
+  heading: SAMATHI_CONFIG.letterpadHeading,
+  opening_line: SAMATHI_CONFIG.letterpadOpeningLine,
+  closing_paragraph: SAMATHI_CONFIG.letterpadClosingParagraph,
+  pcb_consent_line: SAMATHI_CONFIG.letterpadPcbConsentLine,
+  default_district: SAMATHI_CONFIG.defaultDistrict,
+  signatory_label: SAMATHI_CONFIG.signatoryLabel,
+};
 
 export function getPublicSiteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();

@@ -88,6 +88,17 @@ export const revokeReasonSchema = z.object({
     .max(300, "Reason must be 300 characters or fewer"),
 });
 
+export const letterpadSettingsSchema = z.object({
+  phones: z.string().trim().min(3, "Phone line is required").max(160),
+  heading: z.string().trim().min(3, "Heading is required").max(160),
+  opening_line: z.string().trim().min(5, "Opening line is required").max(300),
+  closing_paragraph: z.string().trim().min(10, "Clearance paragraph is required").max(800),
+  pcb_consent_line: z.string().trim().min(3, "PCB consent line is required").max(200),
+  default_district: z.string().trim().min(2, "Default district is required").max(80),
+  signatory_label: z.string().trim().min(2, "Signatory label is required").max(80),
+});
+
 export type CreateShopInput = z.infer<typeof createShopSchema>;
 export type UpdateShopInput = z.infer<typeof updateShopSchema>;
 export type StaffCreateInput = z.infer<typeof staffCreateSchema>;
+export type LetterpadSettingsInput = z.infer<typeof letterpadSettingsSchema>;

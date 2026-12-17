@@ -18,6 +18,7 @@ import {
   ChevronRight,
   Loader2,
   ArrowLeft,
+  FileText,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { staffCreateSchema, type StaffCreateInput } from "@/lib/domain/validation";
@@ -32,9 +33,10 @@ import type {
 } from "@/types/database";
 import { StatusBadge } from "@/components/public/StatusBadge";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
+import { LetterpadSettingsTab } from "@/components/admin/LetterpadSettingsTab";
 import { useToast } from "@/components/ui/ToastProvider";
 
-type AdminTab = "staff" | "revocations" | "audit" | "analytics";
+type AdminTab = "staff" | "revocations" | "audit" | "analytics" | "letterpad";
 
 interface AdminStats {
   totalShops: number;
@@ -370,6 +372,7 @@ export function AdminDashboardClient({
             ["revocations", "Revoke / reinstate", ShieldBan],
             ["audit", "Audit log", ScrollText],
             ["analytics", "Scan anomalies", Activity],
+            ["letterpad", "Letterpad template", FileText],
           ] as const
         ).map(([key, label, Icon]) => (
           <button
@@ -909,6 +912,9 @@ export function AdminDashboardClient({
           </div>
         </div>
       )}
+
+      {/* Tab 5: Letterpad Template Editor */}
+      {tab === "letterpad" && <LetterpadSettingsTab />}
 
       <ConfirmDialog
         open={Boolean(removeTarget)}
