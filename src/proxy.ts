@@ -16,8 +16,8 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
     ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
     : "script-src 'self' 'unsafe-inline'";
   const connectSrc = isDev
-    ? "connect-src 'self' https://*.supabase.co wss://*.supabase.co ws://localhost:* http://localhost:*"
-    : "connect-src 'self' https://*.supabase.co wss://*.supabase.co";
+    ? "connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co ws://localhost:* http://localhost:*"
+    : "connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co";
 
   const csp = [
     "default-src 'self'",

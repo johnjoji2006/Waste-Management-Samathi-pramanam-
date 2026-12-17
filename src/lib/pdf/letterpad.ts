@@ -59,6 +59,16 @@ export function wrapText(
   return lines;
 }
 
+function dataUrlToUint8Array(dataUrl: string): Uint8Array {
+  const base64 = dataUrl.split(",")[1] ?? "";
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
 export async function fetchEmbeddedImage(
   pdfDoc: PDFDocument,
   publicPath: string | null
@@ -539,7 +549,7 @@ export async function generateShopLetterpadPdf(shop: ShopWithStatus): Promise<Ui
       light: "#FFFFFF",
     },
   });
-  const qrImageBytes = await fetch(qrDataUrl).then((res) => res.arrayBuffer());
+  const qrImageBytes = dataUrlToUint8Array(qrDataUrl);
   const qrImage = await pdfDoc.embedPng(qrImageBytes);
 
   const qrSize = 112;
