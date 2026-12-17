@@ -41,6 +41,32 @@ export function formatDateIndian(isoDate: string): string {
   return `${match[3]}/${match[2]}/${match[1]}`;
 }
 
+const SHORT_MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+/**
+ * Formats an ISO date string (YYYY-MM-DD) into "17 Dec 2026" for certificate cards.
+ */
+export function formatDateCertificate(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate.trim());
+  if (!match) return isoDate;
+  const monthIdx = Number(match[2]) - 1;
+  const monthLabel = SHORT_MONTHS[monthIdx] ?? match[2];
+  return `${Number(match[3])} ${monthLabel} ${match[1]}`;
+}
+
 export function addDaysIsoDate(isoDate: string, days: number): string {
   const [y, m, d] = isoDate.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + days));

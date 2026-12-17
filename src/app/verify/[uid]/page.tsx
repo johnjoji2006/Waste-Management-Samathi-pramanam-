@@ -4,16 +4,14 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import crypto from "crypto";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { ArrowLeft, MapPin, User, Calendar, Building2, Hash } from "lucide-react";
-import { StatusBadge } from "@/components/public/StatusBadge";
 import { SamathiMark } from "@/components/public/SamathiMark";
-import { UidLookupForm } from "@/components/public/UidLookupForm";
-import { QrScannerButton } from "@/components/public/QrScannerButton";
-import { SAMATHI_CONFIG } from "@/config/samathi";
-import { getDictionary } from "@/i18n";
+import { VerifyHeader } from "@/components/public/VerifyHeader";
+import { CertificateStamp } from "@/components/public/CertificateStamp";
+import { DownloadCertificateButton } from "@/components/public/DownloadCertificateButton";
+import { SAMATHI_CONFIG, getPublicSiteUrl } from "@/config/samathi";
 import { normalizeUid, isValidUidFormat } from "@/lib/domain/uid";
-import { formatDateIndian, getTodayInIst } from "@/lib/domain/status";
-import type { PublicVerifiedShop } from "@/types/database";
+import { formatDateCertificate, getTodayInIst } from "@/lib/domain/status";
+import type { ComputedShopStatus, PublicVerifiedShop } from "@/types/database";
 
 export const metadata: Metadata = {
   title: `Certificate Verification | ${SAMATHI_CONFIG.organizationName}`,
@@ -80,185 +78,198 @@ async function fetchVerifiedShop(rawUid: string): Promise<PublicVerifiedShop | n
   return result;
 }
 
+const STATUS_DISPLAY: Record<ComputedShopStatus, { text: string; className: string }> = {
+  active: {
+    text: "VERIFIED & ACTIVE",
+    className: "text-[#16a34a]",
+  },
+  expired: {
+    text: "EXPIRED",
+    className: "text-[#df790a]",
+  },
+  revoked: {
+    text: "REVOKED",
+    className: "text-[#dc1f1f]",
+  },
+};
+
 async function VerificationResult({ params }: { params: Promise<{ uid: string }> }) {
   const { uid } = await params;
-  const dict = getDictionary("en");
   const shop = await fetchVerifiedShop(uid);
+  const siteHost = getPublicSiteUrl().replace(/^https?:\/\//, "");
 
   if (!shop) {
     return (
-      <div className="rounded-[20px] border border-[#e1e4ed] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] space-y-5">
-        <StatusBadge status="invalid" label="NOT FOUND" size="lg" />
+      <div>
+        <div
+          role="status"
+          aria-label="Invalid or not found certificate"
+          className="rounded-[28px] border-2 border-[#e4c756] bg-[#cf0a0a] px-6 py-7 sm:px-8 text-white shadow-[0_6px_24px_rgba(0,0,0,0.08)] flex flex-col justify-between min-h-[560px]"
+        >
+          <div className="text-center">
+            <h1 className="inline-block font-display text-lg sm:text-[19px] font-bold tracking-wide uppercase border-b-2 border-white pb-1">
+              CERTIFICATE OF AUTHENTICITY
+            </h1>
+          </div>
 
-        <div className="space-y-1.5">
-          <h1 className="font-display text-xl font-bold text-[#1a3b8b]">
-            {dict.verify.notFoundTitle}
-          </h1>
-          <p className="text-sm text-[#444651] leading-relaxed">{dict.verify.notFoundBody}</p>
+          <div className="my-6 flex flex-col items-center">
+            <div className="h-48 w-48 sm:h-52 sm:w-52 rounded-full bg-[#ff2a46] flex items-center justify-center">
+              <svg
+                viewBox="0 0 80 140"
+                className="h-28 w-auto text-white"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <rect x="27" y="10" width="26" height="82" rx="13" />
+                <circle cx="40" cy="116" r="14" />
+              </svg>
+            </div>
+
+            <div className="mt-6 -rotate-12 text-center font-display font-extrabold tracking-wide uppercase leading-none select-none">
+              <span className="inline-block text-2xl sm:text-[28px] align-top mr-1">INVALID/</span>
+              <span className="inline-block text-2xl sm:text-[28px] mt-3">NOT FOUND</span>
+            </div>
+          </div>
+
+          <p className="text-center text-[11px] leading-snug text-white/95 font-medium">
+            &ldquo;Verify that the URL in your browser is{" "}
+            <span className="font-mono">{siteHost}/verify/&lt;UID&gt;</span>. If details do not
+            match the printed letterpad, treat the document as invalid.&rdquo;
+          </p>
         </div>
 
-        <div className="pt-4 border-t border-[#e1e4ed]">
-          <UidLookupForm
-            label="Check another Reference ID"
-            placeholder={dict.common.referenceIdPlaceholder}
-            helpText={dict.landing.lookupHelp}
-            buttonLabel="Verify Now"
-            invalidFormatError={dict.landing.invalidFormatError}
-          />
+        <p className="mt-4 text-center text-sm font-bold text-[#1a1b21]">
+          Verified live • Confirm details match the paper.
+        </p>
+
+        <div className="mt-4 flex justify-center">
+          <Link
+            href="/verify"
+            className="h-11 px-8 rounded-full bg-[#e5e9f0] hover:bg-[#d8dee8] text-[#1a1b21] text-sm font-bold inline-flex items-center justify-center transition-colors"
+          >
+            Verify Another ID
+          </Link>
         </div>
       </div>
     );
   }
 
-  const statusLabel = dict.verify.statusLabels[shop.computed_status];
-  const statusDescription = dict.verify.statusDescriptions[shop.computed_status];
+  const statusMeta = STATUS_DISPLAY[shop.computed_status];
 
   return (
-    <div className="rounded-[20px] border border-[#e1e4ed] bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.05)] space-y-5">
-      <StatusBadge status={shop.computed_status} label={statusLabel} size="lg" />
+    <div>
+      <div
+        role="status"
+        aria-label={`Certificate status: ${statusMeta.text}`}
+        className="rounded-[28px] border-2 border-[#e4c756] bg-white px-6 py-7 sm:px-8 text-[#1a1b21] shadow-[0_4px_20px_rgba(0,0,0,0.05)]"
+      >
+        <CertificateStamp status={shop.computed_status} />
 
-      <p className="text-sm font-medium text-[#1a1b21]">{statusDescription}</p>
-
-      <dl className="divide-y divide-[#e1e4ed] border-y border-[#e1e4ed]">
-        <div className="py-3.5 flex items-start gap-3">
-          <Hash
-            className="h-4 w-4 text-[#1a3b8b] shrink-0 mt-1"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          <div className="flex-1 min-w-0">
-            <dt className="text-xs text-[#444651]">{dict.verify.fields.referenceId}</dt>
-            <dd className="mt-0.5 font-mono text-base font-semibold text-[#1a3b8b] tracking-wider tabular-nums">
-              {shop.uid}
-            </dd>
-          </div>
+        <div className="mt-3 text-center">
+          <h1 className="inline-block font-display text-lg sm:text-[19px] font-bold tracking-wide uppercase text-[#1a3b8b] border-b-2 border-[#1a3b8b] pb-0.5">
+            CERTIFICATE OF AUTHENTICITY
+          </h1>
+          <p className="mt-2.5 text-sm sm:text-base font-bold text-[#1a1b21] tabular-nums">
+            Ref ID: <span className="font-mono">{shop.uid}</span>
+          </p>
         </div>
 
-        <div className="py-3.5 flex items-start gap-3">
-          <Building2
-            className="h-4 w-4 text-[#1a3b8b] shrink-0 mt-1"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          <div className="flex-1 min-w-0">
-            <dt className="text-xs text-[#444651]">{dict.verify.fields.shopName}</dt>
-            <dd className="mt-0.5 text-base font-semibold text-[#1a1b21] break-words">
-              {shop.shop_name}
-            </dd>
+        <dl className="mt-6 space-y-4 text-[15px] leading-snug">
+          <div>
+            <dt className="inline font-normal text-[#1a1b21]">Shop Name: </dt>
+            <dd className="inline font-bold text-[#1a1b21] break-words">{shop.shop_name}</dd>
           </div>
-        </div>
 
-        <div className="py-3.5 flex items-start gap-3">
-          <User
-            className="h-4 w-4 text-[#1a3b8b] shrink-0 mt-1"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          <div className="flex-1 min-w-0">
-            <dt className="text-xs text-[#444651]">{dict.verify.fields.ownerName}</dt>
-            <dd className="mt-0.5 text-sm font-medium text-[#1a1b21] break-words">
-              {shop.owner_name}
-            </dd>
+          <div>
+            <dt className="inline font-normal text-[#1a1b21]">Owner Name: </dt>
+            <dd className="inline font-bold text-[#1a1b21] break-words">{shop.owner_name}</dd>
           </div>
-        </div>
 
-        <div className="py-3.5 flex items-start gap-3">
-          <MapPin
-            className="h-4 w-4 text-[#1a3b8b] shrink-0 mt-1"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          <div className="flex-1 min-w-0 space-y-2">
-            <div>
-              <dt className="text-xs text-[#444651]">{dict.verify.fields.ward}</dt>
-              <dd className="mt-0.5 text-sm font-medium text-[#1a1b21]">{shop.ward}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[#444651]">{dict.verify.fields.address}</dt>
-              <dd className="mt-0.5 text-sm text-[#444651] whitespace-pre-line break-words">
+          <div>
+            <dt className="inline font-normal text-[#1a1b21]">Location: </dt>
+            <dd className="inline font-bold text-[#1a1b21] break-words">{shop.ward}</dd>
+            {shop.address && (
+              <dd className="mt-0.5 text-xs text-[#444651] whitespace-pre-line break-words">
                 {shop.address}
               </dd>
-            </div>
+            )}
+          </div>
+
+          <div>
+            <dt className="inline font-normal text-[#1a1b21]">Date of Issue: </dt>
+            <dd className="inline font-bold text-[#1a1b21] tabular-nums">
+              {formatDateCertificate(shop.issue_date)}
+            </dd>
+          </div>
+
+          <div>
+            <dt className="inline font-normal text-[#1a1b21]">Valid Until: </dt>
+            <dd className="inline font-bold text-[#1a1b21] tabular-nums">
+              {formatDateCertificate(shop.valid_until)}
+            </dd>
+          </div>
+
+          <div>
+            <dt className="inline font-normal text-[#1a1b21]">Status: </dt>
+            <dd className={`inline font-extrabold tracking-wide uppercase ${statusMeta.className}`}>
+              {statusMeta.text}
+            </dd>
+          </div>
+        </dl>
+
+        <div className="mt-3 flex justify-end">
+          <div className="flex flex-col items-center">
+            <SamathiMark className="h-20 w-20" />
+            <span className="mt-1 text-sm font-bold text-[#1a1b21]">Issued by HWMS</span>
           </div>
         </div>
 
-        <div className="py-3.5 flex items-start gap-3">
-          <Calendar
-            className="h-4 w-4 text-[#1a3b8b] shrink-0 mt-1"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
-          <div className="flex-1 grid grid-cols-2 gap-4">
-            <div>
-              <dt className="text-xs text-[#444651]">{dict.verify.fields.issueDate}</dt>
-              <dd className="mt-0.5 text-sm font-medium text-[#1a1b21] tabular-nums">
-                {formatDateIndian(shop.issue_date)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-xs text-[#444651]">{dict.verify.fields.validUntil}</dt>
-              <dd className="mt-0.5 text-sm font-medium text-[#1a1b21] tabular-nums">
-                {formatDateIndian(shop.valid_until)}
-              </dd>
-            </div>
-          </div>
-        </div>
-      </dl>
+        <p className="mt-5 text-center text-[11px] leading-snug text-[#1a1b21]/85 font-medium">
+          &ldquo;Verify that the URL in your browser is{" "}
+          <span className="font-mono">{siteHost}/verify/&lt;UID&gt;</span>. If details do not match
+          the printed letterpad, treat the document as invalid.&rdquo;
+        </p>
+      </div>
 
-      <p className="rounded-xl bg-[#f8fafc] border border-[#e1e4ed] px-4 py-3 text-xs text-[#444651] leading-relaxed">
-        {dict.verify.physicalStampNote}
+      <p className="mt-4 text-center text-sm font-bold text-[#1a1b21]">
+        Verified live • Confirm details match the paper.
       </p>
 
-      <div className="pt-1">
-        <QrScannerButton label="Scan Another Certificate QR" variant="primary" className="w-full" />
+      <div className="mt-4 grid grid-cols-2 gap-3.5">
+        <Link
+          href="/verify"
+          className="h-11 rounded-full bg-[#e5e9f0] hover:bg-[#d8dee8] text-[#1a1b21] text-sm font-bold inline-flex items-center justify-center transition-colors"
+        >
+          Verify Another ID
+        </Link>
+        <DownloadCertificateButton shop={shop} />
       </div>
     </div>
   );
 }
 
 export default function VerifyPage({ params }: { params: Promise<{ uid: string }> }) {
-  const dict = getDictionary("en");
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#f8fafc] text-[#1a1b21]">
-      <header className="border-b border-[#e1e4ed] bg-white">
-        <div className="mx-auto max-w-xl px-4 h-16 flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-2.5">
-            <SamathiMark className="h-9 w-9 shrink-0" />
-            <div className="leading-tight">
-              <span className="block text-sm font-semibold text-[#1a3b8b]">
-                {SAMATHI_CONFIG.organizationName}
-              </span>
-              <span className="block font-mono text-xs text-[#444651]">
-                Reg. No: {SAMATHI_CONFIG.registrationNo}
-              </span>
-            </div>
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col bg-white text-[#1a1b21]">
+      <VerifyHeader />
 
-      <main className="flex-1 mx-auto w-full max-w-xl px-4 py-6 sm:py-8">
+      <main className="flex-1 mx-auto w-full max-w-md px-4 py-5 sm:py-7">
         <Suspense
           fallback={
-            <div className="rounded-[20px] border border-[#e1e4ed] bg-white p-6 space-y-4">
-              <div className="h-16 rounded-xl bg-slate-100" />
-              <div className="h-5 w-2/3 rounded bg-slate-100" />
-              <div className="h-48 rounded-lg bg-[#f8fafc]" />
+            <div className="rounded-[28px] border-2 border-[#e4c756] bg-white p-8 space-y-5 animate-pulse">
+              <div className="h-24 w-44 mx-auto rounded-xl bg-slate-100" />
+              <div className="h-6 w-3/4 mx-auto rounded bg-slate-100" />
+              <div className="space-y-3 pt-4">
+                <div className="h-4 w-2/3 rounded bg-slate-100" />
+                <div className="h-4 w-1/2 rounded bg-slate-100" />
+                <div className="h-4 w-3/5 rounded bg-slate-100" />
+                <div className="h-4 w-1/2 rounded bg-slate-100" />
+              </div>
             </div>
           }
         >
           <VerificationResult params={params} />
         </Suspense>
-
-        <div className="mt-6 text-center">
-          <Link
-            href="/"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#e1e4ed] bg-white px-4 text-sm font-medium text-[#1a3b8b] hover:bg-slate-50 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
-            {dict.common.backHome}
-          </Link>
-        </div>
       </main>
     </div>
   );

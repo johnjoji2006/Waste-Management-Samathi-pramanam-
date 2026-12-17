@@ -8,7 +8,7 @@ import type { ShopWithStatus } from "@/types/database";
  * Replaces characters outside standard WinAnsi range so pdf-lib built-in fonts
  * never throw during client-side PDF generation.
  */
-function toWinAnsiSafe(input: string): string {
+export function toWinAnsiSafe(input: string): string {
   return input
     .replace(/\r\n/g, "\n")
     .replace(/[\u2018\u2019]/g, "'")
@@ -18,7 +18,12 @@ function toWinAnsiSafe(input: string): string {
     .replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "?");
 }
 
-function wrapText(text: string, font: PDFFont, fontSize: number, maxWidth: number): string[] {
+export function wrapText(
+  text: string,
+  font: PDFFont,
+  fontSize: number,
+  maxWidth: number
+): string[] {
   const safe = toWinAnsiSafe(text);
   const paragraphs = safe.split("\n");
   const lines: string[] = [];
