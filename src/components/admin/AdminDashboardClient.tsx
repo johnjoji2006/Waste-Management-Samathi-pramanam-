@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
+  ArrowLeft,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { staffCreateSchema, type StaffCreateInput } from "@/lib/domain/validation";
@@ -327,12 +328,22 @@ export function AdminDashboardClient({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-medium text-[#171c1a]">Super admin console</h1>
-        <p className="text-sm text-[#4a524e] mt-1">
-          Manage the staff allowlist, revoke certificates, inspect the audit log, and review scan
-          anomalies
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-medium text-[#171c1a]">Super admin console</h1>
+          <p className="text-sm text-[#4a524e] mt-1">
+            Manage the staff allowlist, revoke certificates, inspect the audit log, and review scan
+            anomalies
+          </p>
+        </div>
+
+        <Link
+          href="/dashboard"
+          className="h-10 inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-[#171c1a]/15 bg-white px-4 text-sm font-medium text-[#171c1a] hover:bg-[#f1f5f9] transition-colors shrink-0"
+        >
+          <ArrowLeft className="h-4 w-4 text-[#4a524e]" strokeWidth={1.5} />
+          <span>Back to Shops</span>
+        </Link>
       </div>
 
       {/* Overview Stats */}
