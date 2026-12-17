@@ -8,7 +8,6 @@ import {
   FilterX,
   ChevronLeft,
   ChevronRight,
-  Pencil,
   ShieldBan,
   RotateCcw,
   Store,
@@ -450,13 +449,6 @@ export function ShopsDashboardClient({
                     <td className="px-4 py-3 whitespace-nowrap">
                       <div className="flex items-center justify-end gap-2">
                         <DownloadLetterpadButton shop={shop} compact />
-                        <Link
-                          href={`/dashboard/shops/${shop.id}`}
-                          className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs font-medium text-[#171c1a] hover:bg-[#f1f5f9] transition-colors"
-                        >
-                          <Pencil className="h-3.5 w-3.5 text-[#69726d]" strokeWidth={1.5} />
-                          <span>Edit</span>
-                        </Link>
                         {staffRole === "super_admin" && shop.status === "active" && (
                           <button
                             type="button"
