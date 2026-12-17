@@ -100,23 +100,23 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
 
   if (!shop) {
     return (
-      <div>
+      <div className="flex-1 flex flex-col">
         <div
           role="status"
           aria-label="Invalid or not found certificate"
-          className="rounded-[28px] border-2 border-[#e4c756] bg-[#cf0a0a] px-6 py-7 sm:px-8 text-white shadow-[0_6px_24px_rgba(0,0,0,0.08)] flex flex-col justify-between min-h-[560px]"
+          className="flex-1 rounded-[24px] sm:rounded-[28px] border-2 border-[#e4c756] bg-[#cf0a0a] px-5 py-5 sm:px-10 sm:py-7 text-white shadow-[0_6px_24px_rgba(0,0,0,0.08)] flex flex-col justify-between"
         >
           <div className="text-center">
-            <h1 className="inline-block font-display text-lg sm:text-[19px] font-bold tracking-wide uppercase border-b-2 border-white pb-1">
+            <h1 className="inline-block font-display text-base sm:text-xl md:text-2xl font-bold tracking-wide uppercase border-b-2 border-white pb-1">
               CERTIFICATE OF AUTHENTICITY
             </h1>
           </div>
 
-          <div className="my-6 flex flex-col items-center">
-            <div className="h-48 w-48 sm:h-52 sm:w-52 rounded-full bg-[#ff2a46] flex items-center justify-center">
+          <div className="my-3 sm:my-4 flex flex-col items-center justify-center">
+            <div className="h-32 w-32 sm:h-44 sm:w-44 md:h-48 md:w-48 rounded-full bg-[#ff2a46] flex items-center justify-center">
               <svg
                 viewBox="0 0 80 140"
-                className="h-28 w-auto text-white"
+                className="h-20 sm:h-24 md:h-28 w-auto text-white"
                 fill="currentColor"
                 aria-hidden="true"
               >
@@ -125,30 +125,32 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
               </svg>
             </div>
 
-            <div className="mt-6 -rotate-12 text-center font-display font-extrabold tracking-wide uppercase leading-none select-none">
-              <span className="inline-block text-2xl sm:text-[28px] align-top mr-1">INVALID/</span>
-              <span className="inline-block text-2xl sm:text-[28px] mt-3">NOT FOUND</span>
+            <div className="mt-4 sm:mt-6 -rotate-12 text-center font-display font-extrabold tracking-wide uppercase leading-none select-none">
+              <span className="inline-block text-xl sm:text-3xl align-top mr-1">INVALID/</span>
+              <span className="inline-block text-xl sm:text-3xl mt-2.5">NOT FOUND</span>
             </div>
           </div>
 
-          <p className="text-center text-[11px] leading-snug text-white/95 font-medium">
+          <p className="text-center text-[11px] sm:text-xs leading-snug text-white/95 font-medium max-w-lg mx-auto">
             &ldquo;Verify that the URL in your browser is{" "}
             <span className="font-mono">{siteHost}/verify/&lt;UID&gt;</span>. If details do not
             match the printed letterpad, treat the document as invalid.&rdquo;
           </p>
         </div>
 
-        <p className="mt-4 text-center text-sm font-bold text-[#1a1b21]">
-          Verified live • Confirm details match the paper.
-        </p>
+        <div className="shrink-0 pt-2.5 sm:pt-3.5">
+          <p className="text-center text-xs sm:text-sm font-bold text-[#1a1b21]">
+            Verified live • Confirm details match the paper.
+          </p>
 
-        <div className="mt-4 flex justify-center">
-          <Link
-            href="/verify"
-            className="h-11 px-8 rounded-full bg-[#e5e9f0] hover:bg-[#d8dee8] text-[#1a1b21] text-sm font-bold inline-flex items-center justify-center transition-colors"
-          >
-            Verify Another ID
-          </Link>
+          <div className="mt-2.5 sm:mt-3 flex justify-center">
+            <Link
+              href="/verify"
+              className="h-10 sm:h-11 px-8 rounded-full bg-[#e5e9f0] hover:bg-[#d8dee8] text-[#1a1b21] text-xs sm:text-sm font-bold inline-flex items-center justify-center transition-colors"
+            >
+              Verify Another ID
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -157,92 +159,100 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
   const statusMeta = STATUS_DISPLAY[shop.computed_status];
 
   return (
-    <div>
+    <div className="flex-1 flex flex-col">
       <div
         role="status"
         aria-label={`Certificate status: ${statusMeta.text}`}
-        className="rounded-[28px] border-2 border-[#e4c756] bg-white px-6 py-7 sm:px-8 text-[#1a1b21] shadow-[0_4px_20px_rgba(0,0,0,0.05)]"
+        className="flex-1 rounded-[24px] sm:rounded-[28px] border-2 border-[#e4c756] bg-white px-5 py-4 sm:px-8 sm:py-6 md:px-10 md:py-7 text-[#1a1b21] shadow-[0_4px_20px_rgba(0,0,0,0.05)] flex flex-col justify-between"
       >
-        <CertificateStamp status={shop.computed_status} />
+        <div className="space-y-2 sm:space-y-3">
+          <CertificateStamp status={shop.computed_status} />
 
-        <div className="mt-3 text-center">
-          <h1 className="inline-block font-display text-lg sm:text-[19px] font-bold tracking-wide uppercase text-[#1a3b8b] border-b-2 border-[#1a3b8b] pb-0.5">
-            CERTIFICATE OF AUTHENTICITY
-          </h1>
-          <p className="mt-2.5 text-sm sm:text-base font-bold text-[#1a1b21] tabular-nums">
-            Ref ID: <span className="font-mono">{shop.uid}</span>
-          </p>
+          <div className="text-center">
+            <h1 className="inline-block font-display text-base sm:text-xl md:text-2xl font-bold tracking-wide uppercase text-[#1a3b8b] border-b-2 border-[#1a3b8b] pb-0.5">
+              CERTIFICATE OF AUTHENTICITY
+            </h1>
+            <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm md:text-base font-bold text-[#1a1b21] tabular-nums">
+              Ref ID: <span className="font-mono">{shop.uid}</span>
+            </p>
+          </div>
         </div>
 
-        <dl className="mt-6 space-y-4 text-[15px] leading-snug">
+        <dl className="my-3 sm:my-4 grid grid-cols-1 md:grid-cols-2 gap-y-2 sm:gap-y-3 md:gap-x-8 md:gap-y-4 text-[13.5px] sm:text-[15px] md:text-base leading-snug">
           <div>
-            <dt className="inline font-normal text-[#1a1b21]">Shop Name: </dt>
+            <dt className="inline font-normal text-[#444651] md:text-[#1a1b21]">Shop Name: </dt>
             <dd className="inline font-bold text-[#1a1b21] break-words">{shop.shop_name}</dd>
           </div>
 
           <div>
-            <dt className="inline font-normal text-[#1a1b21]">Owner Name: </dt>
+            <dt className="inline font-normal text-[#444651] md:text-[#1a1b21]">Owner Name: </dt>
             <dd className="inline font-bold text-[#1a1b21] break-words">{shop.owner_name}</dd>
           </div>
 
-          <div>
-            <dt className="inline font-normal text-[#1a1b21]">Location: </dt>
+          <div className="md:col-span-2">
+            <dt className="inline font-normal text-[#444651] md:text-[#1a1b21]">Location: </dt>
             <dd className="inline font-bold text-[#1a1b21] break-words">{shop.ward}</dd>
             {shop.address && (
-              <dd className="mt-0.5 text-xs text-[#444651] whitespace-pre-line break-words">
+              <dd className="mt-0.5 text-xs sm:text-[13px] text-[#444651] whitespace-pre-line break-words">
                 {shop.address}
               </dd>
             )}
           </div>
 
           <div>
-            <dt className="inline font-normal text-[#1a1b21]">Date of Issue: </dt>
+            <dt className="inline font-normal text-[#444651] md:text-[#1a1b21]">Date of Issue: </dt>
             <dd className="inline font-bold text-[#1a1b21] tabular-nums">
               {formatDateCertificate(shop.issue_date)}
             </dd>
           </div>
 
           <div>
-            <dt className="inline font-normal text-[#1a1b21]">Valid Until: </dt>
+            <dt className="inline font-normal text-[#444651] md:text-[#1a1b21]">Valid Until: </dt>
             <dd className="inline font-bold text-[#1a1b21] tabular-nums">
               {formatDateCertificate(shop.valid_until)}
             </dd>
           </div>
 
-          <div>
-            <dt className="inline font-normal text-[#1a1b21]">Status: </dt>
+          <div className="md:col-span-2 pt-0.5">
+            <dt className="inline font-normal text-[#444651] md:text-[#1a1b21]">Status: </dt>
             <dd className={`inline font-extrabold tracking-wide uppercase ${statusMeta.className}`}>
               {statusMeta.text}
             </dd>
           </div>
         </dl>
 
-        <div className="mt-3 flex justify-end">
-          <div className="flex flex-col items-center">
-            <SamathiMark className="h-20 w-20" />
-            <span className="mt-1 text-sm font-bold text-[#1a1b21]">Issued by HWMS</span>
+        <div className="space-y-2 sm:space-y-3">
+          <div className="flex justify-end">
+            <div className="flex flex-col items-center">
+              <SamathiMark className="h-14 w-14 sm:h-16 sm:w-16 md:h-20 md:w-20" />
+              <span className="mt-0.5 text-xs sm:text-sm font-bold text-[#1a1b21]">
+                Issued by HWMS
+              </span>
+            </div>
           </div>
-        </div>
 
-        <p className="mt-5 text-center text-[11px] leading-snug text-[#1a1b21]/85 font-medium">
-          &ldquo;Verify that the URL in your browser is{" "}
-          <span className="font-mono">{siteHost}/verify/&lt;UID&gt;</span>. If details do not match
-          the printed letterpad, treat the document as invalid.&rdquo;
-        </p>
+          <p className="text-center text-[10.5px] sm:text-xs leading-snug text-[#1a1b21]/85 font-medium max-w-xl mx-auto">
+            &ldquo;Verify that the URL in your browser is{" "}
+            <span className="font-mono">{siteHost}/verify/&lt;UID&gt;</span>. If details do not
+            match the printed letterpad, treat the document as invalid.&rdquo;
+          </p>
+        </div>
       </div>
 
-      <p className="mt-4 text-center text-sm font-bold text-[#1a1b21]">
-        Verified live • Confirm details match the paper.
-      </p>
+      <div className="shrink-0 pt-2.5 sm:pt-3.5">
+        <p className="text-center text-xs sm:text-sm font-bold text-[#1a1b21]">
+          Verified live • Confirm details match the paper.
+        </p>
 
-      <div className="mt-4 grid grid-cols-2 gap-3.5">
-        <Link
-          href="/verify"
-          className="h-11 rounded-full bg-[#e5e9f0] hover:bg-[#d8dee8] text-[#1a1b21] text-sm font-bold inline-flex items-center justify-center transition-colors"
-        >
-          Verify Another ID
-        </Link>
-        <DownloadCertificateButton shop={shop} />
+        <div className="mt-2.5 sm:mt-3 grid grid-cols-2 gap-3 sm:gap-4 max-w-lg mx-auto w-full">
+          <Link
+            href="/verify"
+            className="h-10 sm:h-11 rounded-full bg-[#e5e9f0] hover:bg-[#d8dee8] text-[#1a1b21] text-xs sm:text-sm font-bold inline-flex items-center justify-center transition-colors"
+          >
+            Verify Another ID
+          </Link>
+          <DownloadCertificateButton shop={shop} />
+        </div>
       </div>
     </div>
   );
@@ -250,21 +260,25 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
 
 export default function VerifyPage({ params }: { params: Promise<{ uid: string }> }) {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#1a1b21]">
+    <div className="min-h-dvh flex flex-col bg-white text-[#1a1b21]">
       <VerifyHeader />
 
-      <main className="flex-1 mx-auto w-full max-w-md px-4 py-5 sm:py-7">
+      <main className="flex-1 mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-3 sm:px-6 py-2.5 sm:py-4 flex flex-col">
         <Suspense
           fallback={
-            <div className="rounded-[28px] border-2 border-[#e4c756] bg-white p-8 space-y-5 animate-pulse">
-              <div className="h-24 w-44 mx-auto rounded-xl bg-slate-100" />
-              <div className="h-6 w-3/4 mx-auto rounded bg-slate-100" />
-              <div className="space-y-3 pt-4">
+            <div className="flex-1 rounded-[24px] sm:rounded-[28px] border-2 border-[#e4c756] bg-white p-6 sm:p-8 flex flex-col justify-between animate-pulse">
+              <div className="space-y-3">
+                <div className="h-20 w-40 mx-auto rounded-xl bg-slate-100" />
+                <div className="h-6 w-2/3 mx-auto rounded bg-slate-100" />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
+                <div className="h-4 w-3/4 rounded bg-slate-100" />
                 <div className="h-4 w-2/3 rounded bg-slate-100" />
+                <div className="h-4 w-full md:col-span-2 rounded bg-slate-100" />
                 <div className="h-4 w-1/2 rounded bg-slate-100" />
-                <div className="h-4 w-3/5 rounded bg-slate-100" />
                 <div className="h-4 w-1/2 rounded bg-slate-100" />
               </div>
+              <div className="h-16 w-20 ml-auto rounded-full bg-slate-100" />
             </div>
           }
         >

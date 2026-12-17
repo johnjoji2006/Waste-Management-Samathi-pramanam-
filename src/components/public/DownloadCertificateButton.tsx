@@ -39,7 +39,7 @@ export function DownloadCertificateButton({ shop }: DownloadCertificateButtonPro
       type="button"
       onClick={handleDownload}
       disabled={generating}
-      className="h-11 w-full rounded-full bg-[#d9f39a] hover:bg-[#cce980] text-[#1a1b21] text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+      className="h-10 sm:h-11 w-full rounded-full bg-[#d9f39a] hover:bg-[#cce980] text-[#1a1b21] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
     >
       {generating && <Loader2 className="h-4 w-4 animate-spin" />}
       <span>{generating ? "Downloading..." : "Download"}</span>

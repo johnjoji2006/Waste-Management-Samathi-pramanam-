@@ -32,10 +32,10 @@ export function CertificateStamp({ status }: CertificateStampProps) {
   const cfg = STAMP_CONFIG[status];
 
   return (
-    <div className="flex justify-center py-1 select-none">
+    <div className="flex justify-center py-0.5 select-none">
       <svg
         viewBox="0 0 260 112"
-        className="w-44 sm:w-48 h-auto -rotate-12 overflow-visible"
+        className="w-32 sm:w-40 md:w-44 h-auto -rotate-12 overflow-visible"
         role="img"
         aria-label={`${cfg.text} status stamp`}
       >

@@ -10,8 +10,8 @@ export function VerifyHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="bg-white border-b border-[#e1e4ed]/70 relative z-30">
-      <div className="mx-auto max-w-md px-4 h-16 flex items-center justify-between gap-3">
+    <header className="bg-white border-b border-[#e1e4ed]/70 relative z-30 shrink-0">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2.5 min-w-0">
           <SamathiMark className="h-9 w-9 shrink-0" />
           <div className="leading-tight min-w-0">
