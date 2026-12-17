@@ -178,7 +178,7 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
           </div>
         </div>
 
-        <dl className="my-3 sm:my-4 grid grid-cols-1 md:grid-cols-2 gap-y-2 sm:gap-y-3 md:gap-x-8 md:gap-y-4 text-[13.5px] sm:text-[15px] md:text-base leading-snug">
+        <dl className="mx-auto w-full max-w-4xl my-3 sm:my-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-2 sm:gap-y-3.5 sm:gap-x-8 lg:gap-x-10 lg:gap-y-5 text-[13.5px] sm:text-base lg:text-[17px] leading-snug">
           <div>
             <dt className="inline font-normal text-[#444651] md:text-[#1a1b21]">Shop Name: </dt>
             <dd className="inline font-bold text-[#1a1b21] break-words">{shop.shop_name}</dd>
@@ -189,7 +189,7 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
             <dd className="inline font-bold text-[#1a1b21] break-words">{shop.owner_name}</dd>
           </div>
 
-          <div className="md:col-span-2">
+          <div>
             <dt className="inline font-normal text-[#444651] md:text-[#1a1b21]">Location: </dt>
             <dd className="inline font-bold text-[#1a1b21] break-words">{shop.ward}</dd>
             {shop.address && (
@@ -213,7 +213,7 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
             </dd>
           </div>
 
-          <div className="md:col-span-2 pt-0.5">
+          <div>
             <dt className="inline font-normal text-[#444651] md:text-[#1a1b21]">Status: </dt>
             <dd className={`inline font-extrabold tracking-wide uppercase ${statusMeta.className}`}>
               {statusMeta.text}
@@ -263,7 +263,7 @@ export default function VerifyPage({ params }: { params: Promise<{ uid: string }
     <div className="min-h-dvh flex flex-col bg-white text-[#1a1b21]">
       <VerifyHeader />
 
-      <main className="flex-1 mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl px-3 sm:px-6 py-2.5 sm:py-4 flex flex-col">
+      <main className="flex-1 w-full px-3 sm:px-6 lg:px-8 py-2.5 sm:py-4 flex flex-col">
         <Suspense
           fallback={
             <div className="flex-1 rounded-[24px] sm:rounded-[28px] border-2 border-[#e4c756] bg-white p-6 sm:p-8 flex flex-col justify-between animate-pulse">
