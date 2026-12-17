@@ -29,15 +29,15 @@ async function DashboardShell({ children }: { children: ReactNode }) {
     <div className="min-h-screen flex flex-col bg-[#f8fafc] text-[#1a1b21]">
       <header className="border-b border-[#e1e4ed] bg-white sticky top-0 z-30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <Link href="/dashboard" className="flex items-center gap-2.5">
+          <div className="flex items-center gap-6 min-w-0">
+            <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
               <SamathiMark className="h-9 w-9 shrink-0" />
-              <div className="leading-tight">
-                <span className="block text-sm font-semibold text-[#1a3b8b]">
-                  {SAMATHI_CONFIG.appName}
+              <div className="leading-tight min-w-0">
+                <span className="block text-sm font-semibold text-[#1a3b8b] truncate">
+                  {SAMATHI_CONFIG.organizationName}
                 </span>
                 <span className="block font-mono text-[11px] text-[#444651]">
-                  {SAMATHI_CONFIG.registrationNo}
+                  Reg. No: {SAMATHI_CONFIG.registrationNo}
                 </span>
               </div>
             </Link>
