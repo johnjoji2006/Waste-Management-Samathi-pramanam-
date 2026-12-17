@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Store, PlusCircle, ShieldAlert } from "lucide-react";
-import { getPortalSessionState } from "@/lib/supabase/auth";
+import { getStaffSessionState } from "@/lib/supabase/auth";
 import { SAMATHI_CONFIG } from "@/config/samathi";
 import { SamathiMark } from "@/components/public/SamathiMark";
 import { SignOutButton } from "@/components/dashboard/SignOutButton";
@@ -14,19 +14,16 @@ export const metadata: Metadata = {
 };
 
 async function DashboardShell({ children }: { children: ReactNode }) {
-  const portal = await getPortalSessionState();
+  const auth = await getStaffSessionState();
 
-  if (portal.status === "unauthenticated") {
+  if (auth.status === "unauthenticated") {
     redirect("/login");
   }
-  if (portal.status === "shop") {
-    redirect("/shop");
-  }
-  if (portal.status === "denied") {
+  if (auth.status === "denied") {
     redirect("/login?error=denied");
   }
 
-  const { staff } = portal;
+  const { staff } = auth;
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f8fafc] text-[#1a1b21]">

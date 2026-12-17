@@ -26,7 +26,6 @@ export interface ShopRow {
   uid: string;
   shop_name: string;
   owner_name: string;
-  owner_email: string | null;
   phone: string | null;
   address: string;
   ward: string;

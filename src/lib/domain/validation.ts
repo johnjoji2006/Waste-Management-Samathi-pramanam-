@@ -25,13 +25,6 @@ export const createShopSchema = z
       .trim()
       .min(2, "Owner name must be at least 2 characters")
       .max(120, "Owner name must be 120 characters or fewer"),
-    owner_email: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .email("Enter a valid Google email address")
-      .optional()
-      .or(z.literal("")),
     phone: z.string().trim().max(20, "Phone number is too long").optional().or(z.literal("")),
     address: z
       .string()
@@ -58,13 +51,6 @@ export const updateShopSchema = z
       .trim()
       .min(2, "Owner name must be at least 2 characters")
       .max(120, "Owner name must be 120 characters or fewer"),
-    owner_email: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .email("Enter a valid Google email address")
-      .optional()
-      .or(z.literal("")),
     phone: z.string().trim().max(20, "Phone number is too long").optional().or(z.literal("")),
     address: z
       .string()
