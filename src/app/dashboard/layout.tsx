@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { Store, PlusCircle, ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "lucide-react";
 import { getStaffSessionState } from "@/lib/supabase/auth";
 import { SAMATHI_CONFIG } from "@/config/samathi";
 import { SamathiMark } from "@/components/public/SamathiMark";
@@ -42,22 +42,8 @@ async function DashboardShell({ children }: { children: ReactNode }) {
               </div>
             </Link>
 
-            <nav aria-label="Dashboard navigation" className="flex items-center gap-1">
-              <Link
-                href="/dashboard"
-                className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#444651] hover:bg-slate-100 hover:text-[#1a3b8b] transition-colors"
-              >
-                <Store className="h-4 w-4" strokeWidth={1.75} />
-                <span>Shops</span>
-              </Link>
-              <Link
-                href="/dashboard/shops/new"
-                className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium text-[#444651] hover:bg-slate-100 hover:text-[#1a3b8b] transition-colors"
-              >
-                <PlusCircle className="h-4 w-4" strokeWidth={1.75} />
-                <span>Register shop</span>
-              </Link>
-              {staff.role === "super_admin" && (
+            {staff.role === "super_admin" && (
+              <nav aria-label="Dashboard navigation" className="flex items-center gap-1">
                 <Link
                   href="/dashboard/admin"
                   className="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[#1a3b8b] bg-[#eef2ff] hover:bg-[#dbe1ff] transition-colors"
@@ -65,8 +51,8 @@ async function DashboardShell({ children }: { children: ReactNode }) {
                   <ShieldAlert className="h-4 w-4" strokeWidth={1.75} />
                   <span>Admin</span>
                 </Link>
-              )}
-            </nav>
+              </nav>
+            )}
           </div>
 
           <div className="flex items-center gap-3">

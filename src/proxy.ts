@@ -93,7 +93,16 @@ export async function proxy(request: NextRequest) {
         },
       });
 
-      await supabase.auth.getUser();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      // Skip redundant network auth.getUser() when the JWT has >60s left;
+      // Server Components still verify the session via getStaffSessionState().
+      const nowSeconds = Math.floor(Date.now() / 1000);
+      if (session && (!session.expires_at || session.expires_at - nowSeconds < 60)) {
+        await supabase.auth.getUser();
+      }
     }
   }
 

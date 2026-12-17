@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -30,10 +30,19 @@ const PAGE_SIZE = 20;
 interface ShopsDashboardClientProps {
   staffRole: StaffRole;
   initialWards: string[];
+  initialShops?: ShopWithStatus[];
+  initialTotalCount?: number;
 }
 
-export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboardClientProps) {
+export function ShopsDashboardClient({
+  staffRole,
+  initialWards,
+  initialShops,
+  initialTotalCount,
+}: ShopsDashboardClientProps) {
   const { showToast } = useToast();
+  const hasInitialData = initialShops !== undefined;
+  const skipInitialFetchRef = useRef(hasInitialData);
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -43,10 +52,10 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
   const [issueTo, setIssueTo] = useState("");
   const [page, setPage] = useState(1);
 
-  const [shops, setShops] = useState<ShopWithStatus[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
+  const [shops, setShops] = useState<ShopWithStatus[]>(initialShops ?? []);
+  const [totalCount, setTotalCount] = useState(initialTotalCount ?? 0);
   const [wards, setWards] = useState<string[]>(initialWards);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!hasInitialData);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
   const [revokeTarget, setRevokeTarget] = useState<ShopWithStatus | null>(null);
@@ -55,12 +64,13 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
   const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
+    if (search === debouncedSearch) return;
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
       setPage(1);
     }, 300);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, debouncedSearch]);
 
   const fetchShops = useCallback(async () => {
     setLoading(true);
@@ -111,25 +121,29 @@ export function ShopsDashboardClient({ staffRole, initialWards }: ShopsDashboard
       setShops(rows);
       setTotalCount(count ?? 0);
 
-      const wardSet = new Set(wards);
-      let added = false;
-      for (const r of rows) {
-        if (r.ward && !wardSet.has(r.ward)) {
-          wardSet.add(r.ward);
-          added = true;
+      setWards((prev) => {
+        const wardSet = new Set(prev);
+        let added = false;
+        for (const r of rows) {
+          if (r.ward && !wardSet.has(r.ward)) {
+            wardSet.add(r.ward);
+            added = true;
+          }
         }
-      }
-      if (added) {
-        setWards(Array.from(wardSet).sort((a, b) => a.localeCompare(b)));
-      }
+        return added ? Array.from(wardSet).sort((a, b) => a.localeCompare(b)) : prev;
+      });
     } catch (err) {
       setFetchError(err instanceof Error ? err.message : "Failed to load shops.");
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, statusFilter, wardFilter, issueFrom, issueTo, page, wards]);
+  }, [debouncedSearch, statusFilter, wardFilter, issueFrom, issueTo, page]);
 
   useEffect(() => {
+    if (skipInitialFetchRef.current) {
+      skipInitialFetchRef.current = false;
+      return;
+    }
     const timer = setTimeout(() => {
       void fetchShops();
     }, 0);

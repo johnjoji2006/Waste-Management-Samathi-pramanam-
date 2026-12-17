@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createClient } from "./server";
 import type { StaffMember } from "@/types/database";
@@ -7,7 +8,11 @@ export type AuthCheckState =
   | { status: "denied"; email: string }
   | { status: "authorized"; staff: StaffMember };
 
-export async function getStaffSessionState(): Promise<AuthCheckState> {
+/**
+ * Deduplicated per server request via React cache() so layout and page components
+ * do not repeat Supabase Auth + staff lookups on the same navigation.
+ */
+export const getStaffSessionState = cache(async (): Promise<AuthCheckState> => {
   // Always touch cookies() first so Next.js 16 Cache Components marks callers dynamic.
   await cookies();
 
@@ -38,4 +43,4 @@ export async function getStaffSessionState(): Promise<AuthCheckState> {
   }
 
   return { status: "authorized", staff: staff as StaffMember };
-}
+});
