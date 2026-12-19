@@ -210,29 +210,63 @@ export function LetterpadCanvas({
               aria-hidden="true"
             >
               <defs>
-                <pattern id="tick-h" width="12" height="8" patternUnits="userSpaceOnUse">
+                <pattern
+                  id="tick-h-top"
+                  x={24}
+                  y={24}
+                  width="12"
+                  height="8"
+                  patternUnits="userSpaceOnUse"
+                >
                   <line x1="6" y1="0" x2="10" y2="8" stroke="#8c8c8c" strokeWidth="0.5" />
                 </pattern>
-                <pattern id="tick-v" width="8" height="12" patternUnits="userSpaceOnUse">
+                <pattern
+                  id="tick-h-bottom"
+                  x={24}
+                  y={A4_HEIGHT - 32}
+                  width="12"
+                  height="8"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <line x1="6" y1="0" x2="10" y2="8" stroke="#8c8c8c" strokeWidth="0.5" />
+                </pattern>
+                <pattern
+                  id="tick-v-left"
+                  x={24}
+                  y={24}
+                  width="8"
+                  height="12"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <line x1="0" y1="6" x2="8" y2="10" stroke="#8c8c8c" strokeWidth="0.5" />
+                </pattern>
+                <pattern
+                  id="tick-v-right"
+                  x={A4_WIDTH - 32}
+                  y={24}
+                  width="8"
+                  height="12"
+                  patternUnits="userSpaceOnUse"
+                >
                   <line x1="0" y1="6" x2="8" y2="10" stroke="#8c8c8c" strokeWidth="0.5" />
                 </pattern>
               </defs>
               {/* Tick bands between 24pt outer and 32pt inner frames */}
-              <rect x={24} y={24} width={A4_WIDTH - 48} height={8} fill="url(#tick-h)" />
+              <rect x={24} y={24} width={A4_WIDTH - 48} height={8} fill="url(#tick-h-top)" />
               <rect
                 x={24}
                 y={A4_HEIGHT - 32}
                 width={A4_WIDTH - 48}
                 height={8}
-                fill="url(#tick-h)"
+                fill="url(#tick-h-bottom)"
               />
-              <rect x={24} y={24} width={8} height={A4_HEIGHT - 48} fill="url(#tick-v)" />
+              <rect x={24} y={24} width={8} height={A4_HEIGHT - 48} fill="url(#tick-v-left)" />
               <rect
                 x={A4_WIDTH - 32}
                 y={24}
                 width={8}
                 height={A4_HEIGHT - 48}
-                fill="url(#tick-v)"
+                fill="url(#tick-v-right)"
               />
               {/* Outer and inner crisp frames */}
               <rect
