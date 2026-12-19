@@ -202,18 +202,72 @@ export function LetterpadCanvas({
           }}
           className="relative bg-white shadow-[0_6px_28px_rgba(15,23,42,0.16)] overflow-hidden select-none"
         >
-          {/* Anti-copy border guide */}
+          {/* Original anti-copy double border, guilloche ticks & microtext */}
           {layout.showAntiCopyBorder && (
-            <>
-              <div
-                style={{ left: 18, top: 18, width: A4_WIDTH - 36, height: A4_HEIGHT - 36 }}
-                className="pointer-events-none absolute border border-[#475569]/60"
+            <svg
+              viewBox={`0 0 ${A4_WIDTH} ${A4_HEIGHT}`}
+              className="pointer-events-none absolute inset-0 w-full h-full"
+              aria-hidden="true"
+            >
+              <defs>
+                <pattern id="tick-h" width="12" height="8" patternUnits="userSpaceOnUse">
+                  <line x1="6" y1="0" x2="10" y2="8" stroke="#8c8c8c" strokeWidth="0.5" />
+                </pattern>
+                <pattern id="tick-v" width="8" height="12" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="6" x2="8" y2="10" stroke="#8c8c8c" strokeWidth="0.5" />
+                </pattern>
+              </defs>
+              {/* Tick bands between 24pt outer and 32pt inner frames */}
+              <rect x={24} y={24} width={A4_WIDTH - 48} height={8} fill="url(#tick-h)" />
+              <rect
+                x={24}
+                y={A4_HEIGHT - 32}
+                width={A4_WIDTH - 48}
+                height={8}
+                fill="url(#tick-h)"
               />
-              <div
-                style={{ left: 24, top: 24, width: A4_WIDTH - 48, height: A4_HEIGHT - 48 }}
-                className="pointer-events-none absolute border border-[#475569]/40"
+              <rect x={24} y={24} width={8} height={A4_HEIGHT - 48} fill="url(#tick-v)" />
+              <rect
+                x={A4_WIDTH - 32}
+                y={24}
+                width={8}
+                height={A4_HEIGHT - 48}
+                fill="url(#tick-v)"
               />
-            </>
+              {/* Outer and inner crisp frames */}
+              <rect
+                x={24}
+                y={24}
+                width={A4_WIDTH - 48}
+                height={A4_HEIGHT - 48}
+                fill="none"
+                stroke="#404040"
+                strokeWidth="1.5"
+              />
+              <rect
+                x={32}
+                y={32}
+                width={A4_WIDTH - 64}
+                height={A4_HEIGHT - 64}
+                fill="none"
+                stroke="#404040"
+                strokeWidth="0.75"
+              />
+              <text x={40} y={40} fontSize="4.8" fill="#8c8c8c" fontFamily="Helvetica, sans-serif">
+                HWMS-8K9P2X4M * PRAMANAM VERIFIED LETTERPAD * HWMS Kerala * HWMS-8K9P2X4M * PRAMANAM
+                VERIFIED LETTERPAD * HWMS Kerala
+              </text>
+              <text
+                x={40}
+                y={A4_HEIGHT - 36}
+                fontSize="4.8"
+                fill="#8c8c8c"
+                fontFamily="Helvetica, sans-serif"
+              >
+                HWMS-8K9P2X4M * PRAMANAM VERIFIED LETTERPAD * HWMS Kerala * HWMS-8K9P2X4M * PRAMANAM
+                VERIFIED LETTERPAD * HWMS Kerala
+              </text>
+            </svg>
           )}
 
           {layout.items.map((el) => {

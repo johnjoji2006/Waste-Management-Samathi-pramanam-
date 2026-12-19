@@ -134,41 +134,44 @@ function drawAntiCopyBorderAndMicrotext(
   uid: string,
   font: PDFFont
 ) {
-  const margin = 18;
-  const innerMargin = 24;
-  const borderGray = rgb(0.28, 0.28, 0.28);
+  const margin = 24;
+  const innerMargin = 32;
+  const borderGray = rgb(0.25, 0.25, 0.25);
   const subtleGray = rgb(0.55, 0.55, 0.55);
 
+  // Outer frame
   page.drawRectangle({
     x: margin,
     y: margin,
     width: width - margin * 2,
     height: height - margin * 2,
     borderColor: borderGray,
-    borderWidth: 1.25,
+    borderWidth: 1.5,
   });
 
+  // Inner frame
   page.drawRectangle({
     x: innerMargin,
     y: innerMargin,
     width: width - innerMargin * 2,
     height: height - innerMargin * 2,
     borderColor: borderGray,
-    borderWidth: 0.65,
+    borderWidth: 0.75,
   });
 
+  // Geometric anti-copy tick pattern between outer and inner frames (B/W crisp)
   const step = 12;
   for (let x = margin + 6; x <= width - margin - 6; x += step) {
     page.drawLine({
       start: { x, y: height - margin },
       end: { x: x + 4, y: height - innerMargin },
-      thickness: 0.45,
+      thickness: 0.5,
       color: subtleGray,
     });
     page.drawLine({
       start: { x, y: margin },
       end: { x: x + 4, y: innerMargin },
-      thickness: 0.45,
+      thickness: 0.5,
       color: subtleGray,
     });
   }
@@ -176,20 +179,21 @@ function drawAntiCopyBorderAndMicrotext(
     page.drawLine({
       start: { x: margin, y },
       end: { x: innerMargin, y: y + 4 },
-      thickness: 0.45,
+      thickness: 0.5,
       color: subtleGray,
     });
     page.drawLine({
       start: { x: width - margin, y },
       end: { x: width - innerMargin, y: y + 4 },
-      thickness: 0.45,
+      thickness: 0.5,
       color: subtleGray,
     });
   }
 
-  const microUnit = `${uid}  *  OFFICIAL VERIFIED LETTERPAD  *  ${SAMATHI_CONFIG.organizationShortName}  *  `;
+  // Microtext line inside top and bottom borders
+  const microUnit = `${uid}  *  PRAMANAM VERIFIED LETTERPAD  *  ${SAMATHI_CONFIG.organizationShortName}  *  `;
   const microRepeat = toWinAnsiSafe(microUnit.repeat(5));
-  const microSize = 4.6;
+  const microSize = 4.8;
   const maxMicroWidth = width - innerMargin * 2 - 16;
 
   let clippedMicro = microRepeat;
