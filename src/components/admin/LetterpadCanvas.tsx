@@ -11,6 +11,8 @@ interface LetterpadCanvasProps {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onUpdateElement: (id: string, patch: Partial<LetterpadElement>) => void;
+  onGestureStart?: () => void;
+  onGestureEnd?: () => void;
   sampleQrDataUrl: string | null;
 }
 
@@ -45,6 +47,8 @@ export function LetterpadCanvas({
   selectedId,
   onSelect,
   onUpdateElement,
+  onGestureStart,
+  onGestureEnd,
   sampleQrDataUrl,
 }: LetterpadCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -112,7 +116,10 @@ export function LetterpadCanvas({
     }
 
     function handlePointerUp() {
-      dragRef.current = null;
+      if (dragRef.current) {
+        dragRef.current = null;
+        onGestureEnd?.();
+      }
     }
 
     window.addEventListener("pointermove", handlePointerMove);
@@ -121,11 +128,12 @@ export function LetterpadCanvas({
       window.removeEventListener("pointermove", handlePointerMove);
       window.removeEventListener("pointerup", handlePointerUp);
     };
-  }, [onUpdateElement, scale]);
+  }, [onGestureEnd, onUpdateElement, scale]);
 
   function startMove(e: React.PointerEvent, el: LetterpadElement) {
     e.stopPropagation();
     onSelect(el.id);
+    onGestureStart?.();
     dragRef.current = {
       type: "move",
       id: el.id,
@@ -143,6 +151,7 @@ export function LetterpadCanvas({
   ) {
     e.stopPropagation();
     e.preventDefault();
+    onGestureStart?.();
     dragRef.current = {
       type,
       id: el.id,
@@ -159,6 +168,7 @@ export function LetterpadCanvas({
     e.preventDefault();
     const sheetRect = sheetRef.current?.getBoundingClientRect();
     if (!sheetRect) return;
+    onGestureStart?.();
     const centerClientX = sheetRect.left + (el.x + el.width / 2) * scale;
     const centerClientY = sheetRect.top + (el.y + el.height / 2) * scale;
     dragRef.current = {
