@@ -31,17 +31,6 @@ export function LetterpadSpecimen() {
             HWMS-8K9P2X4M
           </span>
         </div>
-
-        <div className="grid grid-cols-2 gap-3 text-[11px] pt-1">
-          <div>
-            <p className="text-slate-500">Establishment</p>
-            <p className="font-medium text-[#1a1b21]">Malabar Spice Traders</p>
-          </div>
-          <div>
-            <p className="text-slate-500">Valid until</p>
-            <p className="font-medium text-[#1a1b21] tabular-nums">30/11/2027</p>
-          </div>
-        </div>
       </div>
     </div>
   );
