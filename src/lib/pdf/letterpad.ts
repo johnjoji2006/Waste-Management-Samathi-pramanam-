@@ -11,12 +11,13 @@ import QRCode from "qrcode";
 import { SAMATHI_CONFIG, DEFAULT_LETTERPAD_SETTINGS, getPublicSiteUrl } from "@/config/samathi";
 import { formatDateIndian } from "@/lib/domain/status";
 import { createClient } from "@/lib/supabase/client";
+import { getCachedOrFetch } from "@/lib/cache/client-cache";
 import { A4_HEIGHT, A4_WIDTH, resolveLetterpadLayout } from "@/lib/pdf/letterpad-layout";
 import type {
   LetterpadElement,
   LetterpadLayoutConfig,
   LetterpadSettings,
-  ShopWithStatus,
+  ShopLetterpadData,
 } from "@/types/database";
 
 /**
@@ -279,7 +280,7 @@ function drawTextElement(
 function drawShopDetailsElement(
   page: PDFPage,
   el: LetterpadElement,
-  shop: ShopWithStatus,
+  shop: ShopLetterpadData,
   defaultDistrict: string,
   regularFont: PDFFont,
   boldFont: PDFFont
@@ -350,7 +351,7 @@ function drawShopDetailsElement(
 function drawValidityRowElement(
   page: PDFPage,
   el: LetterpadElement,
-  shop: ShopWithStatus,
+  shop: ShopLetterpadData,
   regularFont: PDFFont,
   boldFont: PDFFont
 ) {
@@ -442,7 +443,7 @@ async function drawQrBlockElement(
   pdfDoc: PDFDocument,
   page: PDFPage,
   el: LetterpadElement,
-  shop: ShopWithStatus,
+  shop: ShopLetterpadData,
   regularFont: PDFFont,
   monoFont: PDFFont
 ) {
@@ -507,38 +508,45 @@ async function drawQrBlockElement(
 }
 
 export async function fetchLetterpadSettings(): Promise<LetterpadSettings> {
-  try {
-    const supabase = createClient();
-    const { data, error } = await supabase
-      .from("letterpad_settings")
-      .select(
-        "phones, contact_line, heading, opening_line, closing_paragraph, pcb_consent_line, default_district, signatory_label, layout_json"
-      )
-      .eq("id", 1)
-      .maybeSingle();
+  return getCachedOrFetch(
+    "letterpad_settings",
+    async () => {
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase
+          .from("letterpad_settings")
+          .select(
+            "phones, contact_line, heading, opening_line, closing_paragraph, pcb_consent_line, default_district, signatory_label, layout_json"
+          )
+          .eq("id", 1)
+          .maybeSingle();
 
-    if (error || !data) {
-      return DEFAULT_LETTERPAD_SETTINGS;
-    }
+        if (error || !data) {
+          return DEFAULT_LETTERPAD_SETTINGS;
+        }
 
-    return {
-      phones: data.phones || DEFAULT_LETTERPAD_SETTINGS.phones,
-      contact_line: data.contact_line || DEFAULT_LETTERPAD_SETTINGS.contact_line,
-      heading: data.heading || DEFAULT_LETTERPAD_SETTINGS.heading,
-      opening_line: data.opening_line || DEFAULT_LETTERPAD_SETTINGS.opening_line,
-      closing_paragraph: data.closing_paragraph || DEFAULT_LETTERPAD_SETTINGS.closing_paragraph,
-      pcb_consent_line: data.pcb_consent_line || DEFAULT_LETTERPAD_SETTINGS.pcb_consent_line,
-      default_district: data.default_district || DEFAULT_LETTERPAD_SETTINGS.default_district,
-      signatory_label: data.signatory_label || DEFAULT_LETTERPAD_SETTINGS.signatory_label,
-      layout_json: (data.layout_json as LetterpadLayoutConfig | null) ?? null,
-    };
-  } catch {
-    return DEFAULT_LETTERPAD_SETTINGS;
-  }
+        return {
+          phones: data.phones || DEFAULT_LETTERPAD_SETTINGS.phones,
+          contact_line: data.contact_line || DEFAULT_LETTERPAD_SETTINGS.contact_line,
+          heading: data.heading || DEFAULT_LETTERPAD_SETTINGS.heading,
+          opening_line: data.opening_line || DEFAULT_LETTERPAD_SETTINGS.opening_line,
+          closing_paragraph:
+            data.closing_paragraph || DEFAULT_LETTERPAD_SETTINGS.closing_paragraph,
+          pcb_consent_line: data.pcb_consent_line || DEFAULT_LETTERPAD_SETTINGS.pcb_consent_line,
+          default_district: data.default_district || DEFAULT_LETTERPAD_SETTINGS.default_district,
+          signatory_label: data.signatory_label || DEFAULT_LETTERPAD_SETTINGS.signatory_label,
+          layout_json: (data.layout_json as LetterpadLayoutConfig | null) ?? null,
+        };
+      } catch {
+        return DEFAULT_LETTERPAD_SETTINGS;
+      }
+    },
+    5 * 60_000
+  );
 }
 
 export async function generateShopLetterpadPdf(
-  shop: ShopWithStatus,
+  shop: ShopLetterpadData,
   templateOverrides?: Partial<LetterpadSettings>
 ): Promise<Uint8Array> {
   if (shop.status === "revoked" || shop.computed_status === "revoked") {

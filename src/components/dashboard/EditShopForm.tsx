@@ -5,22 +5,24 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Lock, ExternalLink, ShieldBan, RotateCcw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { SHOP_DETAIL_COLUMNS } from "@/lib/supabase/queries";
+import { invalidateCache } from "@/lib/cache/client-cache";
 import { formatDateIndian } from "@/lib/domain/status";
-import type { ShopWithStatus, StaffRole } from "@/types/database";
+import type { ShopDetailItem, StaffRole } from "@/types/database";
 import { StatusBadge } from "@/components/public/StatusBadge";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { DownloadLetterpadButton } from "@/components/pdf/DownloadLetterpadButton";
 import { useToast } from "@/components/ui/ToastProvider";
 
 interface EditShopFormProps {
-  shop: ShopWithStatus;
+  shop: ShopDetailItem;
   staffRole: StaffRole;
 }
 
 export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps) {
   const router = useRouter();
   const { showToast } = useToast();
-  const [shop, setShop] = useState<ShopWithStatus>(initialShop);
+  const [shop, setShop] = useState<ShopDetailItem>(initialShop);
   const [revokeOpen, setRevokeOpen] = useState(false);
   const [reinstateOpen, setReinstateOpen] = useState(false);
   const [statusLoading, setStatusLoading] = useState(false);
@@ -42,11 +44,13 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
 
       const { data: refreshed } = await supabase
         .from("shops_with_status")
-        .select("*")
+        .select(SHOP_DETAIL_COLUMNS)
         .eq("id", shop.id)
         .single();
 
-      if (refreshed) setShop(refreshed as ShopWithStatus);
+      if (refreshed) setShop(refreshed as ShopDetailItem);
+      invalidateCache("shops:");
+      invalidateCache("admin:");
       showToast(`Certificate ${shop.uid} has been revoked.`, "warning");
       setRevokeOpen(false);
       router.refresh();
@@ -71,11 +75,13 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
 
       const { data: refreshed } = await supabase
         .from("shops_with_status")
-        .select("*")
+        .select(SHOP_DETAIL_COLUMNS)
         .eq("id", shop.id)
         .single();
 
-      if (refreshed) setShop(refreshed as ShopWithStatus);
+      if (refreshed) setShop(refreshed as ShopDetailItem);
+      invalidateCache("shops:");
+      invalidateCache("admin:");
       showToast(`Certificate ${shop.uid} reinstated.`, "success");
       setReinstateOpen(false);
       router.refresh();

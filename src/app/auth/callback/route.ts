@@ -9,6 +9,18 @@ function sanitizeNextPath(rawNext: string | null): string {
   return rawNext;
 }
 
+function getCanonicalOrigin(request: NextRequest): string {
+  const url = new URL(request.url);
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https";
+
+  if (forwardedHost && process.env.NODE_ENV !== "development") {
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+
+  return url.origin;
+}
+
 function redirectOauthError(origin: string, reason: string) {
   const safeReason = reason.replace(/[\r\n]+/g, " ").slice(0, 180);
   return NextResponse.redirect(
@@ -17,7 +29,8 @@ function redirectOauthError(origin: string, reason: string) {
 }
 
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const origin = getCanonicalOrigin(request);
   const code = searchParams.get("code");
   const oauthError = searchParams.get("error");
   const oauthErrorDesc = searchParams.get("error_description");

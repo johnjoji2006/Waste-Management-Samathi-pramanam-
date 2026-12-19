@@ -46,6 +46,30 @@ export interface ShopWithStatus extends ShopRow {
   computed_status: ComputedShopStatus;
 }
 
+export type ShopLetterpadData = Pick<
+  ShopWithStatus,
+  | "id"
+  | "uid"
+  | "shop_name"
+  | "owner_name"
+  | "address"
+  | "ward"
+  | "district"
+  | "issue_date"
+  | "valid_until"
+  | "status"
+  | "computed_status"
+>;
+
+export type ShopListItem = ShopLetterpadData & Pick<ShopWithStatus, "scan_count">;
+
+export type ShopDetailItem = Omit<ShopWithStatus, "updated_at">;
+
+export type RevocationShopItem = Pick<
+  ShopWithStatus,
+  "id" | "uid" | "shop_name" | "ward" | "status" | "computed_status" | "revoked_reason"
+>;
+
 export interface PublicVerifiedShop {
   uid: string;
   shop_name: string;

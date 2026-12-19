@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Search,
@@ -15,21 +16,97 @@ import {
   FileSpreadsheet,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { SHOP_LIST_COLUMNS } from "@/lib/supabase/queries";
+import { getCachedOrFetch, invalidateCache, setCacheValue } from "@/lib/cache/client-cache";
 import { formatDateIndian } from "@/lib/domain/status";
-import type { ComputedShopStatus, ShopWithStatus, StaffRole } from "@/types/database";
+import type { ComputedShopStatus, ShopListItem, StaffRole } from "@/types/database";
 import { StatusBadge } from "@/components/public/StatusBadge";
 import { DownloadLetterpadButton } from "@/components/pdf/DownloadLetterpadButton";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { ExportCsvModal } from "./ExportCsvModal";
 import { MonthlyBackupBanner } from "./MonthlyBackupBanner";
 import { useToast } from "@/components/ui/ToastProvider";
 
+const ExportCsvModal = dynamic(
+  () => import("./ExportCsvModal").then((mod) => mod.ExportCsvModal),
+  { ssr: false }
+);
+
 const PAGE_SIZE = 20;
+
+interface ShopTableRowProps {
+  shop: ShopListItem;
+  staffRole: StaffRole;
+  onRevoke: (shop: ShopListItem) => void;
+  onReinstate: (shop: ShopListItem) => void;
+}
+
+const ShopTableRow = memo(function ShopTableRow({
+  shop,
+  staffRole,
+  onRevoke,
+  onReinstate,
+}: ShopTableRowProps) {
+  return (
+    <tr className="hover:bg-[#f8fafc]/60 transition-colors">
+      <td className="px-4 py-3 whitespace-nowrap">
+        <Link
+          href={`/dashboard/shops/${shop.id}`}
+          className="font-mono font-medium text-[#1a3b8b] hover:underline tabular-nums"
+        >
+          {shop.uid}
+        </Link>
+      </td>
+      <td className="px-4 py-3 min-w-[200px]">
+        <p className="font-medium text-[#171c1a]">{shop.shop_name}</p>
+        <p className="text-xs text-[#69726d]">{shop.owner_name}</p>
+      </td>
+      <td className="px-4 py-3 text-[#4a524e] whitespace-nowrap">
+        {shop.ward}
+        {shop.district ? `, ${shop.district}` : ""}
+      </td>
+      <td className="px-4 py-3 whitespace-nowrap text-xs text-[#4a524e] tabular-nums">
+        <p>Issued {formatDateIndian(shop.issue_date)}</p>
+        <p className="font-medium text-[#171c1a]">Until {formatDateIndian(shop.valid_until)}</p>
+      </td>
+      <td className="px-4 py-3 whitespace-nowrap">
+        <StatusBadge status={shop.computed_status} label={shop.computed_status} />
+      </td>
+      <td className="px-4 py-3 text-right font-mono text-[#4a524e] tabular-nums">
+        {shop.scan_count}
+      </td>
+      <td className="px-4 py-3 whitespace-nowrap">
+        <div className="flex items-center justify-end gap-2">
+          <DownloadLetterpadButton shop={shop} compact />
+          {staffRole === "super_admin" && shop.status === "active" && (
+            <button
+              type="button"
+              onClick={() => onRevoke(shop)}
+              title="Revoke certificate"
+              className="h-9 inline-flex items-center justify-center rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] px-2.5 text-xs font-medium text-[#991b1b] hover:bg-[#fee2e2] transition-colors cursor-pointer"
+            >
+              <ShieldBan className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </button>
+          )}
+          {staffRole === "super_admin" && shop.status === "revoked" && (
+            <button
+              type="button"
+              onClick={() => onReinstate(shop)}
+              title="Reinstate certificate"
+              className="h-9 inline-flex items-center justify-center rounded-lg border border-[#16a34a]/25 bg-[#16a34a]/10 px-2.5 text-xs font-medium text-[#146c38] hover:bg-[#16a34a]/20 transition-colors cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </button>
+          )}
+        </div>
+      </td>
+    </tr>
+  );
+});
 
 interface ShopsDashboardClientProps {
   staffRole: StaffRole;
   initialWards: string[];
-  initialShops?: ShopWithStatus[];
+  initialShops?: ShopListItem[];
   initialTotalCount?: number;
 }
 
@@ -51,14 +128,14 @@ export function ShopsDashboardClient({
   const [issueTo, setIssueTo] = useState("");
   const [page, setPage] = useState(1);
 
-  const [shops, setShops] = useState<ShopWithStatus[]>(initialShops ?? []);
+  const [shops, setShops] = useState<ShopListItem[]>(initialShops ?? []);
   const [totalCount, setTotalCount] = useState(initialTotalCount ?? 0);
   const [wards, setWards] = useState<string[]>(initialWards);
   const [loading, setLoading] = useState(!hasInitialData);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
-  const [revokeTarget, setRevokeTarget] = useState<ShopWithStatus | null>(null);
-  const [reinstateTarget, setReinstateTarget] = useState<ShopWithStatus | null>(null);
+  const [revokeTarget, setRevokeTarget] = useState<ShopListItem | null>(null);
+  const [reinstateTarget, setReinstateTarget] = useState<ShopListItem | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
 
@@ -71,54 +148,73 @@ export function ShopsDashboardClient({
     return () => clearTimeout(timer);
   }, [search, debouncedSearch]);
 
+  useEffect(() => {
+    if (hasInitialData && initialShops) {
+      setCacheValue(
+        "shops::::::1",
+        { rows: initialShops, count: initialTotalCount ?? 0 },
+        30_000
+      );
+    }
+  }, [hasInitialData, initialShops, initialTotalCount]);
+
   const fetchShops = useCallback(async () => {
+    const cacheKey = `shops:${debouncedSearch.trim()}:${statusFilter}:${wardFilter}:${issueFrom}:${issueTo}:${page}`;
     setLoading(true);
     setFetchError(null);
     try {
-      const supabase = createClient();
-      let query = supabase
-        .from("shops_with_status")
-        .select("*", { count: "exact" })
-        .order("created_at", { ascending: false });
+      const result = await getCachedOrFetch(
+        cacheKey,
+        async () => {
+          const supabase = createClient();
+          let query = supabase
+            .from("shops_with_status")
+            .select(SHOP_LIST_COLUMNS, { count: "exact" })
+            .order("created_at", { ascending: false });
 
-      if (debouncedSearch.trim()) {
-        const safeQ = debouncedSearch.trim().replace(/[,()%*]/g, " ");
-        query = query.or(
-          `shop_name.ilike.%${safeQ}%,owner_name.ilike.%${safeQ}%,uid.ilike.%${safeQ}%`
-        );
-      }
+          if (debouncedSearch.trim()) {
+            const safeQ = debouncedSearch.trim().replace(/[,()%*]/g, " ");
+            query = query.or(
+              `shop_name.ilike.%${safeQ}%,owner_name.ilike.%${safeQ}%,uid.ilike.%${safeQ}%`
+            );
+          }
 
-      if (statusFilter) {
-        query = query.eq("computed_status", statusFilter);
-      }
+          if (statusFilter) {
+            query = query.eq("computed_status", statusFilter);
+          }
 
-      if (wardFilter) {
-        query = query.eq("ward", wardFilter);
-      }
+          if (wardFilter) {
+            query = query.eq("ward", wardFilter);
+          }
 
-      if (issueFrom) {
-        query = query.gte("issue_date", issueFrom);
-      }
+          if (issueFrom) {
+            query = query.gte("issue_date", issueFrom);
+          }
 
-      if (issueTo) {
-        query = query.lte("issue_date", issueTo);
-      }
+          if (issueTo) {
+            query = query.lte("issue_date", issueTo);
+          }
 
-      const fromIdx = (page - 1) * PAGE_SIZE;
-      const toIdx = fromIdx + PAGE_SIZE - 1;
-      query = query.range(fromIdx, toIdx);
+          const fromIdx = (page - 1) * PAGE_SIZE;
+          const toIdx = fromIdx + PAGE_SIZE - 1;
+          query = query.range(fromIdx, toIdx);
 
-      const { data, count, error } = await query;
-      if (error) {
-        setFetchError(error.message);
-        setShops([]);
-        setTotalCount(0);
-        return;
-      }
+          const { data, count, error } = await query;
+          if (error) {
+            throw new Error(error.message);
+          }
 
-      const rows = (data ?? []) as ShopWithStatus[];
+          return {
+            rows: (data ?? []) as ShopListItem[],
+            count: count ?? 0,
+          };
+        },
+        30_000
+      );
+
+      const { rows, count } = result;
       setShops(rows);
-      setTotalCount(count ?? 0);
+      setTotalCount(count);
 
       setWards((prev) => {
         const wardSet = new Set(prev);
@@ -133,6 +229,8 @@ export function ShopsDashboardClient({
       });
     } catch (err) {
       setFetchError(err instanceof Error ? err.message : "Failed to load shops.");
+      setShops([]);
+      setTotalCount(0);
     } finally {
       setLoading(false);
     }
@@ -172,6 +270,8 @@ export function ShopsDashboardClient({
         showToast(error.message || "Failed to revoke shop.", "error");
         return;
       }
+      invalidateCache("shops:");
+      invalidateCache("admin:");
       showToast(`Revoked ${revokeTarget.uid}`, "warning");
       setRevokeTarget(null);
       await fetchShops();
@@ -193,6 +293,8 @@ export function ShopsDashboardClient({
         showToast(error.message || "Failed to reinstate shop.", "error");
         return;
       }
+      invalidateCache("shops:");
+      invalidateCache("admin:");
       showToast(`Reinstated ${reinstateTarget.uid}`, "success");
       setReinstateTarget(null);
       await fetchShops();
@@ -420,61 +522,13 @@ export function ShopsDashboardClient({
               </thead>
               <tbody className="divide-y divide-[#171c1a]/8 text-sm">
                 {shops.map((shop) => (
-                  <tr key={shop.id} className="hover:bg-[#f8fafc]/60 transition-colors">
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <Link
-                        href={`/dashboard/shops/${shop.id}`}
-                        className="font-mono font-medium text-[#1a3b8b] hover:underline tabular-nums"
-                      >
-                        {shop.uid}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3 min-w-[200px]">
-                      <p className="font-medium text-[#171c1a]">{shop.shop_name}</p>
-                      <p className="text-xs text-[#69726d]">{shop.owner_name}</p>
-                    </td>
-                    <td className="px-4 py-3 text-[#4a524e] whitespace-nowrap">
-                      {shop.ward}
-                      {shop.district ? `, ${shop.district}` : ""}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-xs text-[#4a524e] tabular-nums">
-                      <p>Issued {formatDateIndian(shop.issue_date)}</p>
-                      <p className="font-medium text-[#171c1a]">
-                        Until {formatDateIndian(shop.valid_until)}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <StatusBadge status={shop.computed_status} label={shop.computed_status} />
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono text-[#4a524e] tabular-nums">
-                      {shop.scan_count}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <div className="flex items-center justify-end gap-2">
-                        <DownloadLetterpadButton shop={shop} compact />
-                        {staffRole === "super_admin" && shop.status === "active" && (
-                          <button
-                            type="button"
-                            onClick={() => setRevokeTarget(shop)}
-                            title="Revoke certificate"
-                            className="h-9 inline-flex items-center justify-center rounded-lg border border-[#dc2626]/25 bg-[#fef2f2] px-2.5 text-xs font-medium text-[#991b1b] hover:bg-[#fee2e2] transition-colors cursor-pointer"
-                          >
-                            <ShieldBan className="h-3.5 w-3.5" strokeWidth={1.5} />
-                          </button>
-                        )}
-                        {staffRole === "super_admin" && shop.status === "revoked" && (
-                          <button
-                            type="button"
-                            onClick={() => setReinstateTarget(shop)}
-                            title="Reinstate certificate"
-                            className="h-9 inline-flex items-center justify-center rounded-lg border border-[#16a34a]/25 bg-[#16a34a]/10 px-2.5 text-xs font-medium text-[#146c38] hover:bg-[#16a34a]/20 transition-colors cursor-pointer"
-                          >
-                            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
+                  <ShopTableRow
+                    key={shop.id}
+                    shop={shop}
+                    staffRole={staffRole}
+                    onRevoke={setRevokeTarget}
+                    onReinstate={setReinstateTarget}
+                  />
                 ))}
               </tbody>
             </table>
@@ -539,7 +593,9 @@ export function ShopsDashboardClient({
         onConfirm={handleConfirmReinstate}
       />
 
-      <ExportCsvModal open={exportOpen} wards={wards} onClose={() => setExportOpen(false)} />
+      {exportOpen && (
+        <ExportCsvModal open={exportOpen} wards={wards} onClose={() => setExportOpen(false)} />
+      )}
     </div>
   );
 }

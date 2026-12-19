@@ -26,6 +26,7 @@ import {
   Upload,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { invalidateCache } from "@/lib/cache/client-cache";
 import { DEFAULT_LETTERPAD_SETTINGS } from "@/config/samathi";
 import { generateShopLetterpadPdf } from "@/lib/pdf/letterpad";
 import {
@@ -431,6 +432,7 @@ export function LetterpadSettingsTab() {
         return;
       }
 
+      invalidateCache("letterpad_settings");
       setSavedSnapshot(snapshotToSave);
       showToast("Saved letterpad design for all staff PDF downloads.", "success");
     } finally {

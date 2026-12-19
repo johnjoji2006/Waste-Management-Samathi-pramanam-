@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
-import jsQR from "jsqr";
 import { QrCode, Camera, ImageUp, X, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { extractUidFromQrPayload } from "@/lib/domain/uid";
 
@@ -95,14 +94,17 @@ export function QrScannerButton({
       }
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: "environment" },
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-          },
-          audio: false,
-        });
+        const [{ default: jsQR }, stream] = await Promise.all([
+          import("jsqr"),
+          navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            },
+            audio: false,
+          }),
+        ]);
 
         if (cancelled) {
           stream.getTracks().forEach((t) => t.stop());
@@ -195,7 +197,7 @@ export function QrScannerButton({
     const imgUrl = URL.createObjectURL(file);
     const img = new Image();
 
-    img.onload = () => {
+    img.onload = async () => {
       try {
         const canvas = document.createElement("canvas");
         const maxDim = 1600;
@@ -209,6 +211,7 @@ export function QrScannerButton({
         }
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const { default: jsQR } = await import("jsqr");
         const code = jsQR(imageData.data, imageData.width, imageData.height, {
           inversionAttempts: "attemptBoth",
         });

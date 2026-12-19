@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Download, Loader2, X, FileSpreadsheet } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { SHOP_EXPORT_COLUMNS } from "@/lib/supabase/queries";
 import { buildShopsCsv } from "@/lib/csv/export";
 import { downloadShopsExcel } from "@/lib/excel/export";
 import { KERALA_DISTRICTS } from "@/lib/domain/kerala-districts";
@@ -74,7 +75,7 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
       while (true) {
         let query = supabase
           .from("shops_with_status")
-          .select("*")
+          .select(SHOP_EXPORT_COLUMNS)
           .order("issue_date", { ascending: false })
           .order("created_at", { ascending: false })
           .range(offset, offset + batchSize - 1);

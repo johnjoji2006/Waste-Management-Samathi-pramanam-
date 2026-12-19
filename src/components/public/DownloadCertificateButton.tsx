@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { generateVerificationCertificatePdf } from "@/lib/pdf/verification-certificate";
 import { useToast } from "@/components/ui/ToastProvider";
 import type { PublicVerifiedShop } from "@/types/database";
 
@@ -17,6 +16,9 @@ export function DownloadCertificateButton({ shop }: DownloadCertificateButtonPro
   async function handleDownload() {
     setGenerating(true);
     try {
+      const { generateVerificationCertificatePdf } = await import(
+        "@/lib/pdf/verification-certificate"
+      );
       const pdfBytes = await generateVerificationCertificatePdf(shop);
       const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);

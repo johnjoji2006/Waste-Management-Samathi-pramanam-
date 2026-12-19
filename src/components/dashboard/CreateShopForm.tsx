@@ -7,6 +7,7 @@ import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Save, ArrowLeft, Info } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { invalidateCache } from "@/lib/cache/client-cache";
 import { createShopSchema, type CreateShopInput } from "@/lib/domain/validation";
 import { addDaysIsoDate, getTodayInIst } from "@/lib/domain/status";
 import { SAMATHI_CONFIG } from "@/config/samathi";
@@ -82,6 +83,8 @@ export function CreateShopForm({
         return;
       }
 
+      invalidateCache("shops:");
+      invalidateCache("admin:");
       showToast(`Registered shop with Reference ID ${data.uid}`, "success");
       router.push(`/dashboard/shops/${data.id}`);
       router.refresh();

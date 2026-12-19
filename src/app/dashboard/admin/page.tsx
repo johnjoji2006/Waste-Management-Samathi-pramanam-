@@ -34,38 +34,59 @@ export default async function AdminPage() {
   }
 
   const supabase = await createClient();
-  const [totalRes, activeRes, expiredRes, revokedRes, scansRes] = await Promise.all([
-    supabase.from("shops_with_status").select("id", { count: "exact", head: true }),
-    supabase
-      .from("shops_with_status")
-      .select("id", { count: "exact", head: true })
-      .eq("computed_status", "active"),
-    supabase
-      .from("shops_with_status")
-      .select("id", { count: "exact", head: true })
-      .eq("computed_status", "expired"),
-    supabase
-      .from("shops_with_status")
-      .select("id", { count: "exact", head: true })
-      .eq("computed_status", "revoked"),
-    supabase.from("shops").select("scan_count"),
-  ]);
+  const statsRpc = await supabase.rpc("get_admin_dashboard_stats");
+  const statsRow = Array.isArray(statsRpc.data) ? statsRpc.data[0] : statsRpc.data;
 
-  const totalScans = (scansRes.data ?? []).reduce(
-    (sum, row) => sum + (typeof row.scan_count === "number" ? row.scan_count : 0),
-    0
-  );
+  let initialStats = {
+    totalShops: 0,
+    activeShops: 0,
+    expiredShops: 0,
+    revokedShops: 0,
+    totalScans: 0,
+  };
+
+  if (!statsRpc.error && statsRow) {
+    initialStats = {
+      totalShops: Number(statsRow.total_shops ?? 0),
+      activeShops: Number(statsRow.active_shops ?? 0),
+      expiredShops: Number(statsRow.expired_shops ?? 0),
+      revokedShops: Number(statsRow.revoked_shops ?? 0),
+      totalScans: Number(statsRow.total_scans ?? 0),
+    };
+  } else {
+    // Graceful fallback before supabase_optimizations.sql is executed
+    const [totalRes, activeRes, expiredRes, revokedRes, scansRes] = await Promise.all([
+      supabase.from("shops_with_status").select("id", { count: "exact", head: true }),
+      supabase
+        .from("shops_with_status")
+        .select("id", { count: "exact", head: true })
+        .eq("computed_status", "active"),
+      supabase
+        .from("shops_with_status")
+        .select("id", { count: "exact", head: true })
+        .eq("computed_status", "expired"),
+      supabase
+        .from("shops_with_status")
+        .select("id", { count: "exact", head: true })
+        .eq("computed_status", "revoked"),
+      supabase.from("shops").select("scan_count").gt("scan_count", 0),
+    ]);
+
+    const totalScans = (scansRes.data ?? []).reduce(
+      (sum, row) => sum + (typeof row.scan_count === "number" ? row.scan_count : 0),
+      0
+    );
+
+    initialStats = {
+      totalShops: totalRes.count ?? 0,
+      activeShops: activeRes.count ?? 0,
+      expiredShops: expiredRes.count ?? 0,
+      revokedShops: revokedRes.count ?? 0,
+      totalScans,
+    };
+  }
 
   return (
-    <AdminDashboardClient
-      currentAdminEmail={auth.staff.email}
-      initialStats={{
-        totalShops: totalRes.count ?? 0,
-        activeShops: activeRes.count ?? 0,
-        expiredShops: expiredRes.count ?? 0,
-        revokedShops: revokedRes.count ?? 0,
-        totalScans,
-      }}
-    />
+    <AdminDashboardClient currentAdminEmail={auth.staff.email} initialStats={initialStats} />
   );
 }

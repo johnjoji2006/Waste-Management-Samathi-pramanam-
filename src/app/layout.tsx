@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Instrument_Sans, Red_Hat_Text, Red_Hat_Mono } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import { AuthProvider } from "@/components/providers/AuthProvider";
 import { SAMATHI_CONFIG } from "@/config/samathi";
 
 const instrumentSans = Instrument_Sans({
@@ -32,7 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${instrumentSans.variable} ${redHatText.variable} ${redHatMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#f8fafc] text-[#1a1b21]">
-        <ToastProvider>{children}</ToastProvider>
+        <AuthProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { LogIn, Loader2 } from "lucide-react";
 
@@ -15,8 +16,13 @@ export function GoogleSignInButton({
   nextPath = "/dashboard",
   forceSignOutOnMount = false,
 }: GoogleSignInButtonProps) {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    router.prefetch(nextPath);
+  }, [router, nextPath]);
 
   useEffect(() => {
     if (!forceSignOutOnMount) return;
@@ -62,14 +68,14 @@ export function GoogleSignInButton({
         type="button"
         onClick={handleGoogleLogin}
         disabled={loading}
-        className="w-full h-11 flex items-center justify-center gap-2.5 rounded-xl bg-[#1a3b8b] px-4 text-sm font-semibold text-white hover:bg-[#112966] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a3b8b] disabled:opacity-60 transition-colors duration-150 cursor-pointer"
+        className="w-full h-11 flex items-center justify-center gap-2.5 rounded-xl bg-[#1a3b8b] px-4 text-sm font-semibold text-white hover:bg-[#112966] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1a3b8b] disabled:opacity-70 transition-colors duration-150 cursor-pointer"
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
         ) : (
           <LogIn className="h-4 w-4" strokeWidth={1.75} />
         )}
-        <span>{loading ? "Redirecting to Google..." : label}</span>
+        <span>{loading ? "Connecting to Google..." : label}</span>
       </button>
 
       {error && (

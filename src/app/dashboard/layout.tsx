@@ -7,6 +7,7 @@ import { getStaffSessionState } from "@/lib/supabase/auth";
 import { SAMATHI_CONFIG } from "@/config/samathi";
 import { SamathiMark } from "@/components/public/SamathiMark";
 import { SignOutButton } from "@/components/dashboard/SignOutButton";
+import { StaffProvider } from "@/components/providers/AuthProvider";
 
 export const metadata: Metadata = {
   title: `Staff Dashboard | ${SAMATHI_CONFIG.organizationName}`,
@@ -67,7 +68,9 @@ async function DashboardShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-6 sm:py-8">{children}</main>
+      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-6 sm:py-8">
+        <StaffProvider staff={staff}>{children}</StaffProvider>
+      </main>
     </div>
   );
 }

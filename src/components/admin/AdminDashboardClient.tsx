@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,19 +22,37 @@ import {
   FileText,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import {
+  AUDIT_LOG_COLUMNS,
+  REVOCATION_SHOP_COLUMNS,
+  STAFF_COLUMNS,
+} from "@/lib/supabase/queries";
+import { getCachedOrFetch, invalidateCache } from "@/lib/cache/client-cache";
 import { staffCreateSchema, type StaffCreateInput } from "@/lib/domain/validation";
 import { formatDateIndian } from "@/lib/domain/status";
 import type {
   AuditAction,
   AuditLogEntry,
+  RevocationShopItem,
   ScanAnomalyRow,
-  ShopWithStatus,
   StaffMember,
 } from "@/types/database";
 import { StatusBadge } from "@/components/public/StatusBadge";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
-import { LetterpadSettingsTab } from "@/components/admin/LetterpadSettingsTab";
 import { useToast } from "@/components/ui/ToastProvider";
+
+const LetterpadSettingsTab = dynamic(
+  () =>
+    import("@/components/admin/LetterpadSettingsTab").then(
+      (mod) => mod.LetterpadSettingsTab
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[520px] rounded-xl border border-[#171c1a]/10 bg-white animate-pulse" />
+    ),
+  }
+);
 
 type AdminTab = "staff" | "revocations" | "audit" | "analytics" | "letterpad";
 
@@ -65,10 +84,11 @@ export function AdminDashboardClient({
   const [staffBusy, setStaffBusy] = useState(false);
 
   const [shopQuery, setShopQuery] = useState("");
-  const [revocationShops, setRevocationShops] = useState<ShopWithStatus[]>([]);
+  const [debouncedShopQuery, setDebouncedShopQuery] = useState("");
+  const [revocationShops, setRevocationShops] = useState<RevocationShopItem[]>([]);
   const [revocationLoading, setRevocationLoading] = useState(false);
-  const [revokeTarget, setRevokeTarget] = useState<ShopWithStatus | null>(null);
-  const [reinstateTarget, setReinstateTarget] = useState<ShopWithStatus | null>(null);
+  const [revokeTarget, setRevokeTarget] = useState<RevocationShopItem | null>(null);
+  const [reinstateTarget, setReinstateTarget] = useState<RevocationShopItem | null>(null);
   const [statusBusy, setStatusBusy] = useState(false);
 
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
@@ -76,6 +96,7 @@ export function AdminDashboardClient({
   const [auditPage, setAuditPage] = useState(1);
   const [auditAction, setAuditAction] = useState<"" | AuditAction>("");
   const [auditActor, setAuditActor] = useState("");
+  const [debouncedAuditActor, setDebouncedAuditActor] = useState("");
   const [auditFrom, setAuditFrom] = useState("");
   const [auditTo, setAuditTo] = useState("");
   const [auditLoading, setAuditLoading] = useState(false);
@@ -104,102 +125,155 @@ export function AdminDashboardClient({
   const loadStaff = useCallback(async () => {
     setStaffLoading(true);
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase
-        .from("staff")
-        .select("*")
-        .order("created_at", { ascending: true });
-      if (error) {
-        showToast(error.message, "error");
-        return;
-      }
-      setStaffList((data ?? []) as StaffMember[]);
+      const data = await getCachedOrFetch(
+        "admin:staff",
+        async () => {
+          const supabase = createClient();
+          const { data: rows, error } = await supabase
+            .from("staff")
+            .select(STAFF_COLUMNS)
+            .order("created_at", { ascending: true })
+            .limit(200);
+          if (error) {
+            throw new Error(error.message);
+          }
+          return (rows ?? []) as StaffMember[];
+        },
+        60_000
+      );
+      setStaffList(data);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to load staff.", "error");
     } finally {
       setStaffLoading(false);
     }
   }, [showToast]);
 
+  useEffect(() => {
+    if (shopQuery === debouncedShopQuery) return;
+    const t = setTimeout(() => setDebouncedShopQuery(shopQuery), 250);
+    return () => clearTimeout(t);
+  }, [shopQuery, debouncedShopQuery]);
+
+  useEffect(() => {
+    if (auditActor === debouncedAuditActor) return;
+    const t = setTimeout(() => setDebouncedAuditActor(auditActor), 250);
+    return () => clearTimeout(t);
+  }, [auditActor, debouncedAuditActor]);
+
   const loadRevocationShops = useCallback(async () => {
+    const trimmedQ = debouncedShopQuery.trim();
+    const cacheKey = `admin:revocations:${trimmedQ}`;
     setRevocationLoading(true);
     try {
-      const supabase = createClient();
-      let query = supabase
-        .from("shops_with_status")
-        .select("*")
-        .order("updated_at", { ascending: false })
-        .limit(40);
+      const data = await getCachedOrFetch(
+        cacheKey,
+        async () => {
+          const supabase = createClient();
+          let query = supabase
+            .from("shops_with_status")
+            .select(REVOCATION_SHOP_COLUMNS)
+            .order("updated_at", { ascending: false })
+            .limit(40);
 
-      if (shopQuery.trim()) {
-        const safeQ = shopQuery.trim().replace(/[,()%*]/g, " ");
-        query = query.or(
-          `uid.ilike.%${safeQ}%,shop_name.ilike.%${safeQ}%,owner_name.ilike.%${safeQ}%`
-        );
-      } else {
-        query = query.eq("status", "revoked");
-      }
+          if (trimmedQ) {
+            const safeQ = trimmedQ.replace(/[,()%*]/g, " ");
+            query = query.or(
+              `uid.ilike.%${safeQ}%,shop_name.ilike.%${safeQ}%,owner_name.ilike.%${safeQ}%`
+            );
+          } else {
+            query = query.eq("status", "revoked");
+          }
 
-      const { data, error } = await query;
-      if (error) {
-        showToast(error.message, "error");
-        return;
-      }
-      setRevocationShops((data ?? []) as ShopWithStatus[]);
+          const { data: rows, error } = await query;
+          if (error) {
+            throw new Error(error.message);
+          }
+          return (rows ?? []) as RevocationShopItem[];
+        },
+        30_000
+      );
+      setRevocationShops(data);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to load shops.", "error");
     } finally {
       setRevocationLoading(false);
     }
-  }, [shopQuery, showToast]);
+  }, [debouncedShopQuery, showToast]);
 
   const loadAuditLogs = useCallback(async () => {
+    const trimmedActor = debouncedAuditActor.trim();
+    const cacheKey = `admin:audit:${auditAction}:${trimmedActor}:${auditFrom}:${auditTo}:${auditPage}`;
     setAuditLoading(true);
     try {
-      const supabase = createClient();
-      let query = supabase
-        .from("audit_log")
-        .select("*", { count: "exact" })
-        .order("created_at", { ascending: false });
+      const result = await getCachedOrFetch(
+        cacheKey,
+        async () => {
+          const supabase = createClient();
+          let query = supabase
+            .from("audit_log")
+            .select(AUDIT_LOG_COLUMNS, { count: "exact" })
+            .order("created_at", { ascending: false });
 
-      if (auditAction) {
-        query = query.eq("action", auditAction);
-      }
-      if (auditActor.trim()) {
-        query = query.ilike("actor_email", `%${auditActor.trim()}%`);
-      }
-      if (auditFrom) {
-        query = query.gte("created_at", `${auditFrom}T00:00:00+05:30`);
-      }
-      if (auditTo) {
-        query = query.lte("created_at", `${auditTo}T23:59:59+05:30`);
-      }
+          if (auditAction) {
+            query = query.eq("action", auditAction);
+          }
+          if (trimmedActor) {
+            query = query.ilike("actor_email", `%${trimmedActor}%`);
+          }
+          if (auditFrom) {
+            query = query.gte("created_at", `${auditFrom}T00:00:00+05:30`);
+          }
+          if (auditTo) {
+            query = query.lte("created_at", `${auditTo}T23:59:59+05:30`);
+          }
 
-      const fromIdx = (auditPage - 1) * AUDIT_PAGE_SIZE;
-      const toIdx = fromIdx + AUDIT_PAGE_SIZE - 1;
-      query = query.range(fromIdx, toIdx);
+          const fromIdx = (auditPage - 1) * AUDIT_PAGE_SIZE;
+          const toIdx = fromIdx + AUDIT_PAGE_SIZE - 1;
+          query = query.range(fromIdx, toIdx);
 
-      const { data, count, error } = await query;
-      if (error) {
-        showToast(error.message, "error");
-        return;
-      }
-      setAuditLogs((data ?? []) as AuditLogEntry[]);
-      setAuditTotal(count ?? 0);
+          const { data: rows, count, error } = await query;
+          if (error) {
+            throw new Error(error.message);
+          }
+          return {
+            rows: (rows ?? []) as AuditLogEntry[],
+            count: count ?? 0,
+          };
+        },
+        30_000
+      );
+      setAuditLogs(result.rows);
+      setAuditTotal(result.count);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to load audit log.", "error");
     } finally {
       setAuditLoading(false);
     }
-  }, [auditAction, auditActor, auditFrom, auditTo, auditPage, showToast]);
+  }, [auditAction, debouncedAuditActor, auditFrom, auditTo, auditPage, showToast]);
 
   const loadAnomalies = useCallback(async () => {
+    const cacheKey = `admin:anomalies:${totalThreshold}:${spike24hThreshold}`;
     setAnomaliesLoading(true);
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.rpc("get_scan_anomalies", {
-        p_total_threshold: totalThreshold,
-        p_spike_24h_threshold: spike24hThreshold,
-      });
-      if (error) {
-        showToast(error.message, "error");
-        return;
-      }
-      setAnomalies((data ?? []) as ScanAnomalyRow[]);
+      const data = await getCachedOrFetch(
+        cacheKey,
+        async () => {
+          const supabase = createClient();
+          const { data: rows, error } = await supabase.rpc("get_scan_anomalies", {
+            p_total_threshold: totalThreshold,
+            p_spike_24h_threshold: spike24hThreshold,
+          });
+          if (error) {
+            throw new Error(error.message);
+          }
+          return (rows ?? []) as ScanAnomalyRow[];
+        },
+        60_000
+      );
+      setAnomalies(data);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to load scan analytics.", "error");
     } finally {
       setAnomaliesLoading(false);
     }
@@ -227,6 +301,8 @@ export function AdminDashboardClient({
       showToast(error.message, "error");
       return;
     }
+    invalidateCache("admin:staff");
+    invalidateCache("admin:audit:");
     showToast(`Added ${values.email} to staff allowlist.`, "success");
     resetStaffForm({ email: "", full_name: "", role: "creator" });
     await loadStaff();
@@ -246,6 +322,8 @@ export function AdminDashboardClient({
       showToast(error.message, "error");
       return;
     }
+    invalidateCache("admin:staff");
+    invalidateCache("admin:audit:");
     showToast(`${member.email} is now ${!member.is_active ? "active" : "deactivated"}.`, "success");
     await loadStaff();
   }
@@ -260,6 +338,8 @@ export function AdminDashboardClient({
         showToast(error.message, "error");
         return;
       }
+      invalidateCache("admin:staff");
+      invalidateCache("admin:audit:");
       showToast(`Removed ${removeTarget.email} from allowlist.`, "warning");
       setRemoveTarget(null);
       await loadStaff();
@@ -281,6 +361,9 @@ export function AdminDashboardClient({
         showToast(error.message, "error");
         return;
       }
+      invalidateCache("admin:revocations:");
+      invalidateCache("admin:audit:");
+      invalidateCache("shops:");
       showToast(`Revoked ${revokeTarget.uid}.`, "warning");
       setRevokeTarget(null);
       await loadRevocationShops();
@@ -302,6 +385,9 @@ export function AdminDashboardClient({
         showToast(error.message, "error");
         return;
       }
+      invalidateCache("admin:revocations:");
+      invalidateCache("admin:audit:");
+      invalidateCache("shops:");
       showToast(`Reinstated ${reinstateTarget.uid}.`, "success");
       setReinstateTarget(null);
       await loadRevocationShops();
