@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Red_Hat_Text, Red_Hat_Mono } from "next/font/google";
+import { Instrument_Sans, Red_Hat_Text, Red_Hat_Mono, Fredoka } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { AuthProvider } from "@/components/providers/AuthProvider";
@@ -20,6 +20,11 @@ const redHatMono = Red_Hat_Mono({
   subsets: ["latin"],
 });
 
+const fredoka = Fredoka({
+  variable: "--font-fredoka",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: `${SAMATHI_CONFIG.organizationName} — ${SAMATHI_CONFIG.appName}`,
   description:
@@ -30,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${instrumentSans.variable} ${redHatText.variable} ${redHatMono.variable} h-full antialiased`}
+      className={`${instrumentSans.variable} ${redHatText.variable} ${redHatMono.variable} ${fredoka.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#f8fafc] text-[#1a1b21]">
         <AuthProvider>

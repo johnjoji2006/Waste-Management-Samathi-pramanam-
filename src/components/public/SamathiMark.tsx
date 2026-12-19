@@ -14,7 +14,7 @@ export function SamathiMark({
 }: SamathiMarkProps) {
   return (
     <Image
-      src="/samathi-logo.png"
+      src="/samathi-logo.webp"
       alt="Hygiene Waste Management Samathi official seal"
       width={576}
       height={576}

@@ -14,9 +14,14 @@ export const SAMATHI_CONFIG = {
   registrationNo: "KTM/TC/379/2024",
   tagline: "Towards a Cleaner and Healthier Tomorrow",
   registrationLine: "Reg. No: KTM/TC/379/2024 • Kottayam • Kerala, India",
-  addressLine: "Municipal Trade & Sanitation Office, Kottayam, Kerala - 686001",
-  addressCardLines: ["Municipal Trade & Sanitation Office", "Kottayam District, Kerala - 686001"],
-  googleMapsUrl: "https://maps.google.com/?q=Kottayam,Kerala",
+  addressLine: "Hygiene Waste Management Samithi, Girly Tower, Star Junction, Kottayam.",
+  addressCardLines: [
+    "Hygiene Waste Management Samithi",
+    "Girly Tower, Star Junction, Kottayam",
+  ],
+  googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=9.584063,76.522069",
+  googleMapsEmbedUrl:
+    "https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s9.584063,76.522069!6i17",
   phones: ["+91 98495 16290", "+91 94953 34797", "+91 99472 31274"],
   email: "mail.hwms@gmail.com",
   verifyEmail: "mail.hwms@gmail.com",

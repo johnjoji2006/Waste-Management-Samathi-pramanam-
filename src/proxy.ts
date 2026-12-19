@@ -26,7 +26,7 @@ function applySecurityHeaders(response: NextResponse): NextResponse {
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
     connectSrc,
-    "frame-src 'self' blob:",
+    "frame-src 'self' blob: https://www.google.com https://maps.google.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

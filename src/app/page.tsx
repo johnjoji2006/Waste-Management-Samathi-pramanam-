@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LockKeyhole, Phone, Mail, MapPin, ExternalLink } from "lucide-react";
+import { Phone, Mail, MapPin, ExternalLink } from "lucide-react";
 import { SamathiMark } from "@/components/public/SamathiMark";
 import { UidLookupForm } from "@/components/public/UidLookupForm";
 import { LetterpadSpecimen } from "@/components/public/LetterpadSpecimen";
@@ -28,30 +28,19 @@ export default function HomePage() {
             aria-label="Primary navigation"
             className="hidden md:flex items-center gap-7 text-xs font-semibold text-[#1a1b21]"
           >
-            <a
-              href="#top"
-              className="border-b-2 border-[#1a3b8b] pb-1 text-[#1a1b21] hover:text-[#1a3b8b]"
-            >
+            <a href="#top" className="pb-1 hover:text-[#1a3b8b] transition-colors">
               Home
-            </a>
-            <a href="#about" className="pb-1 hover:text-[#1a3b8b] transition-colors">
-              About Samathi
             </a>
             <a href="#verify" className="pb-1 hover:text-[#1a3b8b] transition-colors">
               Verify Certificate
+            </a>
+            <a href="#about" className="pb-1 hover:text-[#1a3b8b] transition-colors">
+              About Samathi
             </a>
             <a href="#contact" className="pb-1 hover:text-[#1a3b8b] transition-colors">
               Contact
             </a>
           </nav>
-
-          <Link
-            href="/login"
-            className="h-11 inline-flex items-center gap-2 rounded-xl bg-[#1a3b8b] px-4 sm:px-5 text-xs sm:text-sm font-semibold text-white hover:bg-[#112966] transition-colors shrink-0"
-          >
-            <LockKeyhole className="h-4 w-4" strokeWidth={1.75} />
-            <span>Staff Portal Access</span>
-          </Link>
         </div>
       </header>
 
@@ -163,16 +152,16 @@ export default function HomePage() {
             </h2>
 
             <div className="grid gap-8 md:grid-cols-2 items-start">
-              {/* Left: Location & Deep Navy Address Card */}
+              {/* Left: Embedded Google Map & Deep Navy Address Card */}
               <div className="rounded-[20px] border border-[#e1e4ed] bg-white overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
-                <div className="h-52 bg-gradient-to-br from-[#eef2ff] via-[#f8fafc] to-[#eaf7df] relative flex flex-col items-center justify-center p-6 text-center border-b border-[#e1e4ed]">
-                  <div className="h-12 w-12 rounded-full bg-[#1a3b8b] text-white flex items-center justify-center shadow-sm mb-3">
-                    <MapPin className="h-5 w-5" strokeWidth={1.75} />
-                  </div>
-                  <p className="text-sm font-semibold text-[#1a3b8b]">Kottayam District, Kerala</p>
-                  <p className="text-xs text-[#444651] mt-1">
-                    Samathi Trade &amp; Sanitation Registry Office
-                  </p>
+                <div className="h-56 sm:h-60 w-full bg-[#eef2ff] border-b border-[#e1e4ed]">
+                  <iframe
+                    title="Hygiene Waste Management Samithi — Girly Tower, Star Junction, Kottayam"
+                    src={SAMATHI_CONFIG.googleMapsEmbedUrl}
+                    className="h-full w-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
                 </div>
 
                 <div className="bg-[#1a3b8b] p-6 text-white space-y-3">
@@ -277,11 +266,6 @@ export default function HomePage() {
                 </a>
               </li>
               <li>
-                <Link href="/login" className="hover:text-white transition-colors">
-                  Staff Login
-                </Link>
-              </li>
-              <li>
                 <Link href="/privacy" className="hover:text-white transition-colors">
                   Privacy Policy
                 </Link>
@@ -301,12 +285,31 @@ export default function HomePage() {
             <p className="text-xs sm:text-sm text-[#dbe1ff] leading-relaxed">
               {SAMATHI_CONFIG.officialDisclaimer}
             </p>
+            <div className="pt-1">
+              <Link
+                href="/login"
+                className="text-xs sm:text-sm text-[#dbe1ff] hover:text-white underline underline-offset-4 transition-colors"
+              >
+                Staff Portal Access
+              </Link>
+            </div>
           </div>
         </div>
 
         <div className="bg-[#112966] border-t border-white/15 py-4 px-6">
-          <div className="mx-auto max-w-7xl text-xs text-[#dbe1ff]">
-            © 2026 {SAMATHI_CONFIG.organizationName}. All Rights Reserved.
+          <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#dbe1ff]">
+            <p>© 2026 {SAMATHI_CONFIG.organizationName}. All Rights Reserved.</p>
+            <p>
+              Designed and developed by{" "}
+              <a
+                href="https://athlogix.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-fredoka text-sm font-semibold text-[#76c043] hover:text-[#8fd35f] transition-colors"
+              >
+                Athlogix
+              </a>
+            </p>
           </div>
         </div>
       </footer>

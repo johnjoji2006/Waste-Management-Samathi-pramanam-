@@ -32,10 +32,10 @@ export function CertificateStamp({ status }: CertificateStampProps) {
   const cfg = STAMP_CONFIG[status];
 
   return (
-    <div className="flex justify-center py-0.5 select-none">
+    <div className="flex justify-center select-none">
       <svg
-        viewBox="0 0 260 112"
-        className="w-32 sm:w-40 md:w-44 h-auto -rotate-12 overflow-visible"
+        viewBox="0 0 276 160"
+        className="w-[136px] sm:w-[170px] md:w-[186px] h-auto"
         role="img"
         aria-label={`${cfg.text} status stamp`}
       >
@@ -60,40 +60,42 @@ export function CertificateStamp({ status }: CertificateStampProps) {
           </mask>
         </defs>
 
-        <g mask={`url(#stamp-distress-${status})`}>
-          {/* Outer and inner rectangular stamp borders */}
-          <rect
-            x="6"
-            y="8"
-            width="248"
-            height="96"
-            rx="5"
-            fill="none"
-            stroke={cfg.color}
-            strokeWidth="5"
-          />
-          <rect
-            x="14"
-            y="16"
-            width="232"
-            height="80"
-            rx="2"
-            fill="none"
-            stroke={cfg.color}
-            strokeWidth="2.5"
-          />
-          <text
-            x="130"
-            y="71"
-            textAnchor="middle"
-            fill={cfg.color}
-            fontFamily="ui-sans-serif, system-ui, -apple-system, sans-serif"
-            fontWeight="800"
-            fontSize={cfg.fontSize}
-            letterSpacing={cfg.letterSpacing}
-          >
-            {cfg.text}
-          </text>
+        <g transform="rotate(-12 138 80) translate(8 24)">
+          <g mask={`url(#stamp-distress-${status})`}>
+            {/* Outer and inner rectangular stamp borders */}
+            <rect
+              x="6"
+              y="8"
+              width="248"
+              height="96"
+              rx="5"
+              fill="none"
+              stroke={cfg.color}
+              strokeWidth="5"
+            />
+            <rect
+              x="14"
+              y="16"
+              width="232"
+              height="80"
+              rx="2"
+              fill="none"
+              stroke={cfg.color}
+              strokeWidth="2.5"
+            />
+            <text
+              x="130"
+              y="71"
+              textAnchor="middle"
+              fill={cfg.color}
+              fontFamily="ui-sans-serif, system-ui, -apple-system, sans-serif"
+              fontWeight="800"
+              fontSize={cfg.fontSize}
+              letterSpacing={cfg.letterSpacing}
+            >
+              {cfg.text}
+            </text>
+          </g>
         </g>
       </svg>
     </div>
