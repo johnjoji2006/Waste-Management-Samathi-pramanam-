@@ -35,7 +35,6 @@ import {
   resolveLetterpadLayout,
 } from "@/lib/pdf/letterpad-layout";
 import { addDaysIsoDate, getTodayInIst } from "@/lib/domain/status";
-import { DistrictSelect } from "@/components/ui/DistrictSelect";
 import { LetterpadCanvas } from "@/components/admin/LetterpadCanvas";
 import { useToast } from "@/components/ui/ToastProvider";
 import type {
@@ -626,29 +625,11 @@ export function LetterpadSettingsTab() {
           </div>
         </div>
 
-        <div className="pt-2 border-t border-[#171c1a]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="pt-2 border-t border-[#171c1a]/10">
           <p className="text-xs text-[#69726d]">
             Click any text, logo, seal, or QR on the A4 sheet to drag, resize, rotate, or replace
             it.
           </p>
-
-          <div className="flex items-center gap-2 sm:w-72">
-            <label
-              htmlFor="studio-district"
-              className="text-xs font-medium text-[#4a524e] shrink-0"
-            >
-              Default District:
-            </label>
-            <div className="flex-1 min-w-[180px]">
-              <DistrictSelect
-                id="studio-district"
-                value={defaultDistrict}
-                onChange={(d) => {
-                  applyChange((prev) => ({ ...prev, defaultDistrict: d }));
-                }}
-              />
-            </div>
-          </div>
         </div>
       </div>
 
