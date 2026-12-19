@@ -29,7 +29,6 @@ import type {
   ScanAnomalyRow,
   ShopWithStatus,
   StaffMember,
-  StaffRole,
 } from "@/types/database";
 import { StatusBadge } from "@/components/public/StatusBadge";
 import { ConfirmDialog } from "@/components/dashboard/ConfirmDialog";
@@ -230,21 +229,6 @@ export function AdminDashboardClient({
     }
     showToast(`Added ${values.email} to staff allowlist.`, "success");
     resetStaffForm({ email: "", full_name: "", role: "creator" });
-    await loadStaff();
-  }
-
-  async function handleRoleChange(member: StaffMember, newRole: StaffRole) {
-    if (member.email === currentAdminEmail) {
-      showToast("You cannot change your own role.", "warning");
-      return;
-    }
-    const supabase = createClient();
-    const { error } = await supabase.from("staff").update({ role: newRole }).eq("id", member.id);
-    if (error) {
-      showToast(error.message, "error");
-      return;
-    }
-    showToast(`Updated role for ${member.email} to ${newRole}.`, "success");
     await loadStaff();
   }
 
@@ -503,18 +487,15 @@ export function AdminDashboardClient({
                             <p className="text-xs text-[#69726d]">{member.email}</p>
                           </td>
                           <td className="px-4 py-3">
-                            <select
-                              aria-label={`Role for ${member.email}`}
-                              value={member.role}
-                              disabled={isSelf}
-                              onChange={(e) =>
-                                void handleRoleChange(member, e.target.value as StaffRole)
-                              }
-                              className="h-8 rounded-md border border-[#171c1a]/15 bg-white px-2 text-xs font-medium disabled:opacity-60"
+                            <span
+                              className={`inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium ${
+                                member.role === "super_admin"
+                                  ? "border-[#1a3b8b]/25 bg-[#eef2ff] text-[#1a3b8b]"
+                                  : "border-[#171c1a]/15 bg-[#f8fafc] text-[#4a524e]"
+                              }`}
                             >
-                              <option value="creator">creator</option>
-                              <option value="super_admin">super_admin</option>
-                            </select>
+                              {member.role === "super_admin" ? "Super admin" : "Creator"}
+                            </span>
                           </td>
                           <td className="px-4 py-3">
                             <button
