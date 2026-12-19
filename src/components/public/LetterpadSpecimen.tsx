@@ -38,7 +38,7 @@ export function LetterpadSpecimen() {
           </div>
           <div>
             <p className="text-slate-500">Valid until</p>
-            <p className="font-medium text-[#1a1b21] tabular-nums">dd/mm/yyyy</p>
+            <p className="font-medium text-[#1a1b21] tabular-nums">DD/MM/YYYY</p>
           </div>
         </div>
       </div>
