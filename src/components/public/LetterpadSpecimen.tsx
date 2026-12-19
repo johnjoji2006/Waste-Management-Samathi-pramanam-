@@ -28,8 +28,18 @@ export function LetterpadSpecimen() {
         <div className="flex items-center justify-between gap-2 rounded-lg border border-[#e1e4ed] bg-[#f8fafc] px-3 py-2">
           <span className="text-[11px] text-[#444651]">Reference ID</span>
           <span className="font-mono text-xs font-semibold tracking-wider text-[#1a3b8b] tabular-nums">
-            HWMS-8K9P2X4M
+            HWMS-XXXX
           </span>
+        </div>
+        <div className="grid grid-cols-2 gap-3 text-[11px] pt-1">
+          <div>
+            <p className="text-slate-500">Establishment</p>
+            <p className="font-medium text-[#1a1b21]">ABC XYZ</p>
+          </div>
+          <div>
+            <p className="text-slate-500">Valid until</p>
+            <p className="font-medium text-[#1a1b21] tabular-nums">dd/mm/yyyy</p>
+          </div>
         </div>
       </div>
     </div>
