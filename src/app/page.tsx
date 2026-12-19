@@ -68,7 +68,10 @@ export default function HomePage() {
             </div>
 
             <div className="md:col-span-5 flex justify-center md:justify-end">
-              <SamathiMark className="h-56 w-56 sm:h-72 sm:w-72" />
+              <SamathiMark
+                className="h-56 w-56 sm:h-72 sm:w-72"
+                sizes="(max-width: 640px) 224px, 288px"
+              />
             </div>
           </div>
 

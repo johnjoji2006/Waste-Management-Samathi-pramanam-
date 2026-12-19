@@ -224,7 +224,10 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
         <div className="space-y-2 sm:space-y-3">
           <div className="flex justify-end">
             <div className="flex flex-col items-center">
-              <SamathiMark className="h-14 w-14 sm:h-16 sm:w-16 md:h-20 md:w-20" />
+              <SamathiMark
+                className="h-14 w-14 sm:h-16 sm:w-16 md:h-20 md:w-20"
+                sizes="80px"
+              />
               <span className="mt-0.5 text-xs sm:text-sm font-bold text-[#1a1b21]">
                 Issued by HWMS
               </span>
