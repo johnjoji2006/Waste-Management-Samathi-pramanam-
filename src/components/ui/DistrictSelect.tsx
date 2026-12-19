@@ -9,6 +9,7 @@ interface DistrictSelectProps {
   onChange: (district: string) => void;
   id?: string;
   placeholder?: string;
+  buttonClassName?: string;
 }
 
 export function DistrictSelect({
@@ -16,6 +17,7 @@ export function DistrictSelect({
   onChange,
   id,
   placeholder = "Select district...",
+  buttonClassName,
 }: DistrictSelectProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -54,7 +56,10 @@ export function DistrictSelect({
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="w-full h-10 inline-flex items-center justify-between gap-2 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm text-[#171c1a] hover:border-[#1a3b8b]/50 focus:border-[#1a3b8b] focus:outline-none cursor-pointer"
+        className={
+          buttonClassName ??
+          "w-full h-10 inline-flex items-center justify-between gap-2 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm text-[#171c1a] hover:border-[#1a3b8b]/50 focus:border-[#1a3b8b] focus:outline-none cursor-pointer"
+        }
       >
         <span className="inline-flex items-center gap-2 truncate">
           <MapPin className="h-3.5 w-3.5 text-[#1a3b8b] shrink-0" />

@@ -36,6 +36,11 @@ export const createShopSchema = z
       .trim()
       .min(1, "Ward / Panchayat is required")
       .max(80, "Ward / Panchayat must be 80 characters or fewer"),
+    district: z
+      .string()
+      .trim()
+      .min(2, "District is required")
+      .max(80, "District must be 80 characters or fewer"),
     issue_date: isoDateString,
     valid_until: isoDateString,
   })
@@ -62,6 +67,11 @@ export const updateShopSchema = z
       .trim()
       .min(1, "Ward / Panchayat is required")
       .max(80, "Ward / Panchayat must be 80 characters or fewer"),
+    district: z
+      .string()
+      .trim()
+      .min(2, "District is required")
+      .max(80, "District must be 80 characters or fewer"),
     issue_date: isoDateString,
     valid_until: isoDateString,
   })

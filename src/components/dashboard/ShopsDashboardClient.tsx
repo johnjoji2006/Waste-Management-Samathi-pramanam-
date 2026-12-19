@@ -433,7 +433,10 @@ export function ShopsDashboardClient({
                       <p className="font-medium text-[#171c1a]">{shop.shop_name}</p>
                       <p className="text-xs text-[#69726d]">{shop.owner_name}</p>
                     </td>
-                    <td className="px-4 py-3 text-[#4a524e] whitespace-nowrap">{shop.ward}</td>
+                    <td className="px-4 py-3 text-[#4a524e] whitespace-nowrap">
+                      {shop.ward}
+                      {shop.district ? `, ${shop.district}` : ""}
+                    </td>
                     <td className="px-4 py-3 whitespace-nowrap text-xs text-[#4a524e] tabular-nums">
                       <p>Issued {formatDateIndian(shop.issue_date)}</p>
                       <p className="font-medium text-[#171c1a]">

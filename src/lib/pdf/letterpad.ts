@@ -296,7 +296,7 @@ function drawShopDetailsElement(
     ["Owner / Proprietor Name", shop.owner_name],
     ["Address", shop.address],
     ["Place / Junction", shop.ward],
-    ["District", defaultDistrict],
+    ["District", shop.district?.trim() || defaultDistrict],
   ];
 
   let cursorTop = el.y + fontSize;

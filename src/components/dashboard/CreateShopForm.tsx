@@ -3,16 +3,23 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, Save, ArrowLeft, Info } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { createShopSchema, type CreateShopInput } from "@/lib/domain/validation";
 import { addDaysIsoDate, getTodayInIst } from "@/lib/domain/status";
 import { SAMATHI_CONFIG } from "@/config/samathi";
+import { DistrictSelect } from "@/components/ui/DistrictSelect";
 import { useToast } from "@/components/ui/ToastProvider";
 
-export function CreateShopForm() {
+interface CreateShopFormProps {
+  defaultDistrict?: string;
+}
+
+export function CreateShopForm({
+  defaultDistrict = SAMATHI_CONFIG.defaultDistrict,
+}: CreateShopFormProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const [submitting, setSubmitting] = useState(false);
@@ -22,6 +29,7 @@ export function CreateShopForm() {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<CreateShopInput>({
@@ -32,6 +40,7 @@ export function CreateShopForm() {
       phone: "",
       address: "",
       ward: "",
+      district: defaultDistrict,
       issue_date: todayIst,
       valid_until: defaultValidUntil,
     },
@@ -52,6 +61,7 @@ export function CreateShopForm() {
           phone: values.phone || null,
           address: values.address,
           ward: values.ward,
+          district: values.district,
           issue_date: values.issue_date,
           valid_until: values.valid_until,
           created_by: "pending",
@@ -60,7 +70,14 @@ export function CreateShopForm() {
         .single();
 
       if (error) {
-        showToast(error.message || "Failed to register shop.", "error");
+        if (error.message.includes("district") || error.code === "PGRST204") {
+          showToast(
+            "Run supabase/migrations/202612190008_shops_district.sql in Supabase SQL Editor first.",
+            "error"
+          );
+        } else {
+          showToast(error.message || "Failed to register shop.", "error");
+        }
         setSubmitting(false);
         return;
       }
@@ -158,7 +175,28 @@ export function CreateShopForm() {
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label htmlFor="district" className="block text-sm font-semibold text-slate-800 mb-1.5">
+            District (Kerala) <span className="text-red-700">*</span>
+          </label>
+          <Controller
+            name="district"
+            control={control}
+            render={({ field }) => (
+              <DistrictSelect
+                id="district"
+                value={field.value}
+                onChange={field.onChange}
+                buttonClassName="w-full min-h-[44px] inline-flex items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 hover:border-[#1a3b8b]/60 focus:border-[#1a3b8b] focus:outline-none cursor-pointer"
+              />
+            )}
+          />
+          {errors.district && (
+            <p className="mt-1 text-xs font-medium text-red-700">{errors.district.message}</p>
+          )}
+        </div>
+
+        <div className="sm:col-span-2 grid grid-cols-2 gap-3">
           <div>
             <label
               htmlFor="issue_date"

@@ -29,6 +29,7 @@ export interface ShopRow {
   phone: string | null;
   address: string;
   ward: string;
+  district?: string | null;
   issue_date: string;
   valid_until: string;
   status: StoredShopStatus;
@@ -51,6 +52,7 @@ export interface PublicVerifiedShop {
   owner_name: string;
   address: string;
   ward: string;
+  district?: string | null;
   issue_date: string;
   valid_until: string;
   computed_status: ComputedShopStatus;

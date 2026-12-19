@@ -190,7 +190,12 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
             <dd className="mt-1 text-slate-900">{shop.ward}</dd>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <dt className="text-xs font-semibold text-slate-500">District</dt>
+            <dd className="mt-1 text-slate-900">{shop.district || "—"}</dd>
+          </div>
+
+          <div className="sm:col-span-2 grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
               <dt className="text-xs font-semibold text-slate-500">Issue Date</dt>
               <dd className="mt-1 font-mono text-slate-900 tabular-nums">
