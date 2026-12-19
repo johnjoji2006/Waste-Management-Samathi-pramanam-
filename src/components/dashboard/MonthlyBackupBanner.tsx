@@ -57,7 +57,7 @@ export function MonthlyBackupBanner({ onOpenExport }: MonthlyBackupBannerProps) 
         <div className="text-sm">
           <p className="font-medium text-[#78350f]">Monthly offline backup reminder</p>
           <p className="text-xs text-[#92400e] mt-0.5">
-            Download an offline CSV snapshot of the shop registry for Samathi records
+            Download an offline Excel snapshot of the shop registry for Samathi records
           </p>
         </div>
       </div>
@@ -69,7 +69,7 @@ export function MonthlyBackupBanner({ onOpenExport }: MonthlyBackupBannerProps) 
           className="h-9 inline-flex items-center gap-2 rounded-lg bg-[#92400e] px-3 text-xs font-medium text-white hover:bg-[#78350f] transition-colors cursor-pointer"
         >
           <FileSpreadsheet className="h-4 w-4" strokeWidth={1.5} />
-          Export backup CSV
+          Export backup Excel
         </button>
         <button
           type="button"

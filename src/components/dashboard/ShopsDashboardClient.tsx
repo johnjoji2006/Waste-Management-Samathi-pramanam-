@@ -225,8 +225,8 @@ export function ShopsDashboardClient({
             onClick={() => setExportOpen(true)}
             className="h-10 inline-flex items-center gap-2 rounded-lg border border-[#171c1a]/15 bg-white px-4 text-sm font-medium text-[#171c1a] hover:bg-[#f1f5f9] transition-colors cursor-pointer"
           >
-            <FileSpreadsheet className="h-4 w-4 text-[#4a524e]" strokeWidth={1.5} />
-            <span>Export CSV</span>
+            <FileSpreadsheet className="h-4 w-4 text-[#146c38]" strokeWidth={1.5} />
+            <span>Export to Excel</span>
           </button>
 
           <Link

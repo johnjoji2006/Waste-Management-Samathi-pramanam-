@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Download, Loader2, X, FileSpreadsheet } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { buildShopsCsv } from "@/lib/csv/export";
+import { downloadShopsExcel } from "@/lib/excel/export";
+import { KERALA_DISTRICTS } from "@/lib/domain/kerala-districts";
 import { getIndianFYQuarterOptions } from "@/lib/domain/fiscal-year";
 import { getTodayInIst } from "@/lib/domain/status";
 import { getPublicSiteUrl } from "@/config/samathi";
@@ -11,6 +13,7 @@ import type { ComputedShopStatus, ShopWithStatus } from "@/types/database";
 import { useToast } from "@/components/ui/ToastProvider";
 
 type DateScope = "all" | "quarter" | "range" | "month";
+type ExportFormat = "xlsx" | "csv";
 
 interface ExportCsvModalProps {
   open: boolean;
@@ -23,6 +26,7 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
   const quarterOptions = getIndianFYQuarterOptions();
   const todayIst = getTodayInIst();
 
+  const [exportFormat, setExportFormat] = useState<ExportFormat>("xlsx");
   const [dateScope, setDateScope] = useState<DateScope>("all");
   const [selectedQuarterIdx, setSelectedQuarterIdx] = useState(0);
   const [selectedMonth, setSelectedMonth] = useState(todayIst.slice(0, 7));
@@ -30,6 +34,7 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
   const [toDate, setToDate] = useState("");
   const [statusFilter, setStatusFilter] = useState<"" | ComputedShopStatus>("");
   const [wardFilter, setWardFilter] = useState("");
+  const [districtFilter, setDistrictFilter] = useState("");
   const [exporting, setExporting] = useState(false);
 
   if (!open) return null;
@@ -80,6 +85,9 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
         if (wardFilter) {
           query = query.eq("ward", wardFilter);
         }
+        if (districtFilter) {
+          query = query.eq("district", districtFilter);
+        }
         if (start) {
           query = query.gte("issue_date", start);
         }
@@ -100,11 +108,13 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
       }
 
       const filtersMeta = {
+        format: exportFormat,
         date_scope: dateScope,
         issue_from: start ?? null,
         issue_to: end ?? null,
         status: statusFilter || "all",
         ward: wardFilter || "all",
+        district: districtFilter || "all",
       };
 
       // Audit log BEFORE downloading
@@ -118,22 +128,26 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
         return;
       }
 
-      const csvContent = buildShopsCsv(allRows, getPublicSiteUrl());
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
+      if (exportFormat === "xlsx") {
+        await downloadShopsExcel(allRows, getPublicSiteUrl(), `hwms-registry-${todayIst}.xlsx`);
+        showToast(`Exported ${allRows.length} shop record(s) to Excel (.xlsx).`, "success");
+      } else {
+        const csvContent = buildShopsCsv(allRows, getPublicSiteUrl());
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
 
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `pramanam-registry-${todayIst}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-      showToast(`Exported ${allRows.length} shop record(s) to CSV.`, "success");
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `hwms-registry-${todayIst}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Exported ${allRows.length} shop record(s) to CSV.`, "success");
+      }
       onClose();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : "CSV export failed.", "error");
+      showToast(err instanceof Error ? err.message : "Export failed.", "error");
     } finally {
       setExporting(false);
     }
@@ -154,10 +168,11 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
             </div>
             <div>
               <h2 id="export-csv-title" className="text-lg font-bold text-slate-900">
-                Export Registry CSV
+                Export Registry to Excel
               </h2>
               <p className="text-xs text-slate-500">
-                Excel-compatible UTF-8 BOM with formula-injection protection.
+                Includes Ref ID, shop &amp; owner details, district, validity dates, status, scans,
+                and verification URL.
               </p>
             </div>
           </div>
@@ -173,6 +188,34 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
         </div>
 
         <div className="space-y-4 text-sm">
+          <div>
+            <label className="block font-semibold text-slate-800 mb-1.5">File Format</label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setExportFormat("xlsx")}
+                className={`rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer min-h-[38px] ${
+                  exportFormat === "xlsx"
+                    ? "border-[#1a3b8b] bg-[#eef2ff] text-[#1a3b8b]"
+                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                Excel Workbook (.xlsx)
+              </button>
+              <button
+                type="button"
+                onClick={() => setExportFormat("csv")}
+                className={`rounded-xl border px-3 py-2 text-xs font-semibold cursor-pointer min-h-[38px] ${
+                  exportFormat === "csv"
+                    ? "border-[#1a3b8b] bg-[#eef2ff] text-[#1a3b8b]"
+                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                CSV (.csv)
+              </button>
+            </div>
+          </div>
+
           <div>
             <label className="block font-semibold text-slate-800 mb-1.5">Issue Date Scope</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -264,7 +307,7 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label htmlFor="csv-status" className="block font-semibold text-slate-800 mb-1">
                 Status
@@ -273,12 +316,31 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
                 id="csv-status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as "" | ComputedShopStatus)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none"
               >
                 <option value="">All Statuses</option>
                 <option value="active">Active</option>
                 <option value="expired">Expired</option>
                 <option value="revoked">Revoked</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="csv-district" className="block font-semibold text-slate-800 mb-1">
+                District
+              </label>
+              <select
+                id="csv-district"
+                value={districtFilter}
+                onChange={(e) => setDistrictFilter(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none"
+              >
+                <option value="">All Districts</option>
+                {KERALA_DISTRICTS.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -290,7 +352,7 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
                 id="csv-ward"
                 value={wardFilter}
                 onChange={(e) => setWardFilter(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-teal-700 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none"
               >
                 <option value="">All Wards</option>
                 {wards.map((w) => (
@@ -316,14 +378,20 @@ export function ExportCsvModal({ open, wards, onClose }: ExportCsvModalProps) {
             type="button"
             onClick={handleExport}
             disabled={exporting}
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60 cursor-pointer min-h-[42px]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1a3b8b] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#112966] disabled:opacity-60 cursor-pointer min-h-[42px]"
           >
             {exporting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <Download className="h-4 w-4" />
             )}
-            <span>{exporting ? "Exporting..." : "Download CSV"}</span>
+            <span>
+              {exporting
+                ? "Exporting..."
+                : exportFormat === "xlsx"
+                  ? "Download Excel (.xlsx)"
+                  : "Download CSV"}
+            </span>
           </button>
         </div>
       </div>

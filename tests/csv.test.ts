@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { buildShopsCsv, escapeCsvCell, sanitizeCsvFormula } from "@/lib/csv/export";
+import { buildShopsExcelSheetData, EXCEL_HEADERS } from "@/lib/excel/export";
 import type { ShopWithStatus } from "@/types/database";
 
 describe("CSV escaping, formula-injection protection, and UTF-8 BOM", () => {
@@ -48,5 +49,43 @@ describe("CSV escaping, formula-injection protection, and UTF-8 BOM", () => {
     expect(csv).toContain("'+919847000000");
     expect(csv).toContain("രാജേഷ് നായർ");
     expect(csv).toContain("https://pramanam.vercel.app/verify/HWMS-8K9P2X4M");
+  });
+
+  it("builds styled Excel sheet rows with all shop, owner, district, and validity fields", () => {
+    const sampleShop: ShopWithStatus = {
+      id: "00000000-0000-0000-0000-000000000002",
+      uid: "HWMS-SPQHCDG4",
+      shop_name: "Sea fresh fisheries",
+      owner_name: "radhika nair",
+      phone: "987654321",
+      address: "241 kerala",
+      ward: "ward 14 kottayam",
+      district: "Kottayam",
+      issue_date: "2026-12-17",
+      valid_until: "2027-12-17",
+      status: "active",
+      computed_status: "active",
+      revoked_reason: null,
+      revoked_at: null,
+      created_by: "staff@hwms.in",
+      created_at: "2026-12-17T08:00:00Z",
+      updated_at: "2026-12-17T08:00:00Z",
+      scan_count: 19,
+      last_scanned_at: "2026-12-17T09:00:00Z",
+    };
+
+    const sheet = buildShopsExcelSheetData([sampleShop], "https://hwms.in/");
+    expect(sheet).toHaveLength(2);
+    expect(sheet[0]).toHaveLength(EXCEL_HEADERS.length);
+    const dataRow = sheet[1] as Array<{ value?: unknown }>;
+    expect(dataRow[0]?.value).toBe(1);
+    expect(dataRow[1]?.value).toBe("HWMS-SPQHCDG4");
+    expect(dataRow[2]?.value).toBe("Sea fresh fisheries");
+    expect(dataRow[3]?.value).toBe("radhika nair");
+    expect(dataRow[6]?.value).toBe("Kottayam");
+    expect(dataRow[8]?.value).toBe("17/12/2026");
+    expect(dataRow[9]?.value).toBe("17/12/2027");
+    expect(dataRow[10]?.value).toBe("Active");
+    expect(dataRow[18]?.value).toBe("https://hwms.in/verify/HWMS-SPQHCDG4");
   });
 });
