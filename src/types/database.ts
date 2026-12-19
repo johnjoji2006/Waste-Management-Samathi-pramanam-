@@ -77,12 +77,47 @@ export interface ScanAnomalyRow {
   last_scanned_at: string | null;
 }
 
+export type LetterpadElementKind =
+  "image" | "text" | "divider" | "shop_details" | "validity_row" | "qr_block";
+
+export interface LetterpadElement {
+  id: string;
+  kind: LetterpadElementKind;
+  label: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  visible: boolean;
+  locked?: boolean;
+  // Text / block styling
+  text?: string;
+  fontSize?: number;
+  bold?: boolean;
+  underline?: boolean;
+  align?: "left" | "center" | "right";
+  color?: string;
+  // Image source (public path or compressed data URL)
+  src?: string;
+  // Divider thickness
+  thickness?: number;
+}
+
+export interface LetterpadLayoutConfig {
+  version: 1;
+  showAntiCopyBorder: boolean;
+  items: LetterpadElement[];
+}
+
 export interface LetterpadSettings {
   phones: string;
+  contact_line: string;
   heading: string;
   opening_line: string;
   closing_paragraph: string;
   pcb_consent_line: string;
   default_district: string;
   signatory_label: string;
+  layout_json?: LetterpadLayoutConfig | null;
 }

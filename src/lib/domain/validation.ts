@@ -90,6 +90,7 @@ export const revokeReasonSchema = z.object({
 
 export const letterpadSettingsSchema = z.object({
   phones: z.string().trim().min(3, "Phone line is required").max(160),
+  contact_line: z.string().trim().min(3, "Email / website line is required").max(200),
   heading: z.string().trim().min(3, "Heading is required").max(160),
   opening_line: z.string().trim().min(5, "Opening line is required").max(300),
   closing_paragraph: z.string().trim().min(10, "Clearance paragraph is required").max(800),

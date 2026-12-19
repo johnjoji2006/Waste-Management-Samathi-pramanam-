@@ -1,7 +1,7 @@
 import {
   PDFDocument,
-  PageSizes,
   StandardFonts,
+  degrees,
   rgb,
   type PDFFont,
   type PDFImage,
@@ -11,7 +11,13 @@ import QRCode from "qrcode";
 import { SAMATHI_CONFIG, DEFAULT_LETTERPAD_SETTINGS, getPublicSiteUrl } from "@/config/samathi";
 import { formatDateIndian } from "@/lib/domain/status";
 import { createClient } from "@/lib/supabase/client";
-import type { LetterpadSettings, ShopWithStatus } from "@/types/database";
+import { A4_HEIGHT, A4_WIDTH, resolveLetterpadLayout } from "@/lib/pdf/letterpad-layout";
+import type {
+  LetterpadElement,
+  LetterpadLayoutConfig,
+  LetterpadSettings,
+  ShopWithStatus,
+} from "@/types/database";
 
 /**
  * Replaces characters outside standard WinAnsi range so pdf-lib built-in fonts
@@ -70,16 +76,51 @@ function dataUrlToUint8Array(dataUrl: string): Uint8Array {
   return bytes;
 }
 
+function hexToRgb(hex?: string): ReturnType<typeof rgb> {
+  const clean = (hex ?? "").trim().replace("#", "");
+  if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+    const r = parseInt(clean.slice(0, 2), 16) / 255;
+    const g = parseInt(clean.slice(2, 4), 16) / 255;
+    const b = parseInt(clean.slice(4, 6), 16) / 255;
+    return rgb(r, g, b);
+  }
+  return rgb(0.06, 0.06, 0.07);
+}
+
+function rotatePointAroundCenter(
+  px: number,
+  py: number,
+  cx: number,
+  cy: number,
+  rotationDeg: number
+): { x: number; y: number } {
+  if (!rotationDeg) return { x: px, y: py };
+  const alpha = (-rotationDeg * Math.PI) / 180;
+  const cos = Math.cos(alpha);
+  const sin = Math.sin(alpha);
+  const dx = px - cx;
+  const dy = py - cy;
+  return {
+    x: cx + dx * cos - dy * sin,
+    y: cy + dx * sin + dy * cos,
+  };
+}
+
 export async function fetchEmbeddedImage(
   pdfDoc: PDFDocument,
-  publicPath: string | null
+  src: string | null | undefined
 ): Promise<PDFImage | null> {
-  if (!publicPath) return null;
+  if (!src) return null;
   try {
-    const resp = await fetch(publicPath);
+    if (src.startsWith("data:")) {
+      const bytes = dataUrlToUint8Array(src);
+      const isPng = src.startsWith("data:image/png");
+      return isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
+    }
+    const resp = await fetch(src);
     if (!resp.ok) return null;
     const bytes = await resp.arrayBuffer();
-    const isPng = publicPath.toLowerCase().endsWith(".png");
+    const isPng = src.toLowerCase().endsWith(".png");
     return isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
   } catch {
     return null;
@@ -175,62 +216,290 @@ function drawAntiCopyBorderAndMicrotext(
   });
 }
 
-function drawVectorSealPlaceholder(
+function drawTextElement(
   page: PDFPage,
-  centerX: number,
-  centerY: number,
+  el: LetterpadElement,
+  regularFont: PDFFont,
   boldFont: PDFFont
 ) {
-  const dark = rgb(0.12, 0.16, 0.22);
-  page.drawCircle({
-    x: centerX,
-    y: centerY,
-    size: 38,
-    borderColor: dark,
-    borderWidth: 1.5,
-  });
-  page.drawCircle({
-    x: centerX,
-    y: centerY,
-    size: 31,
-    borderColor: dark,
-    borderWidth: 0.75,
-  });
-  const text = "HWMS";
-  const tw = boldFont.widthOfTextAtSize(text, 10);
-  page.drawText(text, {
-    x: centerX - tw / 2,
-    y: centerY - 3.5,
-    size: 10,
-    font: boldFont,
-    color: dark,
-  });
-}
+  const rawText = el.text ?? "";
+  if (!rawText.trim()) return;
 
-function drawParagraphBlock(
-  page: PDFPage,
-  text: string,
-  x: number,
-  startY: number,
-  maxWidth: number,
-  font: PDFFont,
-  fontSize: number,
-  lineHeight: number,
-  color: ReturnType<typeof rgb>
-): number {
-  let y = startY;
-  const lines = wrapText(text, font, fontSize, maxWidth);
+  const fontSize = Math.max(6, el.fontSize ?? 11);
+  const lineHeight = fontSize * 1.38;
+  const font = el.bold ? boldFont : regularFont;
+  const color = hexToRgb(el.color);
+  const maxW = Math.max(40, el.width);
+  const lines = wrapText(rawText, font, fontSize, maxW);
+
+  const cx = el.x + el.width / 2;
+  const cy = A4_HEIGHT - (el.y + el.height / 2);
+  const rot = el.rotation || 0;
+
+  let cursorTop = el.y + fontSize;
   for (const line of lines) {
+    const lineW = font.widthOfTextAtSize(line, fontSize);
+    let lx = el.x;
+    if (el.align === "center") {
+      lx = el.x + Math.max(0, (el.width - lineW) / 2);
+    } else if (el.align === "right") {
+      lx = el.x + Math.max(0, el.width - lineW);
+    }
+    const lyPdf = A4_HEIGHT - cursorTop;
+    const anchor = rotatePointAroundCenter(lx, lyPdf, cx, cy, rot);
+
     page.drawText(line, {
-      x,
-      y,
+      x: anchor.x,
+      y: anchor.y,
       size: fontSize,
       font,
       color,
+      rotate: degrees(-rot),
     });
-    y -= lineHeight;
+
+    if (el.underline && line.trim()) {
+      const startPt = rotatePointAroundCenter(lx, lyPdf - 3, cx, cy, rot);
+      const endPt = rotatePointAroundCenter(lx + lineW, lyPdf - 3, cx, cy, rot);
+      page.drawLine({
+        start: startPt,
+        end: endPt,
+        thickness: Math.max(0.8, fontSize * 0.09),
+        color,
+      });
+    }
+
+    cursorTop += lineHeight;
   }
-  return y;
+}
+
+function drawShopDetailsElement(
+  page: PDFPage,
+  el: LetterpadElement,
+  shop: ShopWithStatus,
+  defaultDistrict: string,
+  regularFont: PDFFont,
+  boldFont: PDFFont
+) {
+  const fontSize = Math.max(7, el.fontSize ?? 10.8);
+  const leading = fontSize * 1.48;
+  const color = hexToRgb(el.color);
+  const cx = el.x + el.width / 2;
+  const cy = A4_HEIGHT - (el.y + el.height / 2);
+  const rot = el.rotation || 0;
+
+  const colonOffset = Math.min(178, el.width * 0.37);
+  const valOffset = colonOffset + 12;
+  const valMaxW = Math.max(60, el.width - valOffset);
+
+  const detailRows: Array<[string, string]> = [
+    ["Shop / Establishment Name", shop.shop_name],
+    ["Owner / Proprietor Name", shop.owner_name],
+    ["Address", shop.address],
+    ["Place / Junction", shop.ward],
+    ["District", defaultDistrict],
+  ];
+
+  let cursorTop = el.y + fontSize;
+  for (const [label, value] of detailRows) {
+    const labelPt = rotatePointAroundCenter(el.x, A4_HEIGHT - cursorTop, cx, cy, rot);
+    page.drawText(toWinAnsiSafe(label), {
+      x: labelPt.x,
+      y: labelPt.y,
+      size: fontSize,
+      font: regularFont,
+      color,
+      rotate: degrees(-rot),
+    });
+
+    const colonPt = rotatePointAroundCenter(el.x + colonOffset, A4_HEIGHT - cursorTop, cx, cy, rot);
+    page.drawText(":", {
+      x: colonPt.x,
+      y: colonPt.y,
+      size: fontSize,
+      font: regularFont,
+      color,
+      rotate: degrees(-rot),
+    });
+
+    const valLines = wrapText(value, boldFont, fontSize, valMaxW);
+    for (let i = 0; i < valLines.length; i++) {
+      const valPt = rotatePointAroundCenter(
+        el.x + valOffset,
+        A4_HEIGHT - (cursorTop + i * leading),
+        cx,
+        cy,
+        rot
+      );
+      page.drawText(valLines[i], {
+        x: valPt.x,
+        y: valPt.y,
+        size: fontSize,
+        font: boldFont,
+        color,
+        rotate: degrees(-rot),
+      });
+    }
+    cursorTop += Math.max(1, valLines.length) * leading + 4;
+  }
+}
+
+function drawValidityRowElement(
+  page: PDFPage,
+  el: LetterpadElement,
+  shop: ShopWithStatus,
+  regularFont: PDFFont,
+  boldFont: PDFFont
+) {
+  const fontSize = Math.max(7, el.fontSize ?? 10.8);
+  const color = hexToRgb(el.color);
+  const cx = el.x + el.width / 2;
+  const cy = A4_HEIGHT - (el.y + el.height / 2);
+  const rot = el.rotation || 0;
+
+  const baseY = A4_HEIGHT - (el.y + fontSize + 2);
+  const validFromDate = formatDateIndian(shop.issue_date);
+  const validUntilDate = formatDateIndian(shop.valid_until);
+  const halfW = el.width / 2;
+  const lineLen = Math.max(70, Math.min(145, halfW - 82));
+
+  // Left: Valid From
+  const fromLblPt = rotatePointAroundCenter(el.x, baseY, cx, cy, rot);
+  page.drawText("Valid From :", {
+    x: fromLblPt.x,
+    y: fromLblPt.y,
+    size: fontSize,
+    font: regularFont,
+    color,
+    rotate: degrees(-rot),
+  });
+  const fromStartX = el.x + 68;
+  const fromEndX = fromStartX + lineLen;
+  page.drawLine({
+    start: rotatePointAroundCenter(fromStartX, baseY - 3, cx, cy, rot),
+    end: rotatePointAroundCenter(fromEndX, baseY - 3, cx, cy, rot),
+    thickness: 0.9,
+    color,
+  });
+  const fromDateW = boldFont.widthOfTextAtSize(validFromDate, fontSize);
+  const fromDatePt = rotatePointAroundCenter(
+    fromStartX + (lineLen - fromDateW) / 2,
+    baseY + 1,
+    cx,
+    cy,
+    rot
+  );
+  page.drawText(validFromDate, {
+    x: fromDatePt.x,
+    y: fromDatePt.y,
+    size: fontSize,
+    font: boldFont,
+    color,
+    rotate: degrees(-rot),
+  });
+
+  // Right: Valid Until
+  const untilBaseX = el.x + Math.max(210, halfW);
+  const untilLblPt = rotatePointAroundCenter(untilBaseX, baseY, cx, cy, rot);
+  page.drawText("Valid Until :", {
+    x: untilLblPt.x,
+    y: untilLblPt.y,
+    size: fontSize,
+    font: regularFont,
+    color,
+    rotate: degrees(-rot),
+  });
+  const untilStartX = untilBaseX + 66;
+  const untilEndX = untilStartX + lineLen;
+  page.drawLine({
+    start: rotatePointAroundCenter(untilStartX, baseY - 3, cx, cy, rot),
+    end: rotatePointAroundCenter(untilEndX, baseY - 3, cx, cy, rot),
+    thickness: 0.9,
+    color,
+  });
+  const untilDateW = boldFont.widthOfTextAtSize(validUntilDate, fontSize);
+  const untilDatePt = rotatePointAroundCenter(
+    untilStartX + (lineLen - untilDateW) / 2,
+    baseY + 1,
+    cx,
+    cy,
+    rot
+  );
+  page.drawText(validUntilDate, {
+    x: untilDatePt.x,
+    y: untilDatePt.y,
+    size: fontSize,
+    font: boldFont,
+    color,
+    rotate: degrees(-rot),
+  });
+}
+
+async function drawQrBlockElement(
+  pdfDoc: PDFDocument,
+  page: PDFPage,
+  el: LetterpadElement,
+  shop: ShopWithStatus,
+  regularFont: PDFFont,
+  monoFont: PDFFont
+) {
+  const siteUrl = getPublicSiteUrl();
+  const verifyUrl = `${siteUrl}/verify/${shop.uid}`;
+  const shortUrlText = `${siteUrl.replace(/^https?:\/\//, "")}/verify/${shop.uid}`;
+
+  const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
+    errorCorrectionLevel: "H",
+    margin: 1,
+    width: 360,
+    color: { dark: "#000000", light: "#FFFFFF" },
+  });
+  const qrImage = await pdfDoc.embedPng(dataUrlToUint8Array(qrDataUrl));
+
+  const cx = el.x + el.width / 2;
+  const cy = A4_HEIGHT - (el.y + el.height / 2);
+  const rot = el.rotation || 0;
+
+  const qrSize = Math.max(48, Math.min(el.width, el.height - 34));
+  const qrX = el.x + (el.width - qrSize) / 2;
+  const qrYTop = el.y;
+  const qrBlPdf = rotatePointAroundCenter(qrX, A4_HEIGHT - (qrYTop + qrSize), cx, cy, rot);
+
+  page.drawImage(qrImage, {
+    x: qrBlPdf.x,
+    y: qrBlPdf.y,
+    width: qrSize,
+    height: qrSize,
+    rotate: degrees(-rot),
+  });
+
+  const uidSize = Math.max(7, el.fontSize ?? 10);
+  const uidW = monoFont.widthOfTextAtSize(shop.uid, uidSize);
+  const uidY = A4_HEIGHT - (qrYTop + qrSize + 14);
+  const uidPt = rotatePointAroundCenter(cx - uidW / 2, uidY, cx, cy, rot);
+  page.drawText(shop.uid, {
+    x: uidPt.x,
+    y: uidPt.y,
+    size: uidSize,
+    font: monoFont,
+    color: hexToRgb(el.color),
+    rotate: degrees(-rot),
+  });
+
+  const urlSize = Math.max(6, uidSize - 2.8);
+  const urlLines = wrapText(shortUrlText, regularFont, urlSize, Math.max(120, el.width + 24));
+  let urlY = uidY - 11;
+  for (const line of urlLines.slice(0, 2)) {
+    const lw = regularFont.widthOfTextAtSize(line, urlSize);
+    const urlPt = rotatePointAroundCenter(cx - lw / 2, urlY, cx, cy, rot);
+    page.drawText(line, {
+      x: urlPt.x,
+      y: urlPt.y,
+      size: urlSize,
+      font: regularFont,
+      color: rgb(0.32, 0.35, 0.4),
+      rotate: degrees(-rot),
+    });
+    urlY -= 8.5;
+  }
 }
 
 export async function fetchLetterpadSettings(): Promise<LetterpadSettings> {
@@ -239,7 +508,7 @@ export async function fetchLetterpadSettings(): Promise<LetterpadSettings> {
     const { data, error } = await supabase
       .from("letterpad_settings")
       .select(
-        "phones, heading, opening_line, closing_paragraph, pcb_consent_line, default_district, signatory_label"
+        "phones, contact_line, heading, opening_line, closing_paragraph, pcb_consent_line, default_district, signatory_label, layout_json"
       )
       .eq("id", 1)
       .maybeSingle();
@@ -250,12 +519,14 @@ export async function fetchLetterpadSettings(): Promise<LetterpadSettings> {
 
     return {
       phones: data.phones || DEFAULT_LETTERPAD_SETTINGS.phones,
+      contact_line: data.contact_line || DEFAULT_LETTERPAD_SETTINGS.contact_line,
       heading: data.heading || DEFAULT_LETTERPAD_SETTINGS.heading,
       opening_line: data.opening_line || DEFAULT_LETTERPAD_SETTINGS.opening_line,
       closing_paragraph: data.closing_paragraph || DEFAULT_LETTERPAD_SETTINGS.closing_paragraph,
       pcb_consent_line: data.pcb_consent_line || DEFAULT_LETTERPAD_SETTINGS.pcb_consent_line,
       default_district: data.default_district || DEFAULT_LETTERPAD_SETTINGS.default_district,
       signatory_label: data.signatory_label || DEFAULT_LETTERPAD_SETTINGS.signatory_label,
+      layout_json: (data.layout_json as LetterpadLayoutConfig | null) ?? null,
     };
   } catch {
     return DEFAULT_LETTERPAD_SETTINGS;
@@ -274,354 +545,99 @@ export async function generateShopLetterpadPdf(
     ...DEFAULT_LETTERPAD_SETTINGS,
     ...templateOverrides,
   };
+  const layout = resolveLetterpadLayout(tpl);
 
   const pdfDoc = await PDFDocument.create();
   pdfDoc.setTitle(`${SAMATHI_CONFIG.organizationName} Letterpad - ${shop.uid}`);
   pdfDoc.setAuthor(SAMATHI_CONFIG.organizationName);
   pdfDoc.setSubject(`Official Waste Clearance Letterpad ${shop.uid}`);
 
-  const page = pdfDoc.addPage(PageSizes.A4);
+  const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);
   const { width, height } = page.getSize();
 
   const regularFont = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const boldFont = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
   const monoFont = await pdfDoc.embedFont(StandardFonts.CourierBold);
 
-  const black = rgb(0.06, 0.06, 0.07);
-  const muted = rgb(0.32, 0.35, 0.4);
-  const navy = rgb(0.03, 0.14, 0.48);
-
-  drawAntiCopyBorderAndMicrotext(page, width, height, shop.uid, regularFont);
-
-  const contentLeft = 56;
-  const contentWidth = width - contentLeft * 2;
-
-  // Fetch letterhead assets in parallel
-  const [logoImg, titleMlImg, stampImg] = await Promise.all([
-    fetchEmbeddedImage(pdfDoc, SAMATHI_CONFIG.logoPublicPath),
-    fetchEmbeddedImage(pdfDoc, SAMATHI_CONFIG.letterpadTitleImagePath),
-    fetchEmbeddedImage(pdfDoc, SAMATHI_CONFIG.letterpadStampImagePath),
-  ]);
-
-  // 1. Official Header: Left Samathi Logo + Right Malayalam Title & Phone Numbers
-  const logoSize = 104;
-  const logoY = height - 148;
-  if (logoImg) {
-    page.drawImage(logoImg, {
-      x: contentLeft,
-      y: logoY,
-      width: logoSize,
-      height: logoSize,
-    });
-  } else {
-    drawVectorSealPlaceholder(page, contentLeft + logoSize / 2, logoY + logoSize / 2, boldFont);
+  if (layout.showAntiCopyBorder) {
+    drawAntiCopyBorderAndMicrotext(page, width, height, shop.uid, regularFont);
   }
 
-  const rightColX = contentLeft + logoSize + 14;
-  const rightColW = width - contentLeft - rightColX;
+  // Preload all visible image assets in parallel
+  const imageMap = new Map<string, PDFImage | null>();
+  await Promise.all(
+    layout.items
+      .filter((el) => el.visible && el.kind === "image" && el.src)
+      .map(async (el) => {
+        const img = await fetchEmbeddedImage(pdfDoc, el.src);
+        imageMap.set(el.id, img);
+      })
+  );
 
-  if (titleMlImg) {
-    const titleW = Math.min(345, rightColW);
-    const titleH = (titleW * titleMlImg.height) / titleMlImg.width;
-    page.drawImage(titleMlImg, {
-      x: rightColX + (rightColW - titleW) / 2,
-      y: logoY + logoSize - titleH + 6,
-      width: titleW,
-      height: titleH,
-    });
-  } else {
-    const fallbackTitle = toWinAnsiSafe(SAMATHI_CONFIG.organizationName.toUpperCase());
-    const fw = boldFont.widthOfTextAtSize(fallbackTitle, 15);
-    page.drawText(fallbackTitle, {
-      x: rightColX + Math.max(0, (rightColW - fw) / 2),
-      y: height - 86,
-      size: 15,
-      font: boldFont,
-      color: navy,
-    });
+  for (const el of layout.items) {
+    if (!el.visible) continue;
+
+    if (el.kind === "image") {
+      const img = imageMap.get(el.id);
+      if (img) {
+        const cx = el.x + el.width / 2;
+        const cy = A4_HEIGHT - (el.y + el.height / 2);
+        const rot = el.rotation || 0;
+        const blPt = rotatePointAroundCenter(el.x, A4_HEIGHT - (el.y + el.height), cx, cy, rot);
+        page.drawImage(img, {
+          x: blPt.x,
+          y: blPt.y,
+          width: el.width,
+          height: el.height,
+          rotate: degrees(-rot),
+        });
+      }
+    } else if (el.kind === "divider") {
+      const cx = el.x + el.width / 2;
+      const cy = A4_HEIGHT - (el.y + el.height / 2);
+      const rot = el.rotation || 0;
+      const lineY = A4_HEIGHT - (el.y + el.height / 2);
+      page.drawLine({
+        start: rotatePointAroundCenter(el.x, lineY, cx, cy, rot),
+        end: rotatePointAroundCenter(el.x + el.width, lineY, cx, cy, rot),
+        thickness: Math.max(0.5, el.thickness ?? 2.2),
+        color: hexToRgb(el.color),
+      });
+    } else if (el.kind === "text") {
+      drawTextElement(page, el, regularFont, boldFont);
+    } else if (el.kind === "shop_details") {
+      drawShopDetailsElement(page, el, shop, tpl.default_district, regularFont, boldFont);
+    } else if (el.kind === "validity_row") {
+      drawValidityRowElement(page, el, shop, regularFont, boldFont);
+    } else if (el.kind === "qr_block") {
+      await drawQrBlockElement(pdfDoc, page, el, shop, regularFont, monoFont);
+    }
   }
 
-  const phonesText = toWinAnsiSafe(tpl.phones);
-  const phonesW = boldFont.widthOfTextAtSize(phonesText, 11);
-  page.drawText(phonesText, {
-    x: rightColX + Math.max(0, (rightColW - phonesW) / 2),
-    y: height - 166,
-    size: 11,
-    font: boldFont,
-    color: black,
-  });
-
-  // Navy Divider Bar
-  const dividerY = height - 188;
-  page.drawLine({
-    start: { x: contentLeft, y: dividerY },
-    end: { x: width - contentLeft, y: dividerY },
-    thickness: 2.2,
-    color: navy,
-  });
-
-  // 2. Centered Underlined Heading
-  let y = dividerY - 46;
-  const heading = toWinAnsiSafe(tpl.heading);
-  const headingSize = 14;
-  const headingW = boldFont.widthOfTextAtSize(heading, headingSize);
-  const headingX = (width - headingW) / 2;
-  page.drawText(heading, {
-    x: headingX,
-    y,
-    size: headingSize,
-    font: boldFont,
-    color: black,
-  });
-  page.drawLine({
-    start: { x: headingX, y: y - 3 },
-    end: { x: headingX + headingW, y: y - 3 },
-    thickness: 1.3,
-    color: black,
-  });
-
-  // Expired notice if downloaded while expired
+  // Expired overlay banner if downloaded while expired
   if (shop.computed_status === "expired") {
-    y -= 28;
+    const bannerW = 360;
+    const bannerH = 22;
+    const bx = (width - bannerW) / 2;
+    const by = height - 42;
     page.drawRectangle({
-      x: contentLeft,
-      y: y - 6,
-      width: contentWidth,
-      height: 20,
-      borderColor: black,
+      x: bx,
+      y: by,
+      width: bannerW,
+      height: bannerH,
+      borderColor: rgb(0.57, 0.25, 0.05),
       borderWidth: 1,
-      color: rgb(0.93, 0.93, 0.93),
+      color: rgb(1, 0.96, 0.88),
     });
     const warnText = "NOTICE: THIS CERTIFICATE IS CURRENTLY EXPIRED - RENEWAL REQUIRED";
-    const warnW = boldFont.widthOfTextAtSize(warnText, 8.5);
+    const warnW = boldFont.widthOfTextAtSize(warnText, 8.2);
     page.drawText(warnText, {
       x: (width - warnW) / 2,
-      y,
-      size: 8.5,
+      y: by + 7,
+      size: 8.2,
       font: boldFont,
-      color: black,
+      color: rgb(0.57, 0.25, 0.05),
     });
-    y -= 28;
-  } else {
-    y -= 36;
-  }
-
-  // 3. Opening Confirmation Line
-  const bodySize = 10.8;
-  const bodyLeading = 16;
-  y = drawParagraphBlock(
-    page,
-    tpl.opening_line,
-    contentLeft,
-    y,
-    contentWidth,
-    regularFont,
-    bodySize,
-    bodyLeading,
-    black
-  );
-  y -= 6;
-
-  // 4. Colon-Aligned Shop Details
-  const detailRows: Array<[string, string]> = [
-    ["Shop / Establishment Name", shop.shop_name],
-    ["Owner / Proprietor Name", shop.owner_name],
-    ["Address", shop.address],
-    ["Place / Junction", shop.ward],
-    ["District", tpl.default_district],
-  ];
-
-  const colonX = contentLeft + 178;
-  const valX = colonX + 12;
-  const valMaxW = width - contentLeft - valX;
-
-  for (const [label, value] of detailRows) {
-    page.drawText(toWinAnsiSafe(label), {
-      x: contentLeft,
-      y,
-      size: bodySize,
-      font: regularFont,
-      color: black,
-    });
-    page.drawText(":", {
-      x: colonX,
-      y,
-      size: bodySize,
-      font: regularFont,
-      color: black,
-    });
-
-    const valLines = wrapText(value, boldFont, bodySize, valMaxW);
-    for (let i = 0; i < valLines.length; i++) {
-      page.drawText(valLines[i], {
-        x: valX,
-        y: y - i * bodyLeading,
-        size: bodySize,
-        font: boldFont,
-        color: black,
-      });
-    }
-    y -= Math.max(1, valLines.length) * bodyLeading + 4;
-  }
-
-  y -= 6;
-
-  // 5. Closing Clearance Paragraph & PCB Consent Line
-  y = drawParagraphBlock(
-    page,
-    tpl.closing_paragraph,
-    contentLeft,
-    y,
-    contentWidth,
-    regularFont,
-    bodySize,
-    bodyLeading,
-    black
-  );
-  y -= 4;
-
-  y = drawParagraphBlock(
-    page,
-    tpl.pcb_consent_line,
-    contentLeft,
-    y,
-    contentWidth,
-    regularFont,
-    bodySize,
-    bodyLeading,
-    black
-  );
-
-  // 6. Valid From / Valid Until Row with Underlines
-  y -= 34;
-  const validFromDate = formatDateIndian(shop.issue_date);
-  const validUntilDate = formatDateIndian(shop.valid_until);
-
-  // Left: Valid From
-  page.drawText("Valid From :", {
-    x: contentLeft,
-    y,
-    size: bodySize,
-    font: regularFont,
-    color: black,
-  });
-  const fromLineStart = contentLeft + 68;
-  const fromLineEnd = fromLineStart + 145;
-  page.drawLine({
-    start: { x: fromLineStart, y: y - 3 },
-    end: { x: fromLineEnd, y: y - 3 },
-    thickness: 0.9,
-    color: black,
-  });
-  const fromDateW = boldFont.widthOfTextAtSize(validFromDate, bodySize);
-  page.drawText(validFromDate, {
-    x: fromLineStart + (fromLineEnd - fromLineStart - fromDateW) / 2,
-    y: y + 1,
-    size: bodySize,
-    font: boldFont,
-    color: black,
-  });
-
-  // Right: Valid Until
-  const untilLabelX = contentLeft + 240;
-  page.drawText("Valid Until :", {
-    x: untilLabelX,
-    y,
-    size: bodySize,
-    font: regularFont,
-    color: black,
-  });
-  const untilLineStart = untilLabelX + 66;
-  const untilLineEnd = untilLineStart + 145;
-  page.drawLine({
-    start: { x: untilLineStart, y: y - 3 },
-    end: { x: untilLineEnd, y: y - 3 },
-    thickness: 0.9,
-    color: black,
-  });
-  const untilDateW = boldFont.widthOfTextAtSize(validUntilDate, bodySize);
-  page.drawText(validUntilDate, {
-    x: untilLineStart + (untilLineEnd - untilLineStart - untilDateW) / 2,
-    y: y + 1,
-    size: bodySize,
-    font: boldFont,
-    color: black,
-  });
-
-  // 7. Bottom Footer: Official Purple Stamp + FOR SECRETARY (Left) & QR + UID + URL (Right)
-  const footerBottom = 64;
-
-  // Left: Official Samathi Stamp + FOR SECRETARY
-  if (stampImg) {
-    const stampW = 248;
-    const stampH = (stampW * stampImg.height) / stampImg.width;
-    page.drawImage(stampImg, {
-      x: contentLeft,
-      y: footerBottom + 36,
-      width: stampW,
-      height: stampH,
-    });
-  } else {
-    drawVectorSealPlaceholder(page, contentLeft + 46, footerBottom + 78, boldFont);
-  }
-
-  page.drawText(toWinAnsiSafe(tpl.signatory_label), {
-    x: contentLeft,
-    y: footerBottom + 10,
-    size: 10.5,
-    font: regularFont,
-    color: black,
-  });
-
-  // Right: QR Code + Reference ID + Short URL
-  const siteUrl = getPublicSiteUrl();
-  const verifyUrl = `${siteUrl}/verify/${shop.uid}`;
-  const shortUrlText = `${siteUrl.replace(/^https?:\/\//, "")}/verify/${shop.uid}`;
-
-  const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
-    errorCorrectionLevel: "H",
-    margin: 1,
-    width: 360,
-    color: {
-      dark: "#000000",
-      light: "#FFFFFF",
-    },
-  });
-  const qrImageBytes = dataUrlToUint8Array(qrDataUrl);
-  const qrImage = await pdfDoc.embedPng(qrImageBytes);
-
-  const qrSize = 112;
-  const qrX = width - contentLeft - qrSize - 10;
-  const qrY = footerBottom + 36;
-  page.drawImage(qrImage, {
-    x: qrX,
-    y: qrY,
-    width: qrSize,
-    height: qrSize,
-  });
-
-  const qrCenterX = qrX + qrSize / 2;
-  const uidW = monoFont.widthOfTextAtSize(shop.uid, 10);
-  page.drawText(shop.uid, {
-    x: qrCenterX - uidW / 2,
-    y: footerBottom + 20,
-    size: 10,
-    font: monoFont,
-    color: black,
-  });
-
-  const urlLines = wrapText(shortUrlText, regularFont, 7.2, 160);
-  let urlY = footerBottom + 9;
-  for (const line of urlLines.slice(0, 2)) {
-    const lw = regularFont.widthOfTextAtSize(line, 7.2);
-    page.drawText(line, {
-      x: qrCenterX - lw / 2,
-      y: urlY,
-      size: 7.2,
-      font: regularFont,
-      color: muted,
-    });
-    urlY -= 8.5;
   }
 
   return pdfDoc.save();

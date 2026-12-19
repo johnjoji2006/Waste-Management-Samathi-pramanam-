@@ -17,10 +17,10 @@ export const SAMATHI_CONFIG = {
   addressLine: "Municipal Trade & Sanitation Office, Kottayam, Kerala - 686001",
   addressCardLines: ["Municipal Trade & Sanitation Office", "Kottayam District, Kerala - 686001"],
   googleMapsUrl: "https://maps.google.com/?q=Kottayam,Kerala",
-  phones: ["+91 481 256 0179", "+91 98705 44321"],
-  email: "contact@hwmsamathi.in",
-  verifyEmail: "verify@hwmsamathi.in",
-  contactLine: "Helpline: +91 481 256 0179  |  Email: verify@hwmsamathi.in",
+  phones: ["+91 98495 16290", "+91 94953 34797", "+91 99472 31274"],
+  email: "mail.hwms@gmail.com",
+  verifyEmail: "mail.hwms@gmail.com",
+  contactLine: "Email: mail.hwms@gmail.com  |  Web: hwms.in",
   /**
    * Path to the Samathi seal/logo image in `/public` embedded on the site and A4 PDFs.
    */
@@ -28,6 +28,7 @@ export const SAMATHI_CONFIG = {
   letterpadTitleImagePath: "/letterpad-title-ml.jpg" as string | null,
   letterpadStampImagePath: "/samathi-stamp.png" as string | null,
   letterpadPhones: "Ph: 9849516290, 9495334797, 9947231274",
+  letterpadContactLine: "Email: mail.hwms@gmail.com  |  Web: hwms.in",
   letterpadHeading: "TO WHOMSOEVER IT MAY CONCERN",
   letterpadOpeningLine: "THIS IS TO CONFIRM THAT THE POULTRY WASTE GENERATED FROM",
   letterpadClosingParagraph:
@@ -50,12 +51,14 @@ export const SAMATHI_CONFIG = {
 
 export const DEFAULT_LETTERPAD_SETTINGS: LetterpadSettings = {
   phones: SAMATHI_CONFIG.letterpadPhones,
+  contact_line: SAMATHI_CONFIG.letterpadContactLine,
   heading: SAMATHI_CONFIG.letterpadHeading,
   opening_line: SAMATHI_CONFIG.letterpadOpeningLine,
   closing_paragraph: SAMATHI_CONFIG.letterpadClosingParagraph,
   pcb_consent_line: SAMATHI_CONFIG.letterpadPcbConsentLine,
   default_district: SAMATHI_CONFIG.defaultDistrict,
   signatory_label: SAMATHI_CONFIG.signatoryLabel,
+  layout_json: null,
 };
 
 export function getPublicSiteUrl(): string {

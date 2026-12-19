@@ -1,71 +1,145 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { FileText, Loader2, Save, RotateCcw, FileDown, AlertTriangle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
+import {
+  AlertTriangle,
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  ArrowDown,
+  ArrowUp,
+  Bold,
+  Eye,
+  EyeOff,
+  FileDown,
+  ImagePlus,
+  Loader2,
+  MoveHorizontal,
+  RotateCcw,
+  Save,
+  Trash2,
+  Type,
+  Underline,
+  Upload,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { DEFAULT_LETTERPAD_SETTINGS } from "@/config/samathi";
-import { letterpadSettingsSchema, type LetterpadSettingsInput } from "@/lib/domain/validation";
 import { generateShopLetterpadPdf } from "@/lib/pdf/letterpad";
-import { getTodayInIst, addDaysIsoDate } from "@/lib/domain/status";
+import {
+  A4_WIDTH,
+  compressUploadedImage,
+  createDefaultLetterpadLayout,
+  resolveLetterpadLayout,
+} from "@/lib/pdf/letterpad-layout";
+import { addDaysIsoDate, getTodayInIst } from "@/lib/domain/status";
+import { DistrictSelect } from "@/components/ui/DistrictSelect";
+import { LetterpadCanvas } from "@/components/admin/LetterpadCanvas";
 import { useToast } from "@/components/ui/ToastProvider";
-import type { ShopWithStatus } from "@/types/database";
+import type {
+  LetterpadElement,
+  LetterpadLayoutConfig,
+  LetterpadSettings,
+  ShopWithStatus,
+} from "@/types/database";
+
+const PRESET_COLORS = ["#0f172a", "#08247a", "#146c38", "#991b1b", "#4b5563"];
+
+function buildSettingsPayload(
+  layout: LetterpadLayoutConfig,
+  defaultDistrict: string
+): LetterpadSettings {
+  const byId = new Map(layout.items.map((el) => [el.id, el]));
+  return {
+    phones: byId.get("phones")?.text ?? DEFAULT_LETTERPAD_SETTINGS.phones,
+    contact_line: byId.get("contact_line")?.text ?? DEFAULT_LETTERPAD_SETTINGS.contact_line,
+    heading: byId.get("heading")?.text ?? DEFAULT_LETTERPAD_SETTINGS.heading,
+    opening_line: byId.get("opening_line")?.text ?? DEFAULT_LETTERPAD_SETTINGS.opening_line,
+    closing_paragraph:
+      byId.get("closing_paragraph")?.text ?? DEFAULT_LETTERPAD_SETTINGS.closing_paragraph,
+    pcb_consent_line: byId.get("pcb_consent")?.text ?? DEFAULT_LETTERPAD_SETTINGS.pcb_consent_line,
+    default_district: defaultDistrict.trim() || DEFAULT_LETTERPAD_SETTINGS.default_district,
+    signatory_label: byId.get("signatory")?.text ?? DEFAULT_LETTERPAD_SETTINGS.signatory_label,
+    layout_json: layout,
+  };
+}
 
 export function LetterpadSettingsTab() {
   const { showToast } = useToast();
   const [loading, setLoading] = useState(true);
-  const [tableMissing, setTableMissing] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [previewing, setPreviewing] = useState(false);
+  const [tableMissing, setTableMissing] = useState(false);
+  const [dirty, setDirty] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    getValues,
-    formState: { errors, isSubmitting, isDirty },
-  } = useForm<LetterpadSettingsInput>({
-    resolver: zodResolver(letterpadSettingsSchema),
-    defaultValues: DEFAULT_LETTERPAD_SETTINGS,
-  });
+  const [defaultDistrict, setDefaultDistrict] = useState(
+    DEFAULT_LETTERPAD_SETTINGS.default_district
+  );
+  const [layout, setLayout] = useState<LetterpadLayoutConfig>(() =>
+    createDefaultLetterpadLayout(DEFAULT_LETTERPAD_SETTINGS)
+  );
+  const [selectedId, setSelectedId] = useState<string | null>("heading");
+  const [sampleQrDataUrl, setSampleQrDataUrl] = useState<string | null>(null);
+
+  const addImageInputRef = useRef<HTMLInputElement>(null);
+  const replaceImageInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let cancelled = false;
-    async function load() {
+
+    async function init() {
       try {
-        const supabase = createClient();
-        const { data, error } = await supabase
-          .from("letterpad_settings")
-          .select(
-            "phones, heading, opening_line, closing_paragraph, pcb_consent_line, default_district, signatory_label"
-          )
-          .eq("id", 1)
-          .maybeSingle();
+        const [qrUrl, dbResult] = await Promise.all([
+          QRCode.toDataURL("https://hwms.in/verify/HWMS-8K9P2X4M", {
+            errorCorrectionLevel: "H",
+            margin: 1,
+            width: 220,
+          }),
+          createClient()
+            .from("letterpad_settings")
+            .select(
+              "phones, contact_line, heading, opening_line, closing_paragraph, pcb_consent_line, default_district, signatory_label, layout_json"
+            )
+            .eq("id", 1)
+            .maybeSingle(),
+        ]);
 
         if (cancelled) return;
+        setSampleQrDataUrl(qrUrl);
 
-        if (error) {
-          if (error.message.includes("letterpad_settings") || error.code === "42P01") {
+        if (dbResult.error) {
+          if (
+            dbResult.error.message.includes("letterpad_settings") ||
+            dbResult.error.message.includes("layout_json") ||
+            dbResult.error.code === "42P01" ||
+            dbResult.error.code === "42703"
+          ) {
             setTableMissing(true);
           } else {
-            showToast(error.message, "error");
+            showToast(dbResult.error.message, "error");
           }
-          reset(DEFAULT_LETTERPAD_SETTINGS);
           return;
         }
 
-        if (data) {
-          reset({
-            phones: data.phones,
-            heading: data.heading,
-            opening_line: data.opening_line,
-            closing_paragraph: data.closing_paragraph,
-            pcb_consent_line: data.pcb_consent_line,
-            default_district: data.default_district,
-            signatory_label: data.signatory_label,
-          });
-        } else {
-          reset(DEFAULT_LETTERPAD_SETTINGS);
+        if (dbResult.data) {
+          const loaded: LetterpadSettings = {
+            phones: dbResult.data.phones || DEFAULT_LETTERPAD_SETTINGS.phones,
+            contact_line: dbResult.data.contact_line || DEFAULT_LETTERPAD_SETTINGS.contact_line,
+            heading: dbResult.data.heading || DEFAULT_LETTERPAD_SETTINGS.heading,
+            opening_line: dbResult.data.opening_line || DEFAULT_LETTERPAD_SETTINGS.opening_line,
+            closing_paragraph:
+              dbResult.data.closing_paragraph || DEFAULT_LETTERPAD_SETTINGS.closing_paragraph,
+            pcb_consent_line:
+              dbResult.data.pcb_consent_line || DEFAULT_LETTERPAD_SETTINGS.pcb_consent_line,
+            default_district:
+              dbResult.data.default_district || DEFAULT_LETTERPAD_SETTINGS.default_district,
+            signatory_label:
+              dbResult.data.signatory_label || DEFAULT_LETTERPAD_SETTINGS.signatory_label,
+            layout_json: (dbResult.data.layout_json as LetterpadLayoutConfig | null) ?? null,
+          };
+          setDefaultDistrict(loaded.default_district);
+          setLayout(resolveLetterpadLayout(loaded));
+          setDirty(false);
         }
       } finally {
         if (!cancelled) {
@@ -73,33 +147,156 @@ export function LetterpadSettingsTab() {
         }
       }
     }
-    void load();
+
+    void init();
     return () => {
       cancelled = true;
     };
-  }, [reset, showToast]);
+  }, [showToast]);
 
-  async function onSave(values: LetterpadSettingsInput) {
-    const supabase = createClient();
-    const { error } = await supabase
-      .from("letterpad_settings")
-      .upsert({ id: 1, ...values }, { onConflict: "id" });
+  const selectedElement = layout.items.find((el) => el.id === selectedId) ?? null;
 
-    if (error) {
-      if (error.message.includes("letterpad_settings") || error.code === "42P01") {
-        setTableMissing(true);
-        showToast(
-          "Run the 202612170006_letterpad_settings.sql migration in Supabase first.",
-          "error"
-        );
+  function updateElement(id: string, patch: Partial<LetterpadElement>) {
+    setLayout((prev) => ({
+      ...prev,
+      items: prev.items.map((el) => (el.id === id ? { ...el, ...patch } : el)),
+    }));
+    setDirty(true);
+  }
+
+  function handleAddText() {
+    const id = `custom_text_${Date.now()}`;
+    const newEl: LetterpadElement = {
+      id,
+      kind: "text",
+      label: "Custom text",
+      x: 165,
+      y: 560,
+      width: 260,
+      height: 24,
+      rotation: 0,
+      visible: true,
+      locked: false,
+      text: "Custom note or notice",
+      fontSize: 11,
+      bold: false,
+      underline: false,
+      align: "left",
+      color: "#0f172a",
+    };
+    setLayout((prev) => ({ ...prev, items: [...prev.items, newEl] }));
+    setSelectedId(id);
+    setDirty(true);
+  }
+
+  async function handleUploadNewImage(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const { src, width, height } = await compressUploadedImage(file);
+      const displayW = Math.min(180, Math.max(70, Math.round(width * 0.3)));
+      const displayH = Math.max(24, Math.round((displayW * height) / width));
+      const id = `custom_image_${Date.now()}`;
+      const newEl: LetterpadElement = {
+        id,
+        kind: "image",
+        label: file.name.replace(/\.[^.]+$/, "").slice(0, 28) || "Uploaded image",
+        x: Math.round((A4_WIDTH - displayW) / 2),
+        y: 560,
+        width: displayW,
+        height: displayH,
+        rotation: 0,
+        visible: true,
+        locked: false,
+        src,
+      };
+      setLayout((prev) => ({ ...prev, items: [...prev.items, newEl] }));
+      setSelectedId(id);
+      setDirty(true);
+      showToast("Image added to letterpad canvas.", "success");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to load image.", "error");
+    }
+  }
+
+  async function handleReplaceSelectedImage(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !selectedElement || selectedElement.kind !== "image") return;
+    try {
+      const { src, width, height } = await compressUploadedImage(file);
+      const nextH = Math.max(20, Math.round((selectedElement.width * height) / width));
+      updateElement(selectedElement.id, { src, height: nextH });
+      showToast(`Replaced image for "${selectedElement.label}".`, "success");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Failed to replace image.", "error");
+    }
+  }
+
+  function moveLayer(id: string, delta: -1 | 1) {
+    setLayout((prev) => {
+      const idx = prev.items.findIndex((el) => el.id === id);
+      if (idx === -1) return prev;
+      const target = idx + delta;
+      if (target < 0 || target >= prev.items.length) return prev;
+      const next = [...prev.items];
+      const [item] = next.splice(idx, 1);
+      next.splice(target, 0, item);
+      return { ...prev, items: next };
+    });
+    setDirty(true);
+  }
+
+  function deleteElement(id: string) {
+    setLayout((prev) => ({
+      ...prev,
+      items: prev.items.filter((el) => el.id !== id),
+    }));
+    if (selectedId === id) setSelectedId(null);
+    setDirty(true);
+  }
+
+  function handleResetDefaults() {
+    setDefaultDistrict(DEFAULT_LETTERPAD_SETTINGS.default_district);
+    setLayout(createDefaultLetterpadLayout(DEFAULT_LETTERPAD_SETTINGS));
+    setSelectedId("heading");
+    setDirty(true);
+    showToast("Reset canvas to default official letterpad. Click Save design to apply.", "success");
+  }
+
+  async function handleSave() {
+    setSaving(true);
+    try {
+      const payload = buildSettingsPayload(layout, defaultDistrict);
+      const supabase = createClient();
+      const { error } = await supabase
+        .from("letterpad_settings")
+        .upsert({ id: 1, ...payload }, { onConflict: "id" });
+
+      if (error) {
+        if (
+          error.message.includes("letterpad_settings") ||
+          error.message.includes("layout_json") ||
+          error.code === "42P01" ||
+          error.code === "42703"
+        ) {
+          setTableMissing(true);
+          showToast(
+            "Run supabase/migrations/202612170007_letterpad_studio.sql in Supabase SQL Editor first.",
+            "error"
+          );
+          return;
+        }
+        showToast(error.message, "error");
         return;
       }
-      showToast(error.message, "error");
-      return;
-    }
 
-    reset(values);
-    showToast("Letterpad template updated for all future PDF downloads.", "success");
+      setDirty(false);
+      showToast("Saved letterpad design for all staff PDF downloads.", "success");
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handlePreviewPdf() {
@@ -109,11 +306,11 @@ export function LetterpadSettingsTab() {
       const sampleShop: ShopWithStatus = {
         id: "00000000-0000-0000-0000-000000000000",
         uid: "HWMS-8K9P2X4M",
-        shop_name: "Sample Poultry & Fresh Meat",
+        shop_name: "Sample Poultry Traders",
         owner_name: "Sample Proprietor",
-        phone: "9876543210",
-        address: "Building No. 14/220, Market Road",
-        ward: "Star Junction, Kottayam",
+        phone: "9849516290",
+        address: "Building 14/220, Market Road",
+        ward: "Star Junction",
         issue_date: today,
         valid_until: addDaysIsoDate(today, 365),
         status: "active",
@@ -127,7 +324,8 @@ export function LetterpadSettingsTab() {
         last_scanned_at: null,
       };
 
-      const pdfBytes = await generateShopLetterpadPdf(sampleShop, getValues());
+      const settings = buildSettingsPayload(layout, defaultDistrict);
+      const pdfBytes = await generateShopLetterpadPdf(sampleShop, settings);
       const blob = new Blob([new Uint8Array(pdfBytes)], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -137,7 +335,7 @@ export function LetterpadSettingsTab() {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("Downloaded sample A4 preview PDF.", "success");
+      showToast("Downloaded A4 PDF preview matching your canvas.", "success");
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Failed to generate preview PDF.", "error");
     } finally {
@@ -154,196 +352,576 @@ export function LetterpadSettingsTab() {
         >
           <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" strokeWidth={1.5} />
           <div className="space-y-1">
-            <p className="font-semibold">Database table not set up yet</p>
+            <p className="font-semibold">Run SQL upgrade in Supabase to save Studio designs</p>
             <p className="text-xs leading-relaxed">
               Run{" "}
               <code className="font-mono">
-                supabase/migrations/202612170006_letterpad_settings.sql
+                supabase/migrations/202612170007_letterpad_studio.sql
               </code>{" "}
-              in your Supabase SQL Editor to enable saving custom letterpad text. Until then, PDFs
-              use the built-in defaults.
+              in your Supabase SQL Editor to enable saving custom text, uploaded seals, placement,
+              size, rotation, and district settings.
             </p>
           </div>
         </div>
       )}
 
-      <form
-        onSubmit={handleSubmit(onSave)}
-        className="rounded-xl border border-[#171c1a]/10 bg-white p-5 sm:p-6 space-y-5"
-        noValidate
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#171c1a]/10 pb-3">
-          <div>
-            <h2 className="text-base font-medium text-[#171c1a] flex items-center gap-2">
-              <FileText className="h-4 w-4 text-[#4a524e]" strokeWidth={1.5} />
-              Letterpad content template
-            </h2>
-            <p className="text-xs text-[#69726d] mt-0.5">
-              Changes apply immediately to every A4 PDF letterpad downloaded by staff.
-            </p>
+      {/* Top Studio Bar */}
+      <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleAddText}
+              disabled={loading}
+              className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs font-semibold text-[#171c1a] hover:bg-[#f1f5f9] cursor-pointer disabled:opacity-50"
+            >
+              <Type className="h-3.5 w-3.5 text-[#1a3b8b]" />
+              <span>Add text</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => addImageInputRef.current?.click()}
+              disabled={loading}
+              className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs font-semibold text-[#171c1a] hover:bg-[#f1f5f9] cursor-pointer disabled:opacity-50"
+            >
+              <ImagePlus className="h-3.5 w-3.5 text-[#1a3b8b]" />
+              <span>Upload image / seal</span>
+            </button>
+            <input
+              ref={addImageInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleUploadNewImage}
+              className="hidden"
+            />
+            <input
+              ref={replaceImageInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleReplaceSelectedImage}
+              className="hidden"
+            />
+
+            <label className="inline-flex items-center gap-2 h-9 px-3 rounded-lg border border-[#171c1a]/10 bg-[#f8fafc] text-xs font-medium text-[#4a524e] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={layout.showAntiCopyBorder}
+                onChange={(e) => {
+                  setLayout((prev) => ({ ...prev, showAntiCopyBorder: e.target.checked }));
+                  setDirty(true);
+                }}
+                className="accent-[#1a3b8b]"
+              />
+              <span>Anti-copy border</span>
+            </label>
           </div>
 
-          <button
-            type="button"
-            onClick={handlePreviewPdf}
-            disabled={previewing || loading}
-            className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs font-medium text-[#171c1a] hover:bg-[#f1f5f9] disabled:opacity-50 transition-colors cursor-pointer"
-          >
-            {previewing ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <FileDown className="h-3.5 w-3.5 text-[#1a3b8b]" />
-            )}
-            <span>{previewing ? "Generating..." : "Preview sample PDF"}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleResetDefaults}
+              disabled={loading || saving}
+              className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs font-medium text-[#4a524e] hover:bg-[#f1f5f9] cursor-pointer disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handlePreviewPdf}
+              disabled={loading || previewing}
+              className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs font-semibold text-[#171c1a] hover:bg-[#f1f5f9] cursor-pointer disabled:opacity-50"
+            >
+              {previewing ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <FileDown className="h-3.5 w-3.5 text-[#1a3b8b]" />
+              )}
+              <span>{previewing ? "Rendering..." : "Preview PDF"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={loading || saving || !dirty}
+              className="h-9 inline-flex items-center gap-1.5 rounded-lg bg-[#1a3b8b] px-4 text-xs font-semibold text-white hover:bg-[#112966] cursor-pointer disabled:opacity-50"
+            >
+              {saving ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Save className="h-3.5 w-3.5" />
+              )}
+              <span>{saving ? "Saving..." : dirty ? "Save design" : "Saved"}</span>
+            </button>
+          </div>
         </div>
 
-        {loading ? (
-          <div className="space-y-3 py-4">
-            <div className="h-10 rounded-lg bg-[#f8fafc]" />
-            <div className="h-10 rounded-lg bg-[#f8fafc]" />
-            <div className="h-24 rounded-lg bg-[#f8fafc]" />
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="lp-phones" className="block text-xs font-medium text-[#4a524e] mb-1">
-                Header phone numbers
-              </label>
-              <input
-                id="lp-phones"
-                type="text"
-                {...register("phones")}
-                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm focus:border-[#1a3b8b] focus:outline-none"
-              />
-              {errors.phones && (
-                <p className="mt-1 text-xs text-[#991b1b]">{errors.phones.message}</p>
-              )}
-            </div>
+        <div className="pt-2 border-t border-[#171c1a]/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs text-[#69726d]">
+            Click any text, logo, seal, or QR on the A4 sheet to drag, resize, rotate, or replace
+            it.
+          </p>
 
-            <div>
-              <label htmlFor="lp-heading" className="block text-xs font-medium text-[#4a524e] mb-1">
-                Document heading
-              </label>
-              <input
-                id="lp-heading"
-                type="text"
-                {...register("heading")}
-                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm focus:border-[#1a3b8b] focus:outline-none"
+          <div className="flex items-center gap-2 sm:w-72">
+            <label
+              htmlFor="studio-district"
+              className="text-xs font-medium text-[#4a524e] shrink-0"
+            >
+              Default District:
+            </label>
+            <div className="flex-1 min-w-[180px]">
+              <DistrictSelect
+                id="studio-district"
+                value={defaultDistrict}
+                onChange={(d) => {
+                  setDefaultDistrict(d);
+                  setDirty(true);
+                }}
               />
-              {errors.heading && (
-                <p className="mt-1 text-xs text-[#991b1b]">{errors.heading.message}</p>
-              )}
-            </div>
-
-            <div className="sm:col-span-2">
-              <label htmlFor="lp-opening" className="block text-xs font-medium text-[#4a524e] mb-1">
-                Opening confirmation line (above shop details)
-              </label>
-              <input
-                id="lp-opening"
-                type="text"
-                {...register("opening_line")}
-                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm focus:border-[#1a3b8b] focus:outline-none"
-              />
-              {errors.opening_line && (
-                <p className="mt-1 text-xs text-[#991b1b]">{errors.opening_line.message}</p>
-              )}
-            </div>
-
-            <div className="sm:col-span-2">
-              <label htmlFor="lp-closing" className="block text-xs font-medium text-[#4a524e] mb-1">
-                Clearance body paragraph (below shop details)
-              </label>
-              <textarea
-                id="lp-closing"
-                rows={3}
-                {...register("closing_paragraph")}
-                className="w-full rounded-lg border border-[#171c1a]/15 p-3 text-sm focus:border-[#1a3b8b] focus:outline-none"
-              />
-              {errors.closing_paragraph && (
-                <p className="mt-1 text-xs text-[#991b1b]">{errors.closing_paragraph.message}</p>
-              )}
-            </div>
-
-            <div className="sm:col-span-2">
-              <label htmlFor="lp-pcb" className="block text-xs font-medium text-[#4a524e] mb-1">
-                PCB consent line
-              </label>
-              <input
-                id="lp-pcb"
-                type="text"
-                {...register("pcb_consent_line")}
-                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm focus:border-[#1a3b8b] focus:outline-none"
-              />
-              {errors.pcb_consent_line && (
-                <p className="mt-1 text-xs text-[#991b1b]">{errors.pcb_consent_line.message}</p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="lp-district"
-                className="block text-xs font-medium text-[#4a524e] mb-1"
-              >
-                Default district
-              </label>
-              <input
-                id="lp-district"
-                type="text"
-                {...register("default_district")}
-                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm focus:border-[#1a3b8b] focus:outline-none"
-              />
-              {errors.default_district && (
-                <p className="mt-1 text-xs text-[#991b1b]">{errors.default_district.message}</p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="lp-signatory"
-                className="block text-xs font-medium text-[#4a524e] mb-1"
-              >
-                Signatory label (below stamp)
-              </label>
-              <input
-                id="lp-signatory"
-                type="text"
-                {...register("signatory_label")}
-                className="w-full h-10 rounded-lg border border-[#171c1a]/15 px-3 text-sm focus:border-[#1a3b8b] focus:outline-none"
-              />
-              {errors.signatory_label && (
-                <p className="mt-1 text-xs text-[#991b1b]">{errors.signatory_label.message}</p>
-              )}
             </div>
           </div>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#171c1a]/10">
-          <button
-            type="button"
-            disabled={loading || isSubmitting}
-            onClick={() => reset(DEFAULT_LETTERPAD_SETTINGS, { keepDefaultValues: true })}
-            className="h-10 inline-flex items-center gap-1.5 rounded-lg border border-[#171c1a]/15 bg-white px-4 text-sm font-medium text-[#4a524e] hover:bg-[#f1f5f9] disabled:opacity-50 transition-colors cursor-pointer"
-          >
-            <RotateCcw className="h-4 w-4" strokeWidth={1.5} />
-            <span>Reset defaults</span>
-          </button>
-
-          <button
-            type="submit"
-            disabled={loading || isSubmitting || !isDirty}
-            className="h-10 inline-flex items-center gap-2 rounded-lg bg-[#1a3b8b] px-5 text-sm font-medium text-white hover:bg-[#112966] disabled:opacity-50 transition-colors cursor-pointer"
-          >
-            {isSubmitting ? (
-              <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} />
-            ) : (
-              <Save className="h-4 w-4" strokeWidth={1.5} />
-            )}
-            <span>{isSubmitting ? "Saving..." : "Save template"}</span>
-          </button>
         </div>
-      </form>
+      </div>
+
+      {loading ? (
+        <div className="rounded-xl border border-[#171c1a]/10 bg-white p-10 text-center text-sm text-[#69726d]">
+          Loading A4 Letterpad Studio...
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-4 items-start">
+          {/* Interactive A4 Canvas */}
+          <LetterpadCanvas
+            layout={layout}
+            defaultDistrict={defaultDistrict}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onUpdateElement={updateElement}
+            sampleQrDataUrl={sampleQrDataUrl}
+          />
+
+          {/* Right Panel: Inspector + Layers */}
+          <div className="space-y-4">
+            {/* Element Inspector */}
+            <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 space-y-4">
+              {selectedElement ? (
+                <>
+                  <div className="flex items-center justify-between gap-2 border-b border-[#171c1a]/10 pb-2.5">
+                    <div className="min-w-0">
+                      <p className="text-[11px] uppercase tracking-wider text-[#69726d] font-semibold">
+                        Selected element
+                      </p>
+                      <h3 className="text-sm font-semibold text-[#171c1a] truncate">
+                        {selectedElement.label}
+                      </h3>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        title="Center horizontally"
+                        onClick={() =>
+                          updateElement(selectedElement.id, {
+                            x: Math.round((A4_WIDTH - selectedElement.width) / 2),
+                          })
+                        }
+                        className="h-8 w-8 rounded-md border border-[#171c1a]/15 flex items-center justify-center text-[#4a524e] hover:bg-[#f1f5f9] cursor-pointer"
+                      >
+                        <MoveHorizontal className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        title={selectedElement.visible ? "Hide element" : "Show element"}
+                        onClick={() =>
+                          updateElement(selectedElement.id, { visible: !selectedElement.visible })
+                        }
+                        className="h-8 w-8 rounded-md border border-[#171c1a]/15 flex items-center justify-center text-[#4a524e] hover:bg-[#f1f5f9] cursor-pointer"
+                      >
+                        {selectedElement.visible ? (
+                          <Eye className="h-3.5 w-3.5" />
+                        ) : (
+                          <EyeOff className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                      {!selectedElement.locked && (
+                        <button
+                          type="button"
+                          title="Delete element"
+                          onClick={() => deleteElement(selectedElement.id)}
+                          className="h-8 w-8 rounded-md border border-[#dc2626]/25 bg-[#fef2f2] flex items-center justify-center text-[#991b1b] hover:bg-[#fee2e2] cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Text Editor */}
+                  {selectedElement.kind === "text" && (
+                    <div className="space-y-3">
+                      <div>
+                        <label
+                          htmlFor="el-text"
+                          className="block text-xs font-medium text-[#4a524e] mb-1"
+                        >
+                          Text content
+                        </label>
+                        <textarea
+                          id="el-text"
+                          rows={3}
+                          value={selectedElement.text ?? ""}
+                          onChange={(e) =>
+                            updateElement(selectedElement.id, { text: e.target.value })
+                          }
+                          className="w-full rounded-lg border border-[#171c1a]/15 p-2.5 text-xs text-[#171c1a] focus:border-[#1a3b8b] focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateElement(selectedElement.id, { bold: !selectedElement.bold })
+                          }
+                          className={`h-8 w-8 rounded-md border flex items-center justify-center cursor-pointer ${
+                            selectedElement.bold
+                              ? "border-[#1a3b8b] bg-[#eef2ff] text-[#1a3b8b]"
+                              : "border-[#171c1a]/15 text-[#4a524e]"
+                          }`}
+                          title="Bold"
+                        >
+                          <Bold className="h-3.5 w-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateElement(selectedElement.id, {
+                              underline: !selectedElement.underline,
+                            })
+                          }
+                          className={`h-8 w-8 rounded-md border flex items-center justify-center cursor-pointer ${
+                            selectedElement.underline
+                              ? "border-[#1a3b8b] bg-[#eef2ff] text-[#1a3b8b]"
+                              : "border-[#171c1a]/15 text-[#4a524e]"
+                          }`}
+                          title="Underline"
+                        >
+                          <Underline className="h-3.5 w-3.5" />
+                        </button>
+
+                        {(["left", "center", "right"] as const).map((alignOpt) => {
+                          const Icon =
+                            alignOpt === "left"
+                              ? AlignLeft
+                              : alignOpt === "center"
+                                ? AlignCenter
+                                : AlignRight;
+                          return (
+                            <button
+                              key={alignOpt}
+                              type="button"
+                              onClick={() => updateElement(selectedElement.id, { align: alignOpt })}
+                              className={`h-8 w-8 rounded-md border flex items-center justify-center cursor-pointer ${
+                                (selectedElement.align ?? "left") === alignOpt
+                                  ? "border-[#1a3b8b] bg-[#eef2ff] text-[#1a3b8b]"
+                                  : "border-[#171c1a]/15 text-[#4a524e]"
+                              }`}
+                              title={`Align ${alignOpt}`}
+                            >
+                              <Icon className="h-3.5 w-3.5" />
+                            </button>
+                          );
+                        })}
+
+                        <div className="flex items-center gap-1 ml-auto">
+                          <label htmlFor="el-font-size" className="text-[11px] text-[#4a524e]">
+                            Size
+                          </label>
+                          <input
+                            id="el-font-size"
+                            type="number"
+                            min={6}
+                            max={36}
+                            step={0.5}
+                            value={selectedElement.fontSize ?? 11}
+                            onChange={(e) =>
+                              updateElement(selectedElement.id, {
+                                fontSize: Number(e.target.value) || 11,
+                              })
+                            }
+                            className="w-14 h-8 rounded-md border border-[#171c1a]/15 px-2 text-xs tabular-nums"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Image Replace */}
+                  {selectedElement.kind === "image" && (
+                    <div className="flex items-center gap-3 rounded-lg border border-[#171c1a]/10 bg-[#f8fafc] p-2.5">
+                      {selectedElement.src && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={selectedElement.src}
+                          alt={selectedElement.label}
+                          className="h-12 w-12 rounded border border-[#171c1a]/10 bg-white object-contain p-0.5 shrink-0"
+                        />
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <button
+                          type="button"
+                          onClick={() => replaceImageInputRef.current?.click()}
+                          className="h-8 w-full inline-flex items-center justify-center gap-1.5 rounded-md border border-[#1a3b8b] bg-white px-2.5 text-xs font-semibold text-[#1a3b8b] hover:bg-[#eef2ff] cursor-pointer"
+                        >
+                          <Upload className="h-3.5 w-3.5" />
+                          <span>Replace image / seal</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Dynamic Block Font Size */}
+                  {(selectedElement.kind === "shop_details" ||
+                    selectedElement.kind === "validity_row" ||
+                    selectedElement.kind === "qr_block") && (
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="dyn-font-size" className="text-xs font-medium text-[#4a524e]">
+                        {selectedElement.kind === "qr_block" ? "UID label size" : "Font size"}
+                      </label>
+                      <input
+                        id="dyn-font-size"
+                        type="number"
+                        min={7}
+                        max={20}
+                        step={0.5}
+                        value={selectedElement.fontSize ?? 10.8}
+                        onChange={(e) =>
+                          updateElement(selectedElement.id, {
+                            fontSize: Number(e.target.value) || 10.8,
+                          })
+                        }
+                        className="w-20 h-8 rounded-md border border-[#171c1a]/15 px-2 text-xs tabular-nums"
+                      />
+                    </div>
+                  )}
+
+                  {/* Divider thickness */}
+                  {selectedElement.kind === "divider" && (
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="div-thick" className="text-xs font-medium text-[#4a524e]">
+                        Line thickness
+                      </label>
+                      <input
+                        id="div-thick"
+                        type="number"
+                        min={0.5}
+                        max={10}
+                        step={0.5}
+                        value={selectedElement.thickness ?? 2.2}
+                        onChange={(e) =>
+                          updateElement(selectedElement.id, {
+                            thickness: Number(e.target.value) || 2,
+                          })
+                        }
+                        className="w-20 h-8 rounded-md border border-[#171c1a]/15 px-2 text-xs tabular-nums"
+                      />
+                    </div>
+                  )}
+
+                  {/* Color Picker */}
+                  {selectedElement.kind !== "image" && (
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-medium text-[#4a524e]">Color</span>
+                      <div className="flex items-center gap-1.5">
+                        {PRESET_COLORS.map((hex) => (
+                          <button
+                            key={hex}
+                            type="button"
+                            onClick={() => updateElement(selectedElement.id, { color: hex })}
+                            style={{ backgroundColor: hex }}
+                            className={`h-5 w-5 rounded-full border cursor-pointer ${
+                              (selectedElement.color || "#0f172a").toLowerCase() === hex
+                                ? "ring-2 ring-[#1a3b8b] ring-offset-1 border-white"
+                                : "border-[#171c1a]/20"
+                            }`}
+                            aria-label={`Color ${hex}`}
+                          />
+                        ))}
+                        <input
+                          type="color"
+                          value={selectedElement.color || "#0f172a"}
+                          onChange={(e) =>
+                            updateElement(selectedElement.id, { color: e.target.value })
+                          }
+                          className="h-6 w-7 rounded border border-[#171c1a]/15 cursor-pointer"
+                          aria-label="Custom color"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Placement, Size & Rotation */}
+                  <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#171c1a]/10">
+                    <div>
+                      <label className="block text-[11px] text-[#69726d] mb-0.5">X (pt)</label>
+                      <input
+                        type="number"
+                        value={Math.round(selectedElement.x)}
+                        onChange={(e) =>
+                          updateElement(selectedElement.id, { x: Number(e.target.value) || 0 })
+                        }
+                        className="w-full h-8 rounded-md border border-[#171c1a]/15 px-2 text-xs tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[#69726d] mb-0.5">Y (pt)</label>
+                      <input
+                        type="number"
+                        value={Math.round(selectedElement.y)}
+                        onChange={(e) =>
+                          updateElement(selectedElement.id, { y: Number(e.target.value) || 0 })
+                        }
+                        className="w-full h-8 rounded-md border border-[#171c1a]/15 px-2 text-xs tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[#69726d] mb-0.5">Width</label>
+                      <input
+                        type="number"
+                        min={16}
+                        max={A4_WIDTH}
+                        value={Math.round(selectedElement.width)}
+                        onChange={(e) =>
+                          updateElement(selectedElement.id, {
+                            width: Math.max(16, Number(e.target.value) || 100),
+                          })
+                        }
+                        className="w-full h-8 rounded-md border border-[#171c1a]/15 px-2 text-xs tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] text-[#69726d] mb-0.5">Height</label>
+                      <input
+                        type="number"
+                        min={4}
+                        max={840}
+                        value={Math.round(selectedElement.height)}
+                        onChange={(e) =>
+                          updateElement(selectedElement.id, {
+                            height: Math.max(4, Number(e.target.value) || 24),
+                          })
+                        }
+                        className="w-full h-8 rounded-md border border-[#171c1a]/15 px-2 text-xs tabular-nums"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between text-[11px] text-[#69726d] mb-1">
+                      <span>Rotation ({selectedElement.rotation || 0}°)</span>
+                      <button
+                        type="button"
+                        onClick={() => updateElement(selectedElement.id, { rotation: 0 })}
+                        className="text-[#1a3b8b] hover:underline cursor-pointer"
+                      >
+                        Reset 0°
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="range"
+                        min={-180}
+                        max={180}
+                        value={selectedElement.rotation || 0}
+                        onChange={(e) =>
+                          updateElement(selectedElement.id, { rotation: Number(e.target.value) })
+                        }
+                        className="flex-1 accent-[#1a3b8b]"
+                      />
+                      <input
+                        type="number"
+                        min={-180}
+                        max={180}
+                        value={selectedElement.rotation || 0}
+                        onChange={(e) =>
+                          updateElement(selectedElement.id, {
+                            rotation: Math.max(-180, Math.min(180, Number(e.target.value) || 0)),
+                          })
+                        }
+                        className="w-16 h-8 rounded-md border border-[#171c1a]/15 px-2 text-xs tabular-nums"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#171c1a]/10">
+                    <span className="text-xs text-[#69726d]">Layer order</span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => moveLayer(selectedElement.id, -1)}
+                        className="h-7 px-2 rounded border border-[#171c1a]/15 text-xs text-[#4a524e] hover:bg-[#f1f5f9] inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <ArrowDown className="h-3 w-3" /> Back
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveLayer(selectedElement.id, 1)}
+                        className="h-7 px-2 rounded border border-[#171c1a]/15 text-xs text-[#4a524e] hover:bg-[#f1f5f9] inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <ArrowUp className="h-3 w-3" /> Front
+                      </button>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <p className="text-xs text-[#69726d] py-2">
+                  Click any element on the A4 letterpad or select a layer below to edit text,
+                  replace images, move, resize, or rotate.
+                </p>
+              )}
+            </div>
+
+            {/* Layers List */}
+            <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 space-y-2">
+              <p className="text-xs font-semibold text-[#4a524e] uppercase tracking-wider">
+                Layers ({layout.items.length})
+              </p>
+              <div className="max-h-64 overflow-y-auto divide-y divide-[#171c1a]/8">
+                {[...layout.items].reverse().map((el) => (
+                  <div
+                    key={el.id}
+                    className={`flex items-center justify-between gap-2 py-1.5 px-2 rounded-md cursor-pointer text-xs ${
+                      el.id === selectedId
+                        ? "bg-[#eef2ff] text-[#1a3b8b] font-semibold"
+                        : "hover:bg-[#f8fafc] text-[#171c1a]"
+                    }`}
+                    onClick={() => setSelectedId(el.id)}
+                  >
+                    <span className="truncate">{el.label}</span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        updateElement(el.id, { visible: !el.visible });
+                      }}
+                      className="text-[#69726d] hover:text-[#171c1a] p-1 cursor-pointer"
+                      title={el.visible ? "Hide" : "Show"}
+                    >
+                      {el.visible ? (
+                        <Eye className="h-3.5 w-3.5" />
+                      ) : (
+                        <EyeOff className="h-3.5 w-3.5 opacity-50" />
+                      )}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
