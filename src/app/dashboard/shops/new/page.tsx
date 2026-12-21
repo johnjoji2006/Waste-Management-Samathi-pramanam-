@@ -1,9 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
-import { SAMATHI_CONFIG } from "@/config/samathi";
+import { SAMITHI_CONFIG } from "@/config/samithi";
 import { CreateShopForm } from "@/components/dashboard/CreateShopForm";
 
 export default async function NewShopPage() {
-  let defaultDistrict: string = SAMATHI_CONFIG.defaultDistrict;
+  let defaultDistrict: string = SAMITHI_CONFIG.defaultDistrict;
   try {
     const supabase = await createClient();
     const { data } = await supabase
@@ -15,7 +15,7 @@ export default async function NewShopPage() {
       defaultDistrict = data.default_district;
     }
   } catch {
-    // Fallback cleanly to SAMATHI_CONFIG.defaultDistrict
+    // Fallback cleanly to SAMITHI_CONFIG.defaultDistrict
   }
 
   return (

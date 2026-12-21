@@ -1,6 +1,6 @@
 # Pramanam — Anti-Counterfeit Letterpad & Shop Verification Portal
 
-**Pramanam** is the official anti-counterfeit letterpad and shop clearance verification web portal built for **Hygiene Waste Management Samathi (Kerala, India)**. It replaces blank, forgeable paper letterpads with cryptographically random Reference IDs, client-side QR-embedded A4 PDF letterpads, and an instant zero-login public verification page.
+**Pramanam** is the official anti-counterfeit letterpad and shop clearance verification web portal built for **Hygiene Waste Management Samithi (Kerala, India)**. It replaces blank, forgeable paper letterpads with cryptographically random Reference IDs, client-side QR-embedded A4 PDF letterpads, and an instant zero-login public verification page.
 
 ---
 
@@ -90,9 +90,9 @@ To activate it:
 
 ## Customizing Letterhead, Legal Text, and Language
 
-- **Letterhead, Logo, Contact & Legal Text**: Edit [`src/config/samathi.ts`](src/config/samathi.ts).
+- **Letterhead, Logo, Contact & Legal Text**: Edit [`src/config/samithi.ts`](src/config/samithi.ts).
   - Update `organizationName`, `registrationLine`, `addressLine`, `contactLine`, and `legalClearanceParagraphs`.
-  - To use a custom organization logo image in generated PDFs, place a PNG/JPG in `public/` (e.g. `public/samathi-logo.png`) and set `logoPublicPath: "/samathi-logo.png"`. When `null`, a monochrome vector seal emblem is drawn.
+  - To use a custom organization logo image in generated PDFs, place a PNG/JPG in `public/` (e.g. `public/samithi-logo.png`) and set `logoPublicPath: "/samithi-logo.png"`. When `null`, a monochrome vector seal emblem is drawn.
 - **Adding Malayalam UI Translation**: Public-facing strings are structured in [`src/i18n/en.ts`](src/i18n/en.ts) and loaded via [`src/i18n/index.ts`](src/i18n/index.ts). Add `ml.ts` and register `"ml"` in `src/i18n/index.ts` to enable Malayalam UI switching.
 
 ---

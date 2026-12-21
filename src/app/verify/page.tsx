@@ -1,14 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
-import { SAMATHI_CONFIG } from "@/config/samathi";
+import { SAMITHI_CONFIG } from "@/config/samithi";
 import { getDictionary } from "@/i18n";
-import { SamathiMark } from "@/components/public/SamathiMark";
+import { SamithiMark } from "@/components/public/SamithiMark";
 import { UidLookupForm } from "@/components/public/UidLookupForm";
 import { QrScannerButton } from "@/components/public/QrScannerButton";
 
 export const metadata: Metadata = {
-  title: `Scan & Verify Certificate | ${SAMATHI_CONFIG.organizationName}`,
+  title: `Scan & Verify Certificate | ${SAMITHI_CONFIG.organizationName}`,
   description: "Scan a Pramanam QR code or enter a Reference ID to verify live status.",
   robots: { index: false, follow: false },
 };
@@ -21,13 +21,13 @@ export default function VerifyIndexPage() {
       <header className="border-b border-[#e1e4ed] bg-white">
         <div className="mx-auto max-w-xl px-4 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5">
-            <SamathiMark className="h-9 w-9 shrink-0" />
+            <SamithiMark className="h-9 w-9 shrink-0" />
             <div className="leading-tight">
               <span className="block text-sm font-semibold text-[#1a3b8b]">
-                {SAMATHI_CONFIG.organizationName}
+                {SAMITHI_CONFIG.organizationName}
               </span>
               <span className="block font-mono text-xs text-[#444651]">
-                Reg. No: {SAMATHI_CONFIG.registrationNo}
+                Reg. No: {SAMITHI_CONFIG.registrationNo}
               </span>
             </div>
           </Link>

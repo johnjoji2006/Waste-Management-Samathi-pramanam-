@@ -1,4 +1,4 @@
-import { SAMATHI_CONFIG } from "@/config/samathi";
+import { SAMITHI_CONFIG } from "@/config/samithi";
 import type { LetterpadElement, LetterpadLayoutConfig, LetterpadSettings } from "@/types/database";
 
 export const A4_WIDTH = 595.28;
@@ -7,19 +7,19 @@ export const A4_HEIGHT = 841.89;
 export function createDefaultLetterpadLayout(
   settings?: Partial<LetterpadSettings>
 ): LetterpadLayoutConfig {
-  const phones = settings?.phones ?? SAMATHI_CONFIG.letterpadPhones;
-  const contactLine = settings?.contact_line ?? SAMATHI_CONFIG.letterpadContactLine;
-  const heading = settings?.heading ?? SAMATHI_CONFIG.letterpadHeading;
-  const openingLine = settings?.opening_line ?? SAMATHI_CONFIG.letterpadOpeningLine;
-  const closingParagraph = settings?.closing_paragraph ?? SAMATHI_CONFIG.letterpadClosingParagraph;
-  const pcbConsent = settings?.pcb_consent_line ?? SAMATHI_CONFIG.letterpadPcbConsentLine;
-  const signatoryLabel = settings?.signatory_label ?? SAMATHI_CONFIG.signatoryLabel;
+  const phones = settings?.phones ?? SAMITHI_CONFIG.letterpadPhones;
+  const contactLine = settings?.contact_line ?? SAMITHI_CONFIG.letterpadContactLine;
+  const heading = settings?.heading ?? SAMITHI_CONFIG.letterpadHeading;
+  const openingLine = settings?.opening_line ?? SAMITHI_CONFIG.letterpadOpeningLine;
+  const closingParagraph = settings?.closing_paragraph ?? SAMITHI_CONFIG.letterpadClosingParagraph;
+  const pcbConsent = settings?.pcb_consent_line ?? SAMITHI_CONFIG.letterpadPcbConsentLine;
+  const signatoryLabel = settings?.signatory_label ?? SAMITHI_CONFIG.signatoryLabel;
 
   const items: LetterpadElement[] = [
     {
       id: "logo",
       kind: "image",
-      label: "Samathi Seal Logo",
+      label: "Samithi Seal Logo",
       x: 56,
       y: 44,
       width: 104,
@@ -27,7 +27,7 @@ export function createDefaultLetterpadLayout(
       rotation: 0,
       visible: true,
       locked: true,
-      src: SAMATHI_CONFIG.logoPublicPath ?? "/samathi-logo.png",
+      src: SAMITHI_CONFIG.logoPublicPath ?? "/samithi-logo.png",
     },
     {
       id: "title_banner",
@@ -40,7 +40,7 @@ export function createDefaultLetterpadLayout(
       rotation: 0,
       visible: true,
       locked: true,
-      src: SAMATHI_CONFIG.letterpadTitleImagePath ?? "/letterpad-title-ml.jpg",
+      src: SAMITHI_CONFIG.letterpadTitleImagePath ?? "/letterpad-title-ml.jpg",
     },
     {
       id: "phones",
@@ -198,7 +198,7 @@ export function createDefaultLetterpadLayout(
       rotation: 0,
       visible: true,
       locked: true,
-      src: SAMATHI_CONFIG.letterpadStampImagePath ?? "/samathi-stamp.png",
+      src: SAMITHI_CONFIG.letterpadStampImagePath ?? "/samithi-stamp.png",
     },
     {
       id: "signatory",

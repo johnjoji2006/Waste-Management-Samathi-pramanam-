@@ -1,5 +1,5 @@
 import { PDFDocument, PageSizes, StandardFonts, degrees, rgb } from "pdf-lib";
-import { SAMATHI_CONFIG, getPublicSiteUrl } from "@/config/samathi";
+import { SAMITHI_CONFIG, getPublicSiteUrl } from "@/config/samithi";
 import { formatDateCertificate } from "@/lib/domain/status";
 import { toWinAnsiSafe, wrapText } from "@/lib/pdf/letterpad";
 import type { ComputedShopStatus, PublicVerifiedShop } from "@/types/database";
@@ -30,7 +30,7 @@ export async function generateVerificationCertificatePdf(
 ): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.create();
   pdfDoc.setTitle(`Certificate of Authenticity - ${shop.uid}`);
-  pdfDoc.setAuthor(SAMATHI_CONFIG.organizationName);
+  pdfDoc.setAuthor(SAMITHI_CONFIG.organizationName);
   pdfDoc.setSubject(`Public Verification Record for ${shop.uid}`);
 
   const page = pdfDoc.addPage(PageSizes.A5);
@@ -58,7 +58,7 @@ export async function generateVerificationCertificatePdf(
   });
 
   // Top header organization line inside card
-  const orgTitle = toWinAnsiSafe(SAMATHI_CONFIG.organizationName);
+  const orgTitle = toWinAnsiSafe(SAMITHI_CONFIG.organizationName);
   const orgW = boldFont.widthOfTextAtSize(orgTitle, 11);
   page.drawText(orgTitle, {
     x: (width - orgW) / 2,
@@ -68,7 +68,7 @@ export async function generateVerificationCertificatePdf(
     color: navy,
   });
 
-  const regText = toWinAnsiSafe(`Reg. No: ${SAMATHI_CONFIG.registrationNo}`);
+  const regText = toWinAnsiSafe(`Reg. No: ${SAMITHI_CONFIG.registrationNo}`);
   const regW = regularFont.widthOfTextAtSize(regText, 8.5);
   page.drawText(regText, {
     x: (width - regW) / 2,
@@ -169,15 +169,15 @@ export async function generateVerificationCertificatePdf(
     y -= 6;
   }
 
-  // Bottom-right Samathi Logo + Issued by HWMS
+  // Bottom-right Samithi Logo + Issued by HWMS
   const sealX = width - 102;
   const sealY = 96;
-  if (SAMATHI_CONFIG.logoPublicPath) {
+  if (SAMITHI_CONFIG.logoPublicPath) {
     try {
-      const resp = await fetch(SAMATHI_CONFIG.logoPublicPath);
+      const resp = await fetch(SAMITHI_CONFIG.logoPublicPath);
       if (resp.ok) {
         const bytes = await resp.arrayBuffer();
-        const isPng = SAMATHI_CONFIG.logoPublicPath.toLowerCase().endsWith(".png");
+        const isPng = SAMITHI_CONFIG.logoPublicPath.toLowerCase().endsWith(".png");
         const img = isPng ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
         page.drawImage(img, {
           x: sealX,

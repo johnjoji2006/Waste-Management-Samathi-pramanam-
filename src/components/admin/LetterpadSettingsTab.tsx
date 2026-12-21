@@ -27,7 +27,7 @@ import {
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { invalidateCache } from "@/lib/cache/client-cache";
-import { DEFAULT_LETTERPAD_SETTINGS } from "@/config/samathi";
+import { DEFAULT_LETTERPAD_SETTINGS } from "@/config/samithi";
 import { generateShopLetterpadPdf } from "@/lib/pdf/letterpad";
 import {
   A4_WIDTH,

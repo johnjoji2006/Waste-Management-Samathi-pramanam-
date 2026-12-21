@@ -8,7 +8,7 @@ import {
   type PDFPage,
 } from "pdf-lib";
 import QRCode from "qrcode";
-import { SAMATHI_CONFIG, DEFAULT_LETTERPAD_SETTINGS, getPublicSiteUrl } from "@/config/samathi";
+import { SAMITHI_CONFIG, DEFAULT_LETTERPAD_SETTINGS, getPublicSiteUrl } from "@/config/samithi";
 import { formatDateIndian } from "@/lib/domain/status";
 import { createClient } from "@/lib/supabase/client";
 import { getCachedOrFetch } from "@/lib/cache/client-cache";
@@ -192,7 +192,7 @@ function drawAntiCopyBorderAndMicrotext(
   }
 
   // Microtext line inside top and bottom borders
-  const microUnit = `${uid}  *  PRAMANAM VERIFIED LETTERPAD  *  ${SAMATHI_CONFIG.organizationShortName}  *  `;
+  const microUnit = `${uid}  *  PRAMANAM VERIFIED LETTERPAD  *  ${SAMITHI_CONFIG.organizationShortName}  *  `;
   const microRepeat = toWinAnsiSafe(microUnit.repeat(5));
   const microSize = 4.8;
   const maxMicroWidth = width - innerMargin * 2 - 16;
@@ -560,8 +560,8 @@ export async function generateShopLetterpadPdf(
   const layout = resolveLetterpadLayout(tpl);
 
   const pdfDoc = await PDFDocument.create();
-  pdfDoc.setTitle(`${SAMATHI_CONFIG.organizationName} Letterpad - ${shop.uid}`);
-  pdfDoc.setAuthor(SAMATHI_CONFIG.organizationName);
+  pdfDoc.setTitle(`${SAMITHI_CONFIG.organizationName} Letterpad - ${shop.uid}`);
+  pdfDoc.setAuthor(SAMITHI_CONFIG.organizationName);
   pdfDoc.setSubject(`Official Waste Clearance Letterpad ${shop.uid}`);
 
   const page = pdfDoc.addPage([A4_WIDTH, A4_HEIGHT]);

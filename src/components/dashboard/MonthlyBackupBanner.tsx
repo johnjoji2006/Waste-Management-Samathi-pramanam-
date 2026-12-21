@@ -57,7 +57,7 @@ export function MonthlyBackupBanner({ onOpenExport }: MonthlyBackupBannerProps) 
         <div className="text-sm">
           <p className="font-medium text-[#78350f]">Monthly offline backup reminder</p>
           <p className="text-xs text-[#92400e] mt-0.5">
-            Download an offline Excel snapshot of the shop registry for Samathi records
+            Download an offline Excel snapshot of the shop registry for Samithi records
           </p>
         </div>
       </div>

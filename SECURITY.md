@@ -1,6 +1,6 @@
 # Security Architecture & Threat Model — Pramanam
 
-This document summarizes the threat model for **Pramanam** (Hygiene Waste Management Samathi) and how each safeguard is enforced across the database, server, and client layers.
+This document summarizes the threat model for **Pramanam** (Hygiene Waste Management Samithi) and how each safeguard is enforced across the database, server, and client layers.
 
 ---
 
@@ -26,7 +26,7 @@ This document summarizes the threat model for **Pramanam** (Hygiene Waste Manage
 - **Safeguards**:
   - **No Anon Table Access**: `anon` privileges on `shops`, `staff`, `audit_log`, and `scan_events` are completely revoked.
   - **Scoped Verification RPC**: `/verify/[uid]` calls `verify_shop(p_uid, p_visitor_hash)` (`SECURITY DEFINER`), which validates UID regex format first and returns only public certificate fields (excluding `phone`, `created_by`, `revoked_reason`, and internal metadata).
-  - **Uniform Error & Timing**: Invalid formats and unknown UIDs render the identical "Not a valid Samathi certificate" layout with a minimum response-time floor and `<meta name="robots" content="noindex, nofollow">` headers.
+  - **Uniform Error & Timing**: Invalid formats and unknown UIDs render the identical "Not a valid Samithi certificate" layout with a minimum response-time floor and `<meta name="robots" content="noindex, nofollow">` headers.
   - **Rate Limiting**: `src/proxy.ts` enforces per-IP sliding-window rate limits on `/verify/*` and `/api/*`.
 
 ## 4. Insider Tampering & Privilege Escalation

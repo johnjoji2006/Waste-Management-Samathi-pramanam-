@@ -5,7 +5,7 @@
 INSERT INTO public.staff (email, full_name, role, is_active)
 VALUES (
   lower('admin@example.com'),
-  'Initial Samathi Super Admin',
+  'Initial Samithi Super Admin',
   'super_admin'::public.staff_role,
   true
 )

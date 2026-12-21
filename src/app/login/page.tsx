@@ -3,12 +3,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ShieldAlert, ArrowLeft } from "lucide-react";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
-import { SamathiMark } from "@/components/public/SamathiMark";
+import { SamithiMark } from "@/components/public/SamithiMark";
 import { getDictionary } from "@/i18n";
-import { SAMATHI_CONFIG } from "@/config/samathi";
+import { SAMITHI_CONFIG } from "@/config/samithi";
 
 export const metadata: Metadata = {
-  title: `Staff Portal Access | ${SAMATHI_CONFIG.organizationName}`,
+  title: `Staff Portal Access | ${SAMITHI_CONFIG.organizationName}`,
   robots: { index: false, follow: false },
 };
 
@@ -33,9 +33,9 @@ async function LoginContent({ searchParams }: LoginPageProps) {
   return (
     <div className="w-full max-w-md rounded-[20px] border border-[#e1e4ed] bg-white p-6 sm:p-8 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
       <div className="flex items-center gap-3 mb-6">
-        <SamathiMark className="h-10 w-10 shrink-0" />
+        <SamithiMark className="h-10 w-10 shrink-0" />
         <div>
-          <p className="text-xs font-medium text-[#444651]">{SAMATHI_CONFIG.organizationName}</p>
+          <p className="text-xs font-medium text-[#444651]">{SAMITHI_CONFIG.organizationName}</p>
           <h1 className="font-display text-xl font-bold text-[#1a3b8b]">Staff Portal Access</h1>
         </div>
       </div>

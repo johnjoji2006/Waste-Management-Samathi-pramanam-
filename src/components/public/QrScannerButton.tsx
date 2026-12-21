@@ -51,7 +51,7 @@ export function QrScannerButton({
       const uid = extractUidFromQrPayload(rawData);
       if (!uid) {
         setScanError(
-          "Scanned QR code is not a valid Pramanam certificate. Point at the Samathi letterpad QR."
+          "Scanned QR code is not a valid Pramanam certificate. Point at the Samithi letterpad QR."
         );
         return false;
       }

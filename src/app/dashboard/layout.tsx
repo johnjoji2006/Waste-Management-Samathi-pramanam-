@@ -4,13 +4,13 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ShieldAlert } from "lucide-react";
 import { getStaffSessionState } from "@/lib/supabase/auth";
-import { SAMATHI_CONFIG } from "@/config/samathi";
-import { SamathiMark } from "@/components/public/SamathiMark";
+import { SAMITHI_CONFIG } from "@/config/samithi";
+import { SamithiMark } from "@/components/public/SamithiMark";
 import { SignOutButton } from "@/components/dashboard/SignOutButton";
 import { StaffProvider } from "@/components/providers/AuthProvider";
 
 export const metadata: Metadata = {
-  title: `Staff Dashboard | ${SAMATHI_CONFIG.organizationName}`,
+  title: `Staff Dashboard | ${SAMITHI_CONFIG.organizationName}`,
   robots: { index: false, follow: false },
 };
 
@@ -32,13 +32,13 @@ async function DashboardShell({ children }: { children: ReactNode }) {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-6 min-w-0">
             <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
-              <SamathiMark className="h-9 w-9 shrink-0" />
+              <SamithiMark className="h-9 w-9 shrink-0" />
               <div className="leading-tight min-w-0">
                 <span className="block text-sm font-semibold text-[#1a3b8b] truncate">
-                  {SAMATHI_CONFIG.organizationName}
+                  {SAMITHI_CONFIG.organizationName}
                 </span>
                 <span className="block font-mono text-[11px] text-[#444651]">
-                  Reg. No: {SAMATHI_CONFIG.registrationNo}
+                  Reg. No: {SAMITHI_CONFIG.registrationNo}
                 </span>
               </div>
             </Link>

@@ -1,15 +1,15 @@
 import type { LetterpadSettings } from "@/types/database";
 
 /**
- * Central configuration for Hygiene Waste Management Samathi letterhead,
+ * Central configuration for Hygiene Waste Management Samithi letterhead,
  * legal clearance text, contact details, and PDF/branding defaults.
  *
  * Edit this file to update organization details, contact info, or legal text
  * across the public portal, verification pages, and generated A4 PDF letterpads.
  */
-export const SAMATHI_CONFIG = {
+export const SAMITHI_CONFIG = {
   appName: "Pramanam",
-  organizationName: "Hygiene Waste Management Samathi",
+  organizationName: "Hygiene Waste Management Samithi",
   organizationShortName: "HWMS Kerala",
   registrationNo: "KTM/TC/379/2024",
   tagline: "Towards a Cleaner and Healthier Tomorrow",
@@ -27,11 +27,11 @@ export const SAMATHI_CONFIG = {
   verifyEmail: "mail.hwms@gmail.com",
   contactLine: "Email: mail.hwms@gmail.com  |  Web: hwms.in",
   /**
-   * Path to the Samathi seal/logo image in `/public` embedded on the site and A4 PDFs.
+   * Path to the Samithi seal/logo image in `/public` embedded on the site and A4 PDFs.
    */
-  logoPublicPath: "/samathi-logo.png" as string | null,
+  logoPublicPath: "/samithi-logo.png" as string | null,
   letterpadTitleImagePath: "/letterpad-title-ml.jpg" as string | null,
-  letterpadStampImagePath: "/samathi-stamp.png" as string | null,
+  letterpadStampImagePath: "/samithi-stamp.png" as string | null,
   letterpadPhones: "Ph: 9849516290, 9495334797, 9947231274",
   letterpadContactLine: "Email: mail.hwms@gmail.com  |  Web: hwms.in",
   letterpadHeading: "TO WHOMSOEVER IT MAY CONCERN",
@@ -44,8 +44,8 @@ export const SAMATHI_CONFIG = {
   documentTitle: "OFFICIAL WASTE MANAGEMENT & SANITATION CLEARANCE CERTIFICATE",
   documentSubtitle: "Anti-Counterfeit Digitally Verifiable Letterpad",
   legalClearanceParagraphs: [
-    "This is to certify that the commercial establishment named below is registered with Hygiene Waste Management Samathi for authorized solid and hygiene waste collection, segregation, and safe disposal in accordance with local body sanitation guidelines.",
-    "This letterpad is valid only when verified online via the Reference ID or QR code printed hereon and accompanied by the official physical seal and authorized signature of the Samathi.",
+    "This is to certify that the commercial establishment named below is registered with Hygiene Waste Management Samithi for authorized solid and hygiene waste collection, segregation, and safe disposal in accordance with local body sanitation guidelines.",
+    "This letterpad is valid only when verified online via the Reference ID or QR code printed hereon and accompanied by the official physical seal and authorized signature of the Samithi.",
     "Any unauthorized reproduction, alteration, or misuse of this certificate is strictly prohibited and invalidates clearance immediately.",
   ],
   officialDisclaimer:
@@ -55,14 +55,14 @@ export const SAMATHI_CONFIG = {
 } as const;
 
 export const DEFAULT_LETTERPAD_SETTINGS: LetterpadSettings = {
-  phones: SAMATHI_CONFIG.letterpadPhones,
-  contact_line: SAMATHI_CONFIG.letterpadContactLine,
-  heading: SAMATHI_CONFIG.letterpadHeading,
-  opening_line: SAMATHI_CONFIG.letterpadOpeningLine,
-  closing_paragraph: SAMATHI_CONFIG.letterpadClosingParagraph,
-  pcb_consent_line: SAMATHI_CONFIG.letterpadPcbConsentLine,
-  default_district: SAMATHI_CONFIG.defaultDistrict,
-  signatory_label: SAMATHI_CONFIG.signatoryLabel,
+  phones: SAMITHI_CONFIG.letterpadPhones,
+  contact_line: SAMITHI_CONFIG.letterpadContactLine,
+  heading: SAMITHI_CONFIG.letterpadHeading,
+  opening_line: SAMITHI_CONFIG.letterpadOpeningLine,
+  closing_paragraph: SAMITHI_CONFIG.letterpadClosingParagraph,
+  pcb_consent_line: SAMITHI_CONFIG.letterpadPcbConsentLine,
+  default_district: SAMITHI_CONFIG.defaultDistrict,
+  signatory_label: SAMITHI_CONFIG.signatoryLabel,
   layout_json: null,
 };
 

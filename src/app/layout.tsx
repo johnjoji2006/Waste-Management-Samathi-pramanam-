@@ -3,7 +3,7 @@ import { Instrument_Sans, Red_Hat_Text, Red_Hat_Mono, Fredoka } from "next/font/
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { AuthProvider } from "@/components/providers/AuthProvider";
-import { SAMATHI_CONFIG } from "@/config/samathi";
+import { SAMITHI_CONFIG } from "@/config/samithi";
 
 const instrumentSans = Instrument_Sans({
   variable: "--font-instrument-sans",
@@ -26,9 +26,9 @@ const fredoka = Fredoka({
 });
 
 export const metadata: Metadata = {
-  title: `${SAMATHI_CONFIG.organizationName} — ${SAMATHI_CONFIG.appName}`,
+  title: `${SAMITHI_CONFIG.organizationName} — ${SAMITHI_CONFIG.appName}`,
   description:
-    "Official certificate and letterpad verification portal for Hygiene Waste Management Samathi, Kerala.",
+    "Official certificate and letterpad verification portal for Hygiene Waste Management Samithi, Kerala.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

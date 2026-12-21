@@ -1,21 +1,21 @@
 import Image from "next/image";
 
-interface SamathiMarkProps {
+interface SamithiMarkProps {
   className?: string;
   sizes?: string;
 }
 
 /**
- * Official Hygiene Waste Management Samathi seal emblem.
+ * Official Hygiene Waste Management Samithi seal emblem.
  */
-export function SamathiMark({
+export function SamithiMark({
   className = "h-10 w-10",
   sizes = "64px",
-}: SamathiMarkProps) {
+}: SamithiMarkProps) {
   return (
     <Image
-      src="/samathi-logo.webp"
-      alt="Hygiene Waste Management Samathi official seal"
+      src="/samithi-logo.webp"
+      alt="Hygiene Waste Management Samithi official seal"
       width={576}
       height={576}
       sizes={sizes}

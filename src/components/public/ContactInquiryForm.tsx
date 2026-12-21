@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
-import { SAMATHI_CONFIG } from "@/config/samathi";
+import { SAMITHI_CONFIG } from "@/config/samithi";
 
 export function ContactInquiryForm() {
   const { showToast } = useToast();
@@ -27,7 +27,7 @@ export function ContactInquiryForm() {
 
     setError(null);
     showToast(
-      `Thank you, ${cleanName}. For immediate assistance, call ${SAMATHI_CONFIG.phones[0]} or email ${SAMATHI_CONFIG.email}.`,
+      `Thank you, ${cleanName}. For immediate assistance, call ${SAMITHI_CONFIG.phones[0]} or email ${SAMITHI_CONFIG.email}.`,
       "success"
     );
     setName("");

@@ -10,9 +10,9 @@ export const en = {
     loading: "Loading",
   },
   landing: {
-    heroTitle: "Verify Samathi shop certificates before you accept a letterpad",
+    heroTitle: "Verify Samithi shop certificates before you accept a letterpad",
     heroSubtitle:
-      "Every authorized Hygiene Waste Management Samathi letterpad carries a unique Reference ID and QR code. Scan the pad or enter its ID to check whether clearance is Active, Expired, or Revoked.",
+      "Every authorized Hygiene Waste Management Samithi letterpad carries a unique Reference ID and QR code. Scan the pad or enter its ID to check whether clearance is Active, Expired, or Revoked.",
     lookupLabel: "Certificate Reference ID",
     lookupHelp: "Printed beneath the QR code in HWMS-XXXXXXXX format",
     invalidFormatError: "Enter a valid Reference ID in the format HWMS-XXXXXXXX",
@@ -26,7 +26,7 @@ export const en = {
       {
         title: "Printed A4 letterpad with physical seal",
         description:
-          "The shop receives an A4 PDF with QR verification, microtext border, and the Samathi rubber stamp.",
+          "The shop receives an A4 PDF with QR verification, microtext border, and the Samithi rubber stamp.",
       },
       {
         title: "Live status check with no login",
@@ -36,9 +36,9 @@ export const en = {
     ],
   },
   verify: {
-    notFoundTitle: "Not a valid Samathi certificate",
+    notFoundTitle: "Not a valid Samithi certificate",
     notFoundBody:
-      "This Reference ID does not match any certificate issued by Hygiene Waste Management Samathi. Check the printed code or contact the Samathi office.",
+      "This Reference ID does not match any certificate issued by Hygiene Waste Management Samithi. Check the printed code or contact the Samithi office.",
     statusLabels: {
       active: "ACTIVE",
       expired: "EXPIRED",
@@ -47,7 +47,7 @@ export const en = {
     statusDescriptions: {
       active: "This certificate is valid and in good standing.",
       expired: "The validity period of this certificate has ended and renewal is required.",
-      revoked: "This certificate has been revoked by the Samathi and is no longer valid.",
+      revoked: "This certificate has been revoked by the Samithi and is no longer valid.",
     },
     fields: {
       referenceId: "Reference ID",
@@ -59,7 +59,7 @@ export const en = {
       validUntil: "Valid until",
     },
     physicalStampNote:
-      "A printed letterpad is valid only when it also carries the Samathi physical seal and authorized signature.",
+      "A printed letterpad is valid only when it also carries the Samithi physical seal and authorized signature.",
   },
   auth: {
     loginTitle: "Staff portal",
@@ -68,7 +68,7 @@ export const en = {
     continueWithGoogle: "Continue with Google",
     accessDeniedTitle: "Access denied",
     accessDeniedMessage:
-      "Your Google account is not on the active Samathi staff allowlist. Contact a Super Admin to request access.",
+      "Your Google account is not on the active Samithi staff allowlist. Contact a Super Admin to request access.",
     oauthErrorMessage: "Sign-in could not be completed. Try again.",
   },
 } as const;

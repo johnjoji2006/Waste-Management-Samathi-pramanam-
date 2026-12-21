@@ -4,18 +4,18 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import crypto from "crypto";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { SamathiMark } from "@/components/public/SamathiMark";
+import { SamithiMark } from "@/components/public/SamithiMark";
 import { VerifyHeader } from "@/components/public/VerifyHeader";
 import { CertificateStamp } from "@/components/public/CertificateStamp";
 import { DownloadCertificateButton } from "@/components/public/DownloadCertificateButton";
-import { SAMATHI_CONFIG, getPublicSiteUrl } from "@/config/samathi";
+import { SAMITHI_CONFIG, getPublicSiteUrl } from "@/config/samithi";
 import { normalizeUid, isValidUidFormat } from "@/lib/domain/uid";
 import { formatDateCertificate, getTodayInIst } from "@/lib/domain/status";
 import type { ComputedShopStatus, PublicVerifiedShop } from "@/types/database";
 
 export const metadata: Metadata = {
-  title: `Certificate Verification | ${SAMATHI_CONFIG.organizationName}`,
-  description: "Official public verification for Hygiene Waste Management Samathi letterpads.",
+  title: `Certificate Verification | ${SAMITHI_CONFIG.organizationName}`,
+  description: "Official public verification for Hygiene Waste Management Samithi letterpads.",
   robots: {
     index: false,
     follow: false,
@@ -224,7 +224,7 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
         <div className="space-y-2 sm:space-y-3">
           <div className="flex justify-end">
             <div className="flex flex-col items-center">
-              <SamathiMark
+              <SamithiMark
                 className="h-14 w-14 sm:h-16 sm:w-16 md:h-20 md:w-20"
                 sizes="80px"
               />

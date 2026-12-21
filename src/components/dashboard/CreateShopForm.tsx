@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/client";
 import { invalidateCache } from "@/lib/cache/client-cache";
 import { createShopSchema, type CreateShopInput } from "@/lib/domain/validation";
 import { addDaysIsoDate, getTodayInIst } from "@/lib/domain/status";
-import { SAMATHI_CONFIG } from "@/config/samathi";
+import { SAMITHI_CONFIG } from "@/config/samithi";
 import { DistrictSelect } from "@/components/ui/DistrictSelect";
 import { useToast } from "@/components/ui/ToastProvider";
 
@@ -19,14 +19,14 @@ interface CreateShopFormProps {
 }
 
 export function CreateShopForm({
-  defaultDistrict = SAMATHI_CONFIG.defaultDistrict,
+  defaultDistrict = SAMITHI_CONFIG.defaultDistrict,
 }: CreateShopFormProps) {
   const router = useRouter();
   const { showToast } = useToast();
   const [submitting, setSubmitting] = useState(false);
 
   const todayIst = getTodayInIst();
-  const defaultValidUntil = addDaysIsoDate(todayIst, SAMATHI_CONFIG.defaultValidityDays);
+  const defaultValidUntil = addDaysIsoDate(todayIst, SAMITHI_CONFIG.defaultValidityDays);
 
   const {
     register,

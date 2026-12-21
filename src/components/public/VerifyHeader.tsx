@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Menu, X, QrCode, Home, LockKeyhole } from "lucide-react";
-import { SAMATHI_CONFIG } from "@/config/samathi";
-import { SamathiMark } from "@/components/public/SamathiMark";
+import { SAMITHI_CONFIG } from "@/config/samithi";
+import { SamithiMark } from "@/components/public/SamithiMark";
 
 export function VerifyHeader() {
   const [open, setOpen] = useState(false);
@@ -13,13 +13,13 @@ export function VerifyHeader() {
     <header className="bg-white border-b border-[#e1e4ed]/70 relative z-30 shrink-0">
       <div className="w-full px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2.5 min-w-0">
-          <SamathiMark className="h-9 w-9 shrink-0" />
+          <SamithiMark className="h-9 w-9 shrink-0" />
           <div className="leading-tight min-w-0">
             <span className="block text-[14px] font-semibold text-[#1a3b8b] truncate">
-              {SAMATHI_CONFIG.organizationName}
+              {SAMITHI_CONFIG.organizationName}
             </span>
             <span className="block font-mono text-[11px] text-[#444651]">
-              Reg. No: {SAMATHI_CONFIG.registrationNo}
+              Reg. No: {SAMITHI_CONFIG.registrationNo}
             </span>
           </div>
         </Link>

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
-import { SAMATHI_CONFIG } from "@/config/samathi";
-import { SamathiMark } from "@/components/public/SamathiMark";
+import { SAMITHI_CONFIG } from "@/config/samithi";
+import { SamithiMark } from "@/components/public/SamithiMark";
 
 export const metadata: Metadata = {
-  title: `Terms of Use | ${SAMATHI_CONFIG.organizationName}`,
+  title: `Terms of Use | ${SAMITHI_CONFIG.organizationName}`,
   description: "Terms of Use for the Pramanam certificate verification portal.",
 };
 
@@ -15,13 +15,13 @@ export default function TermsPage() {
       <header className="border-b border-[#e1e4ed] bg-white">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <Link href="/" className="flex items-center gap-2.5">
-            <SamathiMark className="h-9 w-9 shrink-0" />
+            <SamithiMark className="h-9 w-9 shrink-0" />
             <div className="leading-tight">
               <span className="block text-sm font-semibold text-[#1a3b8b]">
-                {SAMATHI_CONFIG.organizationName}
+                {SAMITHI_CONFIG.organizationName}
               </span>
               <span className="block font-mono text-xs text-[#444651]">
-                Reg. No: {SAMATHI_CONFIG.registrationNo}
+                Reg. No: {SAMITHI_CONFIG.registrationNo}
               </span>
             </div>
           </Link>
@@ -34,13 +34,13 @@ export default function TermsPage() {
             Terms of Use
           </h1>
           <p className="text-sm text-[#444651] leading-relaxed">
-            {SAMATHI_CONFIG.officialDisclaimer}
+            {SAMITHI_CONFIG.officialDisclaimer}
           </p>
 
           <section className="space-y-2">
             <h2 className="text-base font-semibold text-[#1a3b8b]">1. Authorized Access</h2>
             <p className="text-sm text-[#444651] leading-relaxed">
-              Portal login is restricted to allowlisted staff of {SAMATHI_CONFIG.organizationName}{" "}
+              Portal login is restricted to allowlisted staff of {SAMITHI_CONFIG.organizationName}{" "}
               and shop owners explicitly assigned by a Super Admin. Unauthorized login attempts are
               logged.
             </p>
@@ -52,7 +52,7 @@ export default function TermsPage() {
             </h2>
             <p className="text-sm text-[#444651] leading-relaxed">
               A printed letterpad is valid only when its live status on this portal shows{" "}
-              <strong>ACTIVE</strong> and it carries the Samathi&apos;s physical rubber seal and
+              <strong>ACTIVE</strong> and it carries the Samithi&apos;s physical rubber seal and
               authorized signature. Expired or revoked certificates are invalid for clearance.
             </p>
           </section>

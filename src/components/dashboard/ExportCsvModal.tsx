@@ -9,7 +9,7 @@ import { downloadShopsExcel } from "@/lib/excel/export";
 import { KERALA_DISTRICTS } from "@/lib/domain/kerala-districts";
 import { getIndianFYQuarterOptions } from "@/lib/domain/fiscal-year";
 import { getTodayInIst } from "@/lib/domain/status";
-import { getPublicSiteUrl } from "@/config/samathi";
+import { getPublicSiteUrl } from "@/config/samithi";
 import type { ComputedShopStatus, ShopWithStatus } from "@/types/database";
 import { useToast } from "@/components/ui/ToastProvider";
 

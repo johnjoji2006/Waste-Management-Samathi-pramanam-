@@ -1,4 +1,4 @@
--- Phase 1: Initial schema for Pramanam (Hygiene Waste Management Samathi)
+-- Phase 1: Initial schema for Pramanam (Hygiene Waste Management Samithi)
 -- Extensions
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 

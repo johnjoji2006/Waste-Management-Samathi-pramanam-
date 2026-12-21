@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Phone, Mail, MapPin, ExternalLink } from "lucide-react";
-import { SamathiMark } from "@/components/public/SamathiMark";
+import { SamithiMark } from "@/components/public/SamithiMark";
 import { UidLookupForm } from "@/components/public/UidLookupForm";
 import { LetterpadSpecimen } from "@/components/public/LetterpadSpecimen";
 import { ContactInquiryForm } from "@/components/public/ContactInquiryForm";
-import { SAMATHI_CONFIG } from "@/config/samathi";
+import { SAMITHI_CONFIG } from "@/config/samithi";
 
 export default function HomePage() {
   return (
@@ -13,13 +13,13 @@ export default function HomePage() {
       <header className="sticky top-0 z-30 border-b border-[#e1e4ed] bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3 min-w-0">
-            <SamathiMark className="h-10 w-10 shrink-0" />
+            <SamithiMark className="h-10 w-10 shrink-0" />
             <div className="leading-tight truncate">
               <span className="block text-sm sm:text-base font-semibold text-[#1a3b8b] truncate">
-                {SAMATHI_CONFIG.organizationName}
+                {SAMITHI_CONFIG.organizationName}
               </span>
               <span className="block font-mono text-xs font-medium text-[#444651]">
-                Reg. No: {SAMATHI_CONFIG.registrationNo}
+                Reg. No: {SAMITHI_CONFIG.registrationNo}
               </span>
             </div>
           </Link>
@@ -35,7 +35,7 @@ export default function HomePage() {
               Verify Certificate
             </a>
             <a href="#about" className="pb-1 hover:text-[#1a3b8b] transition-colors">
-              About Samathi
+              About Samithi
             </a>
             <a href="#contact" className="pb-1 hover:text-[#1a3b8b] transition-colors">
               Contact
@@ -51,13 +51,13 @@ export default function HomePage() {
             <div className="md:col-span-7 space-y-4">
               <div className="h-1 w-12 rounded-full bg-[#76c043]" aria-hidden="true" />
               <h1 className="font-display text-3xl sm:text-[44px] font-bold tracking-[-0.02em] leading-[1.15] text-[#1a3b8b]">
-                {SAMATHI_CONFIG.organizationName}
+                {SAMITHI_CONFIG.organizationName}
               </h1>
-              <p className="text-base sm:text-[17px] text-[#444651]">{SAMATHI_CONFIG.tagline}</p>
+              <p className="text-base sm:text-[17px] text-[#444651]">{SAMITHI_CONFIG.tagline}</p>
             </div>
 
             <div className="md:col-span-5 flex justify-center md:justify-end">
-              <SamathiMark
+              <SamithiMark
                 className="h-56 w-56 sm:h-72 sm:w-72"
                 sizes="(max-width: 640px) 224px, 288px"
               />
@@ -97,7 +97,7 @@ export default function HomePage() {
               </h2>
               <p className="text-sm sm:text-base text-[#444651] leading-relaxed">
                 Verify the authenticity of waste collection clearance certificates and authorized
-                letterpads issued to establishments by the Samathi.
+                letterpads issued to establishments by the Samithi.
               </p>
             </div>
 
@@ -115,15 +115,15 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 4. About the Samathi */}
+        {/* 4. About the Samithi */}
         <section id="about" className="py-12 sm:py-16 px-4">
           <div className="mx-auto max-w-5xl rounded-[20px] border border-[#e1e4ed] bg-white p-6 sm:p-10 shadow-[0_1px_2px_rgba(0,0,0,0.05)] grid gap-8 md:grid-cols-12 md:items-center">
             <div className="md:col-span-7 space-y-5">
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1a3b8b]">
-                About the Samathi
+                About the Samithi
               </h2>
               <p className="text-sm sm:text-base text-[#444651] leading-relaxed">
-                Hygiene Waste Management Samathi is dedicated to promoting a clean, green and
+                Hygiene Waste Management Samithi is dedicated to promoting a clean, green and
                 sustainable environment through effective waste management practices. Our mission is
                 to create healthier communities and a cleaner society for future generations.
               </p>
@@ -133,7 +133,7 @@ export default function HomePage() {
                   Official Registration
                 </p>
                 <p className="font-mono text-xs sm:text-sm font-medium text-[#1a1b21]">
-                  {SAMATHI_CONFIG.registrationNo} • Kottayam • Kerala
+                  {SAMITHI_CONFIG.registrationNo} • Kottayam • Kerala
                 </p>
               </div>
             </div>
@@ -157,7 +157,7 @@ export default function HomePage() {
                 <div className="h-56 sm:h-60 w-full bg-[#eef2ff] border-b border-[#e1e4ed]">
                   <iframe
                     title="Hygiene Waste Management Samithi — Girly Tower, Star Junction, Kottayam"
-                    src={SAMATHI_CONFIG.googleMapsEmbedUrl}
+                    src={SAMITHI_CONFIG.googleMapsEmbedUrl}
                     className="h-full w-full border-0"
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
@@ -172,14 +172,14 @@ export default function HomePage() {
                     <h3 className="font-display text-lg font-semibold">Our Address</h3>
                   </div>
                   <p className="text-sm text-[#dbe1ff] leading-relaxed">
-                    {SAMATHI_CONFIG.addressCardLines.map((line) => (
+                    {SAMITHI_CONFIG.addressCardLines.map((line) => (
                       <span key={line} className="block">
                         {line}
                       </span>
                     ))}
                   </p>
                   <a
-                    href={SAMATHI_CONFIG.googleMapsUrl}
+                    href={SAMITHI_CONFIG.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-white underline underline-offset-4 hover:text-[#eaf7df]"
@@ -198,7 +198,7 @@ export default function HomePage() {
                       <Phone className="h-4 w-4" strokeWidth={1.75} />
                     </span>
                     <p className="text-sm sm:text-base font-semibold text-[#1a3b8b] tabular-nums">
-                      {SAMATHI_CONFIG.phones.join(", ")}
+                      {SAMITHI_CONFIG.phones.join(", ")}
                     </p>
                   </div>
 
@@ -207,10 +207,10 @@ export default function HomePage() {
                       <Mail className="h-4 w-4" strokeWidth={1.75} />
                     </span>
                     <a
-                      href={`mailto:${SAMATHI_CONFIG.email}`}
+                      href={`mailto:${SAMITHI_CONFIG.email}`}
                       className="text-sm sm:text-base font-semibold text-[#1a3b8b] hover:underline"
                     >
-                      {SAMATHI_CONFIG.email}
+                      {SAMITHI_CONFIG.email}
                     </a>
                   </div>
                 </div>
@@ -228,20 +228,20 @@ export default function HomePage() {
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
               <div className="h-12 w-12 rounded-full bg-white p-1 flex items-center justify-center shrink-0">
-                <SamathiMark className="h-10 w-10" />
+                <SamithiMark className="h-10 w-10" />
               </div>
               <div className="leading-tight">
                 <p className="text-base font-semibold text-white">
-                  {SAMATHI_CONFIG.organizationName}
+                  {SAMITHI_CONFIG.organizationName}
                 </p>
                 <p className="font-mono text-xs text-[#dbe1ff]">
-                  Reg. No: {SAMATHI_CONFIG.registrationNo}
+                  Reg. No: {SAMITHI_CONFIG.registrationNo}
                 </p>
               </div>
             </div>
             <p className="text-xs sm:text-sm text-[#dbe1ff] leading-relaxed">
-              {SAMATHI_CONFIG.addressLine} • Helpline: {SAMATHI_CONFIG.phones[0]} • Email:{" "}
-              {SAMATHI_CONFIG.verifyEmail}
+              {SAMITHI_CONFIG.addressLine} • Helpline: {SAMITHI_CONFIG.phones[0]} • Email:{" "}
+              {SAMITHI_CONFIG.verifyEmail}
             </p>
           </div>
 
@@ -262,7 +262,7 @@ export default function HomePage() {
               </li>
               <li>
                 <a href="#about" className="hover:text-white transition-colors">
-                  About Samathi
+                  About Samithi
                 </a>
               </li>
               <li>
@@ -283,7 +283,7 @@ export default function HomePage() {
               Official Disclaimer
             </h3>
             <p className="text-xs sm:text-sm text-[#dbe1ff] leading-relaxed">
-              {SAMATHI_CONFIG.officialDisclaimer}
+              {SAMITHI_CONFIG.officialDisclaimer}
             </p>
             <div className="pt-1">
               <Link
@@ -298,7 +298,7 @@ export default function HomePage() {
 
         <div className="bg-[#112966] border-t border-white/15 py-4 px-6">
           <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#dbe1ff]">
-            <p>© 2026 {SAMATHI_CONFIG.organizationName}. All Rights Reserved.</p>
+            <p>© 2026 {SAMITHI_CONFIG.organizationName}. All Rights Reserved.</p>
             <p>
               Designed and developed by{" "}
               <a
