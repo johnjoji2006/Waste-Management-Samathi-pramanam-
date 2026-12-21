@@ -396,12 +396,16 @@ export function LetterpadSettingsTab() {
   }
 
   function handleResetDefaults() {
-    applyChange(() => ({
-      layout: createDefaultLetterpadLayout(DEFAULT_LETTERPAD_SETTINGS),
-      defaultDistrict: DEFAULT_LETTERPAD_SETTINGS.default_district,
-    }));
-    setSelectedId("heading");
-    showToast("Reset canvas to default official letterpad. Click Save design to apply.", "success");
+    const target: StudioSnapshot =
+      savedSnapshot ?? {
+        layout: createDefaultLetterpadLayout(DEFAULT_LETTERPAD_SETTINGS),
+        defaultDistrict: DEFAULT_LETTERPAD_SETTINGS.default_district,
+      };
+    applyChange(() => target);
+    if (selectedId && !target.layout.items.some((el) => el.id === selectedId)) {
+      setSelectedId(target.layout.items[0]?.id ?? null);
+    }
+    showToast("Reverted canvas to your last saved design.", "success");
   }
 
   async function handleSave() {
@@ -590,7 +594,8 @@ export function LetterpadSettingsTab() {
             <button
               type="button"
               onClick={handleResetDefaults}
-              disabled={loading || saving}
+              disabled={loading || saving || !dirty}
+              title="Revert unsaved changes to last saved design"
               className="h-9 inline-flex items-center gap-1.5 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-xs font-medium text-[#4a524e] hover:bg-[#f1f5f9] cursor-pointer disabled:opacity-50"
             >
               <RotateCcw className="h-3.5 w-3.5" />
