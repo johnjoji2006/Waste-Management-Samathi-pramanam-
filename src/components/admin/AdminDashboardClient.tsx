@@ -20,6 +20,8 @@ import {
   Loader2,
   ArrowLeft,
   FileText,
+  Archive,
+  Clock,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -33,6 +35,7 @@ import { formatDateIndian } from "@/lib/domain/status";
 import type {
   AuditAction,
   AuditLogEntry,
+  RecycleBinShopItem,
   RevocationShopItem,
   ScanAnomalyRow,
   StaffMember,
@@ -54,7 +57,7 @@ const LetterpadSettingsTab = dynamic(
   }
 );
 
-type AdminTab = "staff" | "revocations" | "audit" | "analytics" | "letterpad";
+type AdminTab = "staff" | "revocations" | "recycle_bin" | "audit" | "analytics" | "letterpad";
 
 interface AdminStats {
   totalShops: number;
@@ -89,7 +92,16 @@ export function AdminDashboardClient({
   const [revocationLoading, setRevocationLoading] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<RevocationShopItem | null>(null);
   const [reinstateTarget, setReinstateTarget] = useState<RevocationShopItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<RevocationShopItem | null>(null);
   const [statusBusy, setStatusBusy] = useState(false);
+
+  const [recycleShops, setRecycleShops] = useState<RecycleBinShopItem[]>([]);
+  const [recycleLoadedAt, setRecycleLoadedAt] = useState<number>(() => Date.now());
+  const [recycleLoading, setRecycleLoading] = useState(false);
+  const [recycleMigrationMissing, setRecycleMigrationMissing] = useState(false);
+  const [restoreTarget, setRestoreTarget] = useState<RecycleBinShopItem | null>(null);
+  const [purgeTarget, setPurgeTarget] = useState<RecycleBinShopItem | null>(null);
+  const [recycleBusy, setRecycleBusy] = useState(false);
 
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [auditTotal, setAuditTotal] = useState(0);
@@ -279,15 +291,47 @@ export function AdminDashboardClient({
     }
   }, [totalThreshold, spike24hThreshold, showToast]);
 
+  const loadRecycleBin = useCallback(async () => {
+    setRecycleLoading(true);
+    setRecycleMigrationMissing(false);
+    try {
+      const data = await getCachedOrFetch(
+        "admin:recycle_bin",
+        async () => {
+          const supabase = createClient();
+          const { data: rows, error } = await supabase.rpc("get_recycle_bin_shops");
+          if (error) {
+            throw new Error(error.message);
+          }
+          return (rows ?? []) as RecycleBinShopItem[];
+        },
+        30_000
+      );
+      setRecycleShops(data);
+      setRecycleLoadedAt(Date.now());
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to load recycle bin.";
+      if (msg.includes("get_recycle_bin_shops") || msg.includes("deleted_at")) {
+        setRecycleMigrationMissing(true);
+      } else {
+        showToast(msg, "error");
+      }
+      setRecycleShops([]);
+    } finally {
+      setRecycleLoading(false);
+    }
+  }, [showToast]);
+
   useEffect(() => {
     const timer = setTimeout(() => {
       if (tab === "staff") void loadStaff();
       if (tab === "revocations") void loadRevocationShops();
+      if (tab === "recycle_bin") void loadRecycleBin();
       if (tab === "audit") void loadAuditLogs();
       if (tab === "analytics") void loadAnomalies();
     }, 0);
     return () => clearTimeout(timer);
-  }, [tab, loadStaff, loadRevocationShops, loadAuditLogs, loadAnomalies]);
+  }, [tab, loadStaff, loadRevocationShops, loadRecycleBin, loadAuditLogs, loadAnomalies]);
 
   async function handleAddStaff(values: StaffCreateInput) {
     const supabase = createClient();
@@ -396,6 +440,79 @@ export function AdminDashboardClient({
     }
   }
 
+  async function handleConfirmDeleteShop(reason?: string) {
+    if (!deleteTarget || !reason) return;
+    setStatusBusy(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("soft_delete_shop", {
+        p_shop_id: deleteTarget.id,
+        p_reason: reason,
+      });
+      if (error) {
+        showToast(error.message, "error");
+        return;
+      }
+      invalidateCache("admin:revocations:");
+      invalidateCache("admin:recycle_bin");
+      invalidateCache("admin:audit:");
+      invalidateCache("shops:");
+      showToast(`Moved ${deleteTarget.uid} to Recycle Bin (auto-deletes in 60 days).`, "warning");
+      setDeleteTarget(null);
+      await loadRevocationShops();
+    } finally {
+      setStatusBusy(false);
+    }
+  }
+
+  async function handleConfirmRestoreShop() {
+    if (!restoreTarget) return;
+    setRecycleBusy(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("restore_shop", {
+        p_shop_id: restoreTarget.id,
+        p_reason: "Restored from Recycle Bin",
+      });
+      if (error) {
+        showToast(error.message, "error");
+        return;
+      }
+      invalidateCache("admin:recycle_bin");
+      invalidateCache("admin:revocations:");
+      invalidateCache("admin:audit:");
+      invalidateCache("shops:");
+      showToast(`Restored ${restoreTarget.uid} back to Revoked certificates.`, "success");
+      setRestoreTarget(null);
+      await loadRecycleBin();
+    } finally {
+      setRecycleBusy(false);
+    }
+  }
+
+  async function handleConfirmPurgeShop() {
+    if (!purgeTarget) return;
+    setRecycleBusy(true);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.rpc("purge_shop", {
+        p_shop_id: purgeTarget.id,
+        p_reason: "Permanently deleted from Recycle Bin by Super Admin",
+      });
+      if (error) {
+        showToast(error.message, "error");
+        return;
+      }
+      invalidateCache("admin:recycle_bin");
+      invalidateCache("admin:audit:");
+      showToast(`Permanently deleted ${purgeTarget.uid}.`, "warning");
+      setPurgeTarget(null);
+      await loadRecycleBin();
+    } finally {
+      setRecycleBusy(false);
+    }
+  }
+
   const auditTotalPages = Math.max(1, Math.ceil(auditTotal / AUDIT_PAGE_SIZE));
 
   return (
@@ -440,6 +557,7 @@ export function AdminDashboardClient({
           [
             ["staff", "Staff allowlist", Users],
             ["revocations", "Revoke / reinstate", ShieldBan],
+            ["recycle_bin", "Recycle bin", Archive],
             ["audit", "Audit log", ScrollText],
             ["analytics", "Scan anomalies", Activity],
             ["letterpad", "Letterpad template", FileText],
@@ -695,14 +813,24 @@ export function AdminDashboardClient({
                               Revoke
                             </button>
                           ) : (
-                            <button
-                              type="button"
-                              onClick={() => setReinstateTarget(shop)}
-                              className="h-8 inline-flex items-center gap-1 rounded-md border border-[#16a34a]/25 bg-[#16a34a]/10 px-3 text-xs font-medium text-[#146c38] hover:bg-[#16a34a]/20 cursor-pointer"
-                            >
-                              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
-                              Reinstate
-                            </button>
+                            <div className="inline-flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setReinstateTarget(shop)}
+                                className="h-8 inline-flex items-center gap-1 rounded-md border border-[#16a34a]/25 bg-[#16a34a]/10 px-3 text-xs font-medium text-[#146c38] hover:bg-[#16a34a]/20 cursor-pointer"
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                Reinstate
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setDeleteTarget(shop)}
+                                className="h-8 inline-flex items-center gap-1 rounded-md border border-[#dc2626]/25 bg-[#fef2f2] px-3 text-xs font-medium text-[#991b1b] hover:bg-[#fee2e2] cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                Delete
+                              </button>
+                            </div>
                           )}
                         </td>
                       </tr>
@@ -715,7 +843,124 @@ export function AdminDashboardClient({
         </div>
       )}
 
-      {/* Tab 3: Read-only Immutable Audit Log */}
+      {/* Tab 3: Recycle Bin (60-day auto-delete) */}
+      {tab === "recycle_bin" && (
+        <div className="space-y-4">
+          {recycleMigrationMissing && (
+            <div
+              role="alert"
+              className="rounded-xl border border-[#d97706]/35 bg-[#fffbeb] p-4 text-sm text-[#92400e] flex gap-3"
+            >
+              <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" strokeWidth={1.5} />
+              <div className="space-y-1">
+                <p className="font-semibold">Run SQL migration in Supabase to enable Recycle Bin</p>
+                <p className="text-xs leading-relaxed">
+                  Execute{" "}
+                  <code className="font-mono">
+                    supabase/migrations/202612210009_recycle_bin_and_delete.sql
+                  </code>{" "}
+                  in your Supabase SQL Editor to enable Super Admin soft-delete, audit reasons, and
+                  60-day automatic purge.
+                </p>
+              </div>
+            </div>
+          )}
+
+          <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div className="flex items-center gap-2 text-sm text-[#171c1a] font-medium">
+              <Clock className="h-4 w-4 text-[#69726d]" strokeWidth={1.5} />
+              <span>Deleted certificates are permanently removed after 60 days</span>
+            </div>
+            <p className="text-xs text-[#69726d]">
+              {recycleShops.length} {recycleShops.length === 1 ? "item" : "items"} in recycle bin
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-[#171c1a]/10 bg-white overflow-hidden">
+            {recycleLoading ? (
+              <div className="p-6 h-32 bg-[#f8fafc]" />
+            ) : recycleShops.length === 0 ? (
+              <div className="p-8 text-center text-sm text-[#4a524e]">
+                Recycle bin is empty
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-[#171c1a]/10 bg-[#f8fafc] text-xs font-medium text-[#4a524e]">
+                      <th className="px-4 py-3">UID</th>
+                      <th className="px-4 py-3">Shop</th>
+                      <th className="px-4 py-3">Deletion reason</th>
+                      <th className="px-4 py-3">Deleted by</th>
+                      <th className="px-4 py-3">Auto-delete</th>
+                      <th className="px-4 py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#171c1a]/8">
+                    {recycleShops.map((shop) => {
+                      const daysLeft = Math.max(
+                        0,
+                        Math.ceil(
+                          (new Date(shop.purge_at).getTime() - recycleLoadedAt) / (1000 * 60 * 60 * 24)
+                        )
+                      );
+                      return (
+                        <tr key={shop.id} className="hover:bg-[#f8fafc]/60">
+                          <td className="px-4 py-3 font-mono font-medium text-[#1a3b8b] tabular-nums whitespace-nowrap">
+                            {shop.uid}
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="font-medium text-[#171c1a]">{shop.shop_name}</p>
+                            <p className="text-xs text-[#69726d]">
+                              {shop.owner_name} • {shop.ward}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3 text-xs text-[#4a524e] max-w-xs">
+                            {shop.delete_reason || "—"}
+                          </td>
+                          <td className="px-4 py-3 text-xs text-[#4a524e]">
+                            <p>{shop.deleted_by || "—"}</p>
+                            <p className="text-[11px] text-[#69726d] tabular-nums">
+                              {formatDateIndian(shop.deleted_at)}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <span className="inline-flex items-center rounded-md border border-[#d97706]/30 bg-[#fffbeb] px-2 py-0.5 text-xs font-medium text-[#92400e] tabular-nums">
+                              {daysLeft} {daysLeft === 1 ? "day" : "days"} left
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setRestoreTarget(shop)}
+                                className="h-8 inline-flex items-center gap-1 rounded-md border border-[#16a34a]/25 bg-[#16a34a]/10 px-3 text-xs font-medium text-[#146c38] hover:bg-[#16a34a]/20 cursor-pointer"
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                Restore
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setPurgeTarget(shop)}
+                                className="h-8 inline-flex items-center gap-1 rounded-md border border-[#dc2626]/25 bg-[#fef2f2] px-3 text-xs font-medium text-[#991b1b] hover:bg-[#fee2e2] cursor-pointer"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
+                                Delete permanently
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Tab 4: Read-only Immutable Audit Log */}
       {tab === "audit" && (
         <div className="space-y-4">
           <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 grid gap-3 sm:grid-cols-4">
@@ -740,6 +985,9 @@ export function AdminDashboardClient({
                 <option value="update">update</option>
                 <option value="revoke">revoke</option>
                 <option value="reinstate">reinstate</option>
+                <option value="delete">delete</option>
+                <option value="restore">restore</option>
+                <option value="purge">purge</option>
                 <option value="export">export</option>
                 <option value="staff_change">staff_change</option>
                 <option value="login_denied">login_denied</option>
@@ -824,11 +1072,16 @@ export function AdminDashboardClient({
                         <td className="px-4 py-3 whitespace-nowrap">
                           <span
                             className={`rounded-md border px-2 py-0.5 text-xs font-medium ${
-                              entry.action === "login_denied" || entry.action === "revoke"
+                              entry.action === "login_denied" ||
+                              entry.action === "revoke" ||
+                              entry.action === "delete" ||
+                              entry.action === "purge"
                                 ? "border-[#dc2626]/25 bg-[#fef2f2] text-[#991b1b]"
-                                : entry.action === "export"
-                                  ? "border-[#d97706]/30 bg-[#fffbeb] text-[#92400e]"
-                                  : "border-[#171c1a]/10 bg-[#f8fafc] text-[#171c1a]"
+                                : entry.action === "restore" || entry.action === "reinstate"
+                                  ? "border-[#16a34a]/25 bg-[#16a34a]/10 text-[#146c38]"
+                                  : entry.action === "export"
+                                    ? "border-[#d97706]/30 bg-[#fffbeb] text-[#92400e]"
+                                    : "border-[#171c1a]/10 bg-[#f8fafc] text-[#171c1a]"
                             }`}
                           >
                             {entry.action}
@@ -1016,6 +1269,42 @@ export function AdminDashboardClient({
         loading={statusBusy}
         onCancel={() => setReinstateTarget(null)}
         onConfirm={handleConfirmReinstate}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title={`Delete ${deleteTarget?.uid ?? ""}?`}
+        description={`Deleting "${deleteTarget?.shop_name ?? ""}" moves it to the Recycle Bin and hides it from public verification. It will be permanently deleted after 60 days.`}
+        confirmLabel="Confirm delete"
+        variant="danger"
+        requireReason
+        reasonLabel="Deletion reason"
+        reasonPlaceholder="Enter reason for deleting this revoked certificate..."
+        loading={statusBusy}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDeleteShop}
+      />
+
+      <ConfirmDialog
+        open={Boolean(restoreTarget)}
+        title={`Restore ${restoreTarget?.uid ?? ""}?`}
+        description={`Restoring "${restoreTarget?.shop_name ?? ""}" moves it back out of the Recycle Bin into Revoked certificates.`}
+        confirmLabel="Confirm restore"
+        variant="primary"
+        loading={recycleBusy}
+        onCancel={() => setRestoreTarget(null)}
+        onConfirm={handleConfirmRestoreShop}
+      />
+
+      <ConfirmDialog
+        open={Boolean(purgeTarget)}
+        title={`Permanently delete ${purgeTarget?.uid ?? ""}?`}
+        description={`This will permanently erase "${purgeTarget?.shop_name ?? ""}" from the database. This action cannot be undone.`}
+        confirmLabel="Delete permanently"
+        variant="danger"
+        loading={recycleBusy}
+        onCancel={() => setPurgeTarget(null)}
+        onConfirm={handleConfirmPurgeShop}
       />
     </div>
   );

@@ -72,3 +72,20 @@ export function addDaysIsoDate(isoDate: string, days: number): string {
   const dt = new Date(Date.UTC(y, m - 1, d + days));
   return dt.toISOString().slice(0, 10);
 }
+
+/**
+ * Formats an ISO timestamp (e.g. Postgres `created_at`) into "21/12/2026, 10:48 pm" in IST.
+ */
+export function formatDateTimeIst(isoTimestamp: string): string {
+  const dt = new Date(isoTimestamp);
+  if (Number.isNaN(dt.getTime())) return isoTimestamp;
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  }).format(dt);
+}

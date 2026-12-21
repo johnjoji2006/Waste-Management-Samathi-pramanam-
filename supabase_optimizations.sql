@@ -246,7 +246,8 @@ BEGIN
       WHERE s.status = 'revoked'::public.shop_status
     )::bigint AS revoked_shops,
     coalesce(sum(s.scan_count), 0)::bigint AS total_scans
-  FROM public.shops s;
+  FROM public.shops s
+  WHERE s.deleted_at IS NULL;
 END;
 $$;
 
@@ -269,7 +270,8 @@ BEGIN
   RETURN QUERY
   SELECT DISTINCT s.ward
   FROM public.shops s
-  WHERE length(trim(s.ward)) > 0
+  WHERE s.deleted_at IS NULL
+    AND length(trim(s.ward)) > 0
   ORDER BY s.ward ASC;
 END;
 $$;

@@ -179,21 +179,27 @@ async function VerificationResult({ params }: { params: Promise<{ uid: string }>
         </div>
 
         <dl className="mx-auto w-full max-w-4xl mt-5 mb-3 sm:mt-7 sm:mb-4 lg:mt-9 lg:mb-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-2 sm:gap-y-3.5 sm:gap-x-8 lg:gap-x-10 lg:gap-y-5 text-[13.5px] sm:text-base lg:text-[17px] leading-snug">
-          <div>
+          <div className="min-w-0">
             <dt className="inline font-normal text-[#444651] md:text-[#1a1b21]">Shop Name: </dt>
-            <dd className="inline font-bold text-[#1a1b21] break-words">{shop.shop_name}</dd>
+            <dd className="inline font-bold text-[#1a1b21] [overflow-wrap:anywhere]">
+              {shop.shop_name}
+            </dd>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <dt className="inline font-normal text-[#444651] md:text-[#1a1b21]">Owner Name: </dt>
-            <dd className="inline font-bold text-[#1a1b21] break-words">{shop.owner_name}</dd>
+            <dd className="inline font-bold text-[#1a1b21] [overflow-wrap:anywhere]">
+              {shop.owner_name}
+            </dd>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <dt className="inline font-normal text-[#444651] md:text-[#1a1b21]">Location: </dt>
-            <dd className="inline font-bold text-[#1a1b21] break-words">{shop.ward}</dd>
+            <dd className="inline font-bold text-[#1a1b21] [overflow-wrap:anywhere]">
+              {shop.ward}
+            </dd>
             {shop.address && (
-              <dd className="mt-0.5 text-xs sm:text-[13px] text-[#444651] whitespace-pre-line break-words">
+              <dd className="mt-0.5 text-xs sm:text-[13px] text-[#444651] whitespace-pre-line [overflow-wrap:anywhere]">
                 {shop.address}
               </dd>
             )}

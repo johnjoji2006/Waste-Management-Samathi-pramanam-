@@ -18,7 +18,8 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { SHOP_LIST_COLUMNS } from "@/lib/supabase/queries";
 import { getCachedOrFetch, invalidateCache, setCacheValue } from "@/lib/cache/client-cache";
-import { formatDateIndian } from "@/lib/domain/status";
+import { formatDateIndian, formatDateTimeIst } from "@/lib/domain/status";
+import { buildShopSearchOrFilters } from "@/lib/domain/search";
 import type { ComputedShopStatus, ShopListItem, StaffRole } from "@/types/database";
 import { StatusBadge } from "@/components/public/StatusBadge";
 import { DownloadLetterpadButton } from "@/components/pdf/DownloadLetterpadButton";
@@ -56,9 +57,9 @@ const ShopTableRow = memo(function ShopTableRow({
           {shop.uid}
         </Link>
       </td>
-      <td className="px-4 py-3 min-w-[200px]">
-        <p className="font-medium text-[#171c1a]">{shop.shop_name}</p>
-        <p className="text-xs text-[#69726d]">{shop.owner_name}</p>
+      <td className="px-4 py-3 min-w-[200px] max-w-[260px]">
+        <p className="font-medium text-[#171c1a] [overflow-wrap:anywhere]">{shop.shop_name}</p>
+        <p className="text-xs text-[#69726d] [overflow-wrap:anywhere]">{shop.owner_name}</p>
         {shop.created_by && (
           <p
             className="mt-0.5 text-[11px] text-[#69726d]/85 truncate max-w-[220px]"
@@ -75,6 +76,14 @@ const ShopTableRow = memo(function ShopTableRow({
       <td className="px-4 py-3 whitespace-nowrap text-xs text-[#4a524e] tabular-nums">
         <p>Issued {formatDateIndian(shop.issue_date)}</p>
         <p className="font-medium text-[#171c1a]">Until {formatDateIndian(shop.valid_until)}</p>
+        {shop.created_at && (
+          <p
+            className="mt-0.5 text-[11px] text-[#69726d]"
+            title="Actual registration date and time (IST)"
+          >
+            Reg. {formatDateTimeIst(shop.created_at)}
+          </p>
+        )}
       </td>
       <td className="px-4 py-3 whitespace-nowrap">
         <StatusBadge status={shop.computed_status} label={shop.computed_status} />
@@ -113,14 +122,18 @@ const ShopTableRow = memo(function ShopTableRow({
 
 interface ShopsDashboardClientProps {
   staffRole: StaffRole;
+  currentUserEmail?: string;
   initialWards: string[];
+  initialCreators?: string[];
   initialShops?: ShopListItem[];
   initialTotalCount?: number;
 }
 
 export function ShopsDashboardClient({
   staffRole,
+  currentUserEmail,
   initialWards,
+  initialCreators = [],
   initialShops,
   initialTotalCount,
 }: ShopsDashboardClientProps) {
@@ -132,6 +145,7 @@ export function ShopsDashboardClient({
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"" | ComputedShopStatus>("");
   const [wardFilter, setWardFilter] = useState("");
+  const [createdByFilter, setCreatedByFilter] = useState("");
   const [issueFrom, setIssueFrom] = useState("");
   const [issueTo, setIssueTo] = useState("");
   const [page, setPage] = useState(1);
@@ -139,6 +153,7 @@ export function ShopsDashboardClient({
   const [shops, setShops] = useState<ShopListItem[]>(initialShops ?? []);
   const [totalCount, setTotalCount] = useState(initialTotalCount ?? 0);
   const [wards, setWards] = useState<string[]>(initialWards);
+  const [creators, setCreators] = useState<string[]>(initialCreators);
   const [loading, setLoading] = useState(!hasInitialData);
   const [fetchError, setFetchError] = useState<string | null>(null);
 
@@ -159,7 +174,7 @@ export function ShopsDashboardClient({
   useEffect(() => {
     if (hasInitialData && initialShops) {
       setCacheValue(
-        "shops::::::1",
+        "shops:::::::1",
         { rows: initialShops, count: initialTotalCount ?? 0 },
         30_000
       );
@@ -167,7 +182,7 @@ export function ShopsDashboardClient({
   }, [hasInitialData, initialShops, initialTotalCount]);
 
   const fetchShops = useCallback(async () => {
-    const cacheKey = `shops:${debouncedSearch.trim()}:${statusFilter}:${wardFilter}:${issueFrom}:${issueTo}:${page}`;
+    const cacheKey = `shops:${debouncedSearch.trim()}:${statusFilter}:${wardFilter}:${createdByFilter}:${issueFrom}:${issueTo}:${page}`;
     setLoading(true);
     setFetchError(null);
     try {
@@ -180,11 +195,9 @@ export function ShopsDashboardClient({
             .select(SHOP_LIST_COLUMNS, { count: "exact" })
             .order("created_at", { ascending: false });
 
-          if (debouncedSearch.trim()) {
-            const safeQ = debouncedSearch.trim().replace(/[,()%*]/g, " ");
-            query = query.or(
-              `shop_name.ilike.%${safeQ}%,owner_name.ilike.%${safeQ}%,uid.ilike.%${safeQ}%`
-            );
+          const searchOrFilters = buildShopSearchOrFilters(debouncedSearch);
+          for (const orFilter of searchOrFilters) {
+            query = query.or(orFilter);
           }
 
           if (statusFilter) {
@@ -193,6 +206,10 @@ export function ShopsDashboardClient({
 
           if (wardFilter) {
             query = query.eq("ward", wardFilter);
+          }
+
+          if (createdByFilter) {
+            query = query.eq("created_by", createdByFilter);
           }
 
           if (issueFrom) {
@@ -235,6 +252,17 @@ export function ShopsDashboardClient({
         }
         return added ? Array.from(wardSet).sort((a, b) => a.localeCompare(b)) : prev;
       });
+      setCreators((prev) => {
+        const creatorSet = new Set(prev);
+        let added = false;
+        for (const r of rows) {
+          if (r.created_by && !creatorSet.has(r.created_by)) {
+            creatorSet.add(r.created_by);
+            added = true;
+          }
+        }
+        return added ? Array.from(creatorSet).sort((a, b) => a.localeCompare(b)) : prev;
+      });
     } catch (err) {
       setFetchError(err instanceof Error ? err.message : "Failed to load shops.");
       setShops([]);
@@ -242,7 +270,7 @@ export function ShopsDashboardClient({
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, statusFilter, wardFilter, issueFrom, issueTo, page]);
+  }, [debouncedSearch, statusFilter, wardFilter, createdByFilter, issueFrom, issueTo, page]);
 
   useEffect(() => {
     if (skipInitialFetchRef.current) {
@@ -260,6 +288,7 @@ export function ShopsDashboardClient({
     setDebouncedSearch("");
     setStatusFilter("");
     setWardFilter("");
+    setCreatedByFilter("");
     setIssueFrom("");
     setIssueTo("");
     setPage(1);
@@ -312,7 +341,9 @@ export function ShopsDashboardClient({
   }
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-  const hasFilters = Boolean(search || statusFilter || wardFilter || issueFrom || issueTo);
+  const hasFilters = Boolean(
+    search || statusFilter || wardFilter || createdByFilter || issueFrom || issueTo
+  );
   const startItem = totalCount === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const endItem = Math.min(totalCount, page * PAGE_SIZE);
 
@@ -351,7 +382,7 @@ export function ShopsDashboardClient({
 
       {/* Filters Card */}
       <div className="rounded-xl border border-[#171c1a]/10 bg-white p-4 space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div className="sm:col-span-2">
             <label htmlFor="shop-search" className="block text-xs font-medium text-[#4a524e] mb-1">
               Search
@@ -397,7 +428,7 @@ export function ShopsDashboardClient({
 
           <div>
             <label htmlFor="ward-filter" className="block text-xs font-medium text-[#4a524e] mb-1">
-              Ward / Panchayat
+              Ward / Building No
             </label>
             <select
               id="ward-filter"
@@ -412,6 +443,32 @@ export function ShopsDashboardClient({
               {wards.map((w) => (
                 <option key={w} value={w}>
                   {w}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="creator-filter"
+              className="block text-xs font-medium text-[#4a524e] mb-1"
+            >
+              Created by
+            </label>
+            <select
+              id="creator-filter"
+              value={createdByFilter}
+              onChange={(e) => {
+                setCreatedByFilter(e.target.value);
+                setPage(1);
+              }}
+              className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm text-[#171c1a] focus:border-[#1a3b8b] focus:outline-none"
+            >
+              <option value="">All creators</option>
+              {creators.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                  {currentUserEmail && c === currentUserEmail ? " (You)" : ""}
                 </option>
               ))}
             </select>

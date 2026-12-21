@@ -4,7 +4,7 @@
  */
 
 export const SHOP_LIST_COLUMNS =
-  "id, uid, shop_name, owner_name, address, ward, district, issue_date, valid_until, status, computed_status, scan_count, created_by" as const;
+  "id, uid, shop_name, owner_name, address, ward, district, issue_date, valid_until, status, computed_status, scan_count, created_by, created_at" as const;
 
 export const SHOP_DETAIL_COLUMNS =
   "id, uid, shop_name, owner_name, phone, address, ward, district, issue_date, valid_until, status, computed_status, revoked_reason, revoked_at, created_by, created_at, scan_count, last_scanned_at" as const;

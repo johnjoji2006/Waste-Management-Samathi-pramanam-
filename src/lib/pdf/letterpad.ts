@@ -34,6 +34,27 @@ export function toWinAnsiSafe(input: string): string {
     .replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "?");
 }
 
+function breakLongWord(
+  word: string,
+  font: PDFFont,
+  fontSize: number,
+  maxWidth: number
+): string[] {
+  const parts: string[] = [];
+  let chunk = "";
+  for (const ch of word) {
+    const candidate = chunk + ch;
+    if (chunk.length > 0 && font.widthOfTextAtSize(candidate, fontSize) > maxWidth) {
+      parts.push(chunk);
+      chunk = ch;
+    } else {
+      chunk = candidate;
+    }
+  }
+  if (chunk) parts.push(chunk);
+  return parts;
+}
+
 export function wrapText(
   text: string,
   font: PDFFont,
@@ -45,10 +66,19 @@ export function wrapText(
   const lines: string[] = [];
 
   for (const para of paragraphs) {
-    const words = para.trim().split(/\s+/).filter(Boolean);
-    if (words.length === 0) {
+    const rawWords = para.trim().split(/\s+/).filter(Boolean);
+    if (rawWords.length === 0) {
       lines.push("");
       continue;
+    }
+
+    const words: string[] = [];
+    for (const w of rawWords) {
+      if (font.widthOfTextAtSize(w, fontSize) > maxWidth) {
+        words.push(...breakLongWord(w, font, fontSize, maxWidth));
+      } else {
+        words.push(w);
+      }
     }
 
     let currentLine = words[0];
@@ -294,7 +324,8 @@ function drawShopDetailsElement(
 
   const colonOffset = Math.min(178, el.width * 0.37);
   const valOffset = colonOffset + 12;
-  const valMaxW = Math.max(60, el.width - valOffset);
+  // Leave comfortable right-side padding inside the element/border
+  const valMaxW = Math.max(60, el.width - valOffset - 10);
 
   const detailRows: Array<[string, string]> = [
     ["Shop / Establishment Name", shop.shop_name],

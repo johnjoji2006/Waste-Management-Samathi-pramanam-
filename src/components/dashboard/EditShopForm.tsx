@@ -176,29 +176,35 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
             <dd className="mt-1 font-mono font-semibold text-slate-900">{shop.uid}</dd>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
             <dt className="text-xs font-semibold text-slate-500">Shop Name</dt>
-            <dd className="mt-1 font-semibold text-slate-900">{shop.shop_name}</dd>
+            <dd className="mt-1 font-semibold text-slate-900 [overflow-wrap:anywhere]">
+              {shop.shop_name}
+            </dd>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
             <dt className="text-xs font-semibold text-slate-500">Owner / Proprietor Name</dt>
-            <dd className="mt-1 text-slate-900">{shop.owner_name}</dd>
+            <dd className="mt-1 text-slate-900 [overflow-wrap:anywhere]">{shop.owner_name}</dd>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
             <dt className="text-xs font-semibold text-slate-500">Phone Number</dt>
-            <dd className="mt-1 font-mono text-slate-900">{shop.phone || "—"}</dd>
+            <dd className="mt-1 font-mono text-slate-900 [overflow-wrap:anywhere]">
+              {shop.phone || "—"}
+            </dd>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-            <dt className="text-xs font-semibold text-slate-500">Ward / Panchayat</dt>
-            <dd className="mt-1 text-slate-900">{shop.ward}</dd>
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <dt className="text-xs font-semibold text-slate-500">Ward / Building No</dt>
+            <dd className="mt-1 text-slate-900 [overflow-wrap:anywhere]">{shop.ward}</dd>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
             <dt className="text-xs font-semibold text-slate-500">District</dt>
-            <dd className="mt-1 text-slate-900">{shop.district || "—"}</dd>
+            <dd className="mt-1 text-slate-900 [overflow-wrap:anywhere]">
+              {shop.district || "—"}
+            </dd>
           </div>
 
           <div className="sm:col-span-2 grid grid-cols-2 gap-3">
@@ -217,9 +223,11 @@ export function EditShopForm({ shop: initialShop, staffRole }: EditShopFormProps
             </div>
           </div>
 
-          <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <div className="sm:col-span-2 min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
             <dt className="text-xs font-semibold text-slate-500">Shop Address</dt>
-            <dd className="mt-1 text-slate-900 whitespace-pre-line">{shop.address}</dd>
+            <dd className="mt-1 text-slate-900 whitespace-pre-line [overflow-wrap:anywhere]">
+              {shop.address}
+            </dd>
           </div>
         </dl>
 

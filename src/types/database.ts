@@ -8,6 +8,9 @@ export type AuditAction =
   | "status_change"
   | "revoke"
   | "reinstate"
+  | "delete"
+  | "restore"
+  | "purge"
   | "export"
   | "staff_change"
   | "login_denied";
@@ -61,7 +64,8 @@ export type ShopLetterpadData = Pick<
   | "computed_status"
 >;
 
-export type ShopListItem = ShopLetterpadData & Pick<ShopWithStatus, "scan_count" | "created_by">;
+export type ShopListItem = ShopLetterpadData &
+  Pick<ShopWithStatus, "scan_count" | "created_by" | "created_at">;
 
 export type ShopDetailItem = Omit<ShopWithStatus, "updated_at">;
 
@@ -101,6 +105,19 @@ export interface ScanAnomalyRow {
   scan_count: number;
   scans_last_24h: number;
   last_scanned_at: string | null;
+}
+
+export interface RecycleBinShopItem {
+  id: string;
+  uid: string;
+  shop_name: string;
+  owner_name: string;
+  ward: string;
+  revoked_reason: string | null;
+  deleted_at: string;
+  deleted_by: string | null;
+  delete_reason: string | null;
+  purge_at: string;
 }
 
 export type LetterpadElementKind =
