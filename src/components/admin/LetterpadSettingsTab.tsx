@@ -696,16 +696,15 @@ export function LetterpadSettingsTab() {
                           <EyeOff className="h-3.5 w-3.5" />
                         )}
                       </button>
-                      {!selectedElement.locked && (
-                        <button
-                          type="button"
-                          title="Delete element"
-                          onClick={() => deleteElement(selectedElement.id)}
-                          className="h-8 w-8 rounded-md border border-[#dc2626]/25 bg-[#fef2f2] flex items-center justify-center text-[#991b1b] hover:bg-[#fee2e2] cursor-pointer"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        title="Delete element"
+                        aria-label={`Delete ${selectedElement.label}`}
+                        onClick={() => deleteElement(selectedElement.id)}
+                        className="h-8 w-8 rounded-md border border-[#dc2626]/25 bg-[#fef2f2] flex items-center justify-center text-[#991b1b] hover:bg-[#fee2e2] cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
 
@@ -1090,21 +1089,35 @@ export function LetterpadSettingsTab() {
                     onClick={() => setSelectedId(el.id)}
                   >
                     <span className="truncate">{el.label}</span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        updateElement(el.id, { visible: !el.visible });
-                      }}
-                      className="text-[#69726d] hover:text-[#171c1a] p-1 cursor-pointer"
-                      title={el.visible ? "Hide" : "Show"}
-                    >
-                      {el.visible ? (
-                        <Eye className="h-3.5 w-3.5" />
-                      ) : (
-                        <EyeOff className="h-3.5 w-3.5 opacity-50" />
-                      )}
-                    </button>
+                    <div className="flex items-center gap-0.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          updateElement(el.id, { visible: !el.visible });
+                        }}
+                        className="text-[#69726d] hover:text-[#171c1a] p-1 cursor-pointer"
+                        title={el.visible ? "Hide" : "Show"}
+                      >
+                        {el.visible ? (
+                          <Eye className="h-3.5 w-3.5" />
+                        ) : (
+                          <EyeOff className="h-3.5 w-3.5 opacity-50" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          deleteElement(el.id);
+                        }}
+                        className="text-[#991b1b]/70 hover:text-[#991b1b] p-1 cursor-pointer"
+                        title={`Delete ${el.label}`}
+                        aria-label={`Delete ${el.label}`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
