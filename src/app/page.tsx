@@ -124,11 +124,27 @@ export default function HomePage() {
               </h2>
               <div className="space-y-3 text-sm sm:text-base text-[#444651] leading-relaxed">
                 <p>
-                  Hygiene Waste Management Samithi is an agency authorized by the Kottayam District
-                  Suchitwa Mission, Kerala, and empanelled by the District Level Monitoring
-                  Committee (DLMC).
+                  <strong className="font-semibold text-[#1a1b21]">
+                    Hygiene Waste Management Samithi
+                  </strong>{" "}
+                  is an agency authorized by the Kottayam District Suchitwa Mission, Kerala, and
+                  empanelled by the District Level Monitoring Committee (DLMC).
                 </p>
-                <p>Our organization holds a valid Kottayam Municipality Licence.</p>
+                <p>
+                  We collect and manage{" "}
+                  <strong className="font-semibold text-[#1a1b21]">
+                    poultry waste, fish-cutting waste, and slaughter waste
+                  </strong>
+                  , ensuring responsible waste handling and contributing to a cleaner and healthier
+                  environment.
+                </p>
+                <p>
+                  Our organization also holds a valid{" "}
+                  <strong className="font-semibold text-[#1a1b21]">
+                    Kottayam Municipality Licence
+                  </strong>
+                  .
+                </p>
               </div>
 
               <div className="rounded-xl border border-[#e1e4ed] bg-[#f8fafc] px-4 py-3 space-y-1">
