@@ -22,7 +22,7 @@ export const SAMITHI_CONFIG = {
   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=9.584063,76.522069",
   googleMapsEmbedUrl:
     "https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s9.584063,76.522069!6i17",
-  phones: ["+91 98495 16290", "+91 94953 34797", "+91 99472 31274"],
+  phones: ["+91 97457 48666", "+91 79077 38868", "+91 99472 31274"],
   email: "mail.hwms@gmail.com",
   verifyEmail: "mail.hwms@gmail.com",
   contactLine: "Email: mail.hwms@gmail.com  |  Web: hwms.in",

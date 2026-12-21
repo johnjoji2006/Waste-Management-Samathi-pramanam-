@@ -59,6 +59,14 @@ const ShopTableRow = memo(function ShopTableRow({
       <td className="px-4 py-3 min-w-[200px]">
         <p className="font-medium text-[#171c1a]">{shop.shop_name}</p>
         <p className="text-xs text-[#69726d]">{shop.owner_name}</p>
+        {shop.created_by && (
+          <p
+            className="mt-0.5 text-[11px] text-[#69726d]/85 truncate max-w-[220px]"
+            title={`Created by ${shop.created_by}`}
+          >
+            by {shop.created_by}
+          </p>
+        )}
       </td>
       <td className="px-4 py-3 text-[#4a524e] whitespace-nowrap">
         {shop.ward}

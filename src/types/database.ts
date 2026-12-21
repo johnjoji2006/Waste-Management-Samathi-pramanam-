@@ -61,7 +61,7 @@ export type ShopLetterpadData = Pick<
   | "computed_status"
 >;
 
-export type ShopListItem = ShopLetterpadData & Pick<ShopWithStatus, "scan_count">;
+export type ShopListItem = ShopLetterpadData & Pick<ShopWithStatus, "scan_count" | "created_by">;
 
 export type ShopDetailItem = Omit<ShopWithStatus, "updated_at">;
 
