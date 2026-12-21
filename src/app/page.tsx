@@ -122,11 +122,14 @@ export default function HomePage() {
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1a3b8b]">
                 About the Samithi
               </h2>
-              <p className="text-sm sm:text-base text-[#444651] leading-relaxed">
-                Hygiene Waste Management Samithi is dedicated to promoting a clean, green and
-                sustainable environment through effective waste management practices. Our mission is
-                to create healthier communities and a cleaner society for future generations.
-              </p>
+              <div className="space-y-3 text-sm sm:text-base text-[#444651] leading-relaxed">
+                <p>
+                  Hygiene Waste Management Samithi is an agency authorized by the Kottayam District
+                  Suchitwa Mission, Kerala, and empanelled by the District Level Monitoring
+                  Committee (DLMC).
+                </p>
+                <p>Our organization holds a valid Kottayam Municipality Licence.</p>
+              </div>
 
               <div className="rounded-xl border border-[#e1e4ed] bg-[#f8fafc] px-4 py-3 space-y-1">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1a3b8b]">
