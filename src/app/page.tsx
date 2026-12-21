@@ -319,7 +319,7 @@ export default function HomePage() {
           <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#dbe1ff]">
             <p>© 2026 {SAMITHI_CONFIG.organizationName}. All Rights Reserved.</p>
             <p>
-              Designed and developed by{" "}
+              Developed by{" "}
               <a
                 href="https://athlogix.in"
                 target="_blank"
