@@ -11,9 +11,9 @@ export const SAMITHI_CONFIG = {
   appName: "Pramanam",
   organizationName: "Hygiene Waste Management Samithi",
   organizationShortName: "HWMS Kerala",
-  registrationNo: "KTM/TC/379/2024",
+  registrationNo: "KTM/TC/179/2024",
   tagline: "Towards a Cleaner and Healthier Tomorrow",
-  registrationLine: "Reg. No: KTM/TC/379/2024 • Kottayam • Kerala, India",
+  registrationLine: "Reg. No: KTM/TC/179/2024 • Kottayam • Kerala, India",
   addressLine: "Hygiene Waste Management Samithi, Girly Tower, Star Junction, Kottayam.",
   addressCardLines: [
     "Hygiene Waste Management Samithi",
