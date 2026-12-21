@@ -34,8 +34,8 @@ export const createShopSchema = z
     ward: z
       .string()
       .trim()
-      .min(1, "Ward / Panchayat is required")
-      .max(80, "Ward / Panchayat must be 80 characters or fewer"),
+      .min(1, "Ward / Building No is required")
+      .max(80, "Ward / Building No must be 80 characters or fewer"),
     district: z
       .string()
       .trim()
@@ -65,8 +65,8 @@ export const updateShopSchema = z
     ward: z
       .string()
       .trim()
-      .min(1, "Ward / Panchayat is required")
-      .max(80, "Ward / Panchayat must be 80 characters or fewer"),
+      .min(1, "Ward / Building No is required")
+      .max(80, "Ward / Building No must be 80 characters or fewer"),
     district: z
       .string()
       .trim()

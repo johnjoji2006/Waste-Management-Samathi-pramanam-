@@ -300,7 +300,7 @@ function drawShopDetailsElement(
     ["Shop / Establishment Name", shop.shop_name],
     ["Owner / Proprietor Name", shop.owner_name],
     ["Address", shop.address],
-    ["Place / Junction", shop.ward],
+    ["Ward/Building No", shop.ward],
     ["District", shop.district?.trim() || defaultDistrict],
   ];
 

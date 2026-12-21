@@ -164,13 +164,13 @@ export function CreateShopForm({
 
         <div>
           <label htmlFor="ward" className="block text-sm font-semibold text-slate-800 mb-1.5">
-            Ward / Panchayat <span className="text-red-700">*</span>
+            Ward / Building No <span className="text-red-700">*</span>
           </label>
           <input
             id="ward"
             type="text"
             {...register("ward")}
-            placeholder="e.g. Ward 14 - Kottayam"
+            placeholder="e.g. Ward 14 / Building No. 12"
             className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1a3b8b] focus:outline-none min-h-[44px]"
           />
           {errors.ward && (
