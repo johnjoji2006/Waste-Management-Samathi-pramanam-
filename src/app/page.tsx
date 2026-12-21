@@ -141,7 +141,7 @@ export default function HomePage() {
                 <p>
                   Our organization also holds a valid{" "}
                   <strong className="font-semibold text-[#1a1b21]">
-                    Kottayam Municipality Licence
+                    Kottayam Municipal Licence
                   </strong>
                   .
                 </p>
