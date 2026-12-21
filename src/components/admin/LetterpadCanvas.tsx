@@ -385,7 +385,7 @@ export function LetterpadCanvas({
                       ["Shop / Establishment Name", "Sample Poultry Traders"],
                       ["Owner / Proprietor Name", "Sample Proprietor"],
                       ["Address", "Building 14/220, Market Road"],
-                      ["Ward/Building No", "Star Junction"],
+                      ["Ward / Building No", "Star Junction"],
                       ["District", defaultDistrict || "Select District"],
                     ].map(([lbl, val]) => (
                       <div key={lbl} className="flex">
