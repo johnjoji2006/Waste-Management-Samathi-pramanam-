@@ -123,7 +123,6 @@ const ShopTableRow = memo(function ShopTableRow({
 interface ShopsDashboardClientProps {
   staffRole: StaffRole;
   currentUserEmail?: string;
-  initialWards: string[];
   initialCreators?: string[];
   initialShops?: ShopListItem[];
   initialTotalCount?: number;
@@ -132,7 +131,6 @@ interface ShopsDashboardClientProps {
 export function ShopsDashboardClient({
   staffRole,
   currentUserEmail,
-  initialWards,
   initialCreators = [],
   initialShops,
   initialTotalCount,
@@ -144,7 +142,7 @@ export function ShopsDashboardClient({
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"" | ComputedShopStatus>("");
-  const [wardFilter, setWardFilter] = useState("");
+  const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
   const [createdByFilter, setCreatedByFilter] = useState("");
   const [issueFrom, setIssueFrom] = useState("");
   const [issueTo, setIssueTo] = useState("");
@@ -152,7 +150,6 @@ export function ShopsDashboardClient({
 
   const [shops, setShops] = useState<ShopListItem[]>(initialShops ?? []);
   const [totalCount, setTotalCount] = useState(initialTotalCount ?? 0);
-  const [wards, setWards] = useState<string[]>(initialWards);
   const [creators, setCreators] = useState<string[]>(initialCreators);
   const [loading, setLoading] = useState(!hasInitialData);
   const [fetchError, setFetchError] = useState<string | null>(null);
@@ -174,7 +171,7 @@ export function ShopsDashboardClient({
   useEffect(() => {
     if (hasInitialData && initialShops) {
       setCacheValue(
-        "shops:::::::1",
+        "shops:::desc::::1",
         { rows: initialShops, count: initialTotalCount ?? 0 },
         30_000
       );
@@ -182,7 +179,7 @@ export function ShopsDashboardClient({
   }, [hasInitialData, initialShops, initialTotalCount]);
 
   const fetchShops = useCallback(async () => {
-    const cacheKey = `shops:${debouncedSearch.trim()}:${statusFilter}:${wardFilter}:${createdByFilter}:${issueFrom}:${issueTo}:${page}`;
+    const cacheKey = `shops:${debouncedSearch.trim()}:${statusFilter}:${sortOrder}:${createdByFilter}:${issueFrom}:${issueTo}:${page}`;
     setLoading(true);
     setFetchError(null);
     try {
@@ -193,7 +190,7 @@ export function ShopsDashboardClient({
           let query = supabase
             .from("shops_with_status")
             .select(SHOP_LIST_COLUMNS, { count: "exact" })
-            .order("created_at", { ascending: false });
+            .order("created_at", { ascending: sortOrder === "asc" });
 
           const searchOrFilters = buildShopSearchOrFilters(debouncedSearch);
           for (const orFilter of searchOrFilters) {
@@ -202,10 +199,6 @@ export function ShopsDashboardClient({
 
           if (statusFilter) {
             query = query.eq("computed_status", statusFilter);
-          }
-
-          if (wardFilter) {
-            query = query.eq("ward", wardFilter);
           }
 
           if (createdByFilter) {
@@ -241,17 +234,6 @@ export function ShopsDashboardClient({
       setShops(rows);
       setTotalCount(count);
 
-      setWards((prev) => {
-        const wardSet = new Set(prev);
-        let added = false;
-        for (const r of rows) {
-          if (r.ward && !wardSet.has(r.ward)) {
-            wardSet.add(r.ward);
-            added = true;
-          }
-        }
-        return added ? Array.from(wardSet).sort((a, b) => a.localeCompare(b)) : prev;
-      });
       setCreators((prev) => {
         const creatorSet = new Set(prev);
         let added = false;
@@ -270,7 +252,7 @@ export function ShopsDashboardClient({
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, statusFilter, wardFilter, createdByFilter, issueFrom, issueTo, page]);
+  }, [debouncedSearch, statusFilter, sortOrder, createdByFilter, issueFrom, issueTo, page]);
 
   useEffect(() => {
     if (skipInitialFetchRef.current) {
@@ -287,7 +269,7 @@ export function ShopsDashboardClient({
     setSearch("");
     setDebouncedSearch("");
     setStatusFilter("");
-    setWardFilter("");
+    setSortOrder("desc");
     setCreatedByFilter("");
     setIssueFrom("");
     setIssueTo("");
@@ -342,7 +324,7 @@ export function ShopsDashboardClient({
 
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const hasFilters = Boolean(
-    search || statusFilter || wardFilter || createdByFilter || issueFrom || issueTo
+    search || statusFilter || sortOrder !== "desc" || createdByFilter || issueFrom || issueTo
   );
   const startItem = totalCount === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const endItem = Math.min(totalCount, page * PAGE_SIZE);
@@ -427,24 +409,20 @@ export function ShopsDashboardClient({
           </div>
 
           <div>
-            <label htmlFor="ward-filter" className="block text-xs font-medium text-[#4a524e] mb-1">
-              Ward / Building No
+            <label htmlFor="sort-order" className="block text-xs font-medium text-[#4a524e] mb-1">
+              Registered
             </label>
             <select
-              id="ward-filter"
-              value={wardFilter}
+              id="sort-order"
+              value={sortOrder}
               onChange={(e) => {
-                setWardFilter(e.target.value);
+                setSortOrder(e.target.value as "desc" | "asc");
                 setPage(1);
               }}
               className="w-full h-10 rounded-lg border border-[#171c1a]/15 bg-white px-3 text-sm text-[#171c1a] focus:border-[#1a3b8b] focus:outline-none"
             >
-              <option value="">All wards</option>
-              {wards.map((w) => (
-                <option key={w} value={w}>
-                  {w}
-                </option>
-              ))}
+              <option value="desc">Latest first</option>
+              <option value="asc">Oldest first</option>
             </select>
           </div>
 
@@ -659,7 +637,13 @@ export function ShopsDashboardClient({
       />
 
       {exportOpen && (
-        <ExportCsvModal open={exportOpen} wards={wards} onClose={() => setExportOpen(false)} />
+        <ExportCsvModal
+          open={exportOpen}
+          wards={Array.from(new Set(shops.map((s) => s.ward).filter(Boolean))).sort((a, b) =>
+            a.localeCompare(b)
+          )}
+          onClose={() => setExportOpen(false)}
+        />
       )}
     </div>
   );

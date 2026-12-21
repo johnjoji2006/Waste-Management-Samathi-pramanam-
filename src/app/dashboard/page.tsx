@@ -14,8 +14,7 @@ export default async function DashboardPage() {
   }
 
   const supabase = await createClient();
-  const [wardsRpc, creatorsRpc, { data: shopRows, count: shopCount }] = await Promise.all([
-    supabase.rpc("get_distinct_wards"),
+  const [creatorsRpc, { data: shopRows, count: shopCount }] = await Promise.all([
     supabase.rpc("get_distinct_creators"),
     supabase
       .from("shops_with_status")
@@ -23,23 +22,6 @@ export default async function DashboardPage() {
       .order("created_at", { ascending: false })
       .range(0, PAGE_SIZE - 1),
   ]);
-
-  let initialWards: string[] = [];
-  if (!wardsRpc.error && Array.isArray(wardsRpc.data)) {
-    initialWards = wardsRpc.data
-      .map((r: { ward?: string }) => r.ward)
-      .filter((w): w is string => Boolean(w));
-  } else {
-    // Graceful fallback before supabase_optimizations.sql is executed
-    const { data: wardRows } = await supabase
-      .from("shops")
-      .select("ward")
-      .order("ward", { ascending: true })
-      .limit(500);
-    initialWards = Array.from(
-      new Set((wardRows ?? []).map((r) => r.ward).filter((w): w is string => Boolean(w)))
-    ).sort((a, b) => a.localeCompare(b));
-  }
 
   let initialCreators: string[] = [];
   if (!creatorsRpc.error && Array.isArray(creatorsRpc.data)) {
@@ -63,7 +45,6 @@ export default async function DashboardPage() {
     <ShopsDashboardClient
       staffRole={auth.staff.role}
       currentUserEmail={auth.staff.email}
-      initialWards={initialWards}
       initialCreators={initialCreators}
       initialShops={(shopRows ?? []) as ShopListItem[]}
       initialTotalCount={shopCount ?? 0}
